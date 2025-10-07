@@ -42,14 +42,13 @@ class SecureViewServiceTest extends TestCase {
 		$userSession->method('getUser')->willReturn($user);
 
 		$this->permissionManager = $this->createMock(PermissionManager::class);
-		$this->permissionManager->method('shouldWatermark')->willReturnCallback(function (Node|ICacheEntry $nodeOrEntry): bool {
-			if ($nodeOrEntry instanceof Node) {
-				return $nodeOrEntry->getId() === self::SECURED_FILE_ID;
-			}
-			$this->checkedTargets[] = $nodeOrEntry;
-			return $this->targetSecured;
-		});
-
+		$this->permissionManager->method('shouldWatermarkByNode')
+			->willReturnCallback(fn (Node $n): bool => $n->getId() === self::SECURED_FILE_ID);
+		$this->permissionManager->method('shouldWatermarkByCacheEntry')
+			->willReturnCallback(function (ICacheEntry $e): bool {
+				$this->checkedTargets[] = $e;
+				return $this->targetSecured;
+			});
 		$this->service = new SecureViewService($userSession, $this->permissionManager, $this->createMock(IAppConfig::class), $this->createMock(AppConfig::class));
 
 		$this->targetParent = $this->createMock(Folder::class);

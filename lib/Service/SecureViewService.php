@@ -68,15 +68,14 @@ class SecureViewService {
 		$share = $isSharedStorage ? $storage->getShare() : null;
 		$userId = $this->userSession->getUser()?->getUID();
 
-		return $this->permissionManager->shouldWatermark($cacheEntry, $userId, $share, $storage->getOwner($path) ?: null);
+		return $this->permissionManager->shouldWatermarkByCacheEntry($cacheEntry, $userId, $share, $storage->getOwner($path) ?: null);
 	}
 
 	public function shouldSecureNode(Node $node): bool {
-		return $this->permissionManager->shouldWatermark(
+		return $this->permissionManager->shouldWatermarkByNode(
 			$node,
 			$this->userSession->getUser()?->getUID(),
 			$this->getShare($node->getStorage()),
-			$node->getOwner()?->getUID(),
 		);
 	}
 
@@ -101,7 +100,7 @@ class SecureViewService {
 				'mimetype' => $file->getMimetype(),
 				'permissions' => $targetParent->getPermissions(),
 			]);
-			if (!$this->permissionManager->shouldWatermark($targetEntry, $userId, $targetShare, $targetOwner)) {
+			if (!$this->permissionManager->shouldWatermarkByCacheEntry($targetEntry, $userId, $targetShare, $targetOwner)) {
 				return false;
 			}
 		}
