@@ -39,12 +39,6 @@
     </RedundantCondition>
   </file>
   <file src="lib/Controller/TemplatesController.php">
-    <InvalidReturnStatement>
-      <code><![CDATA[$this->fetchPreview($template, $x, $y, $a, $forceIcon, $mode)]]></code>
-    </InvalidReturnStatement>
-    <InvalidReturnType>
-      <code><![CDATA[DataResponse]]></code>
-    </InvalidReturnType>
     <InvalidThrow>
       <code><![CDATA[NotFoundResponse]]></code>
     </InvalidThrow>
