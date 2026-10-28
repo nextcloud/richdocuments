@@ -649,6 +649,12 @@ export default {
 						})
 					})
 					break
+				case 'UI_GetPermanentLink':
+					FilesAppIntegration.addRemoteLinks(args)
+					break
+				case 'UI_RemovePermanentLink':
+					// Nothing is stored on the Nextcloud side for a remote link.
+					break
 				case 'UI_Mention':
 					this.uiMention(parsed.args)
 					break
