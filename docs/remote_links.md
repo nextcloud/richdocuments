@@ -47,10 +47,20 @@ such file, 403 when the user may not read it.
    together with the nonce of the message. Collabora Online then shows the new entries in the
    pane of every user of the document.
 
+The page can leave step 4 to Nextcloud by adding `accessToken`, the token of the user for the
+open document, to the request of step 3. Nextcloud then posts the entries to
+`/cool/links` of the Collabora Online server itself, authorized by that token instead of a
+nonce, and answers with `registered: true`. The files are added to every view the user has of
+the document. The page does this when it gets no answer from the endpoint, for example from a
+Collabora Online server that does not answer the cross-origin preflight. The token must be one
+of the logged in user for the document named by the WOPISrc, otherwise the answer is 403. When
+Collabora Online refuses the entries, the answer is 502 with the status it gave.
+
 An integration that embeds the editor can take over step 2 with
 `FilesAppIntegration.registerHandler('addRemoteLinks', callback)`. The callback gets the mime
-type filter, the persistent link when the user locates a missing source, and a
-`registerFiles(fileIds)` function that does steps 3 and 4.
+type filter, the persistent link when the user locates a missing source, a
+`registerFiles(fileIds)` function that does steps 3 and 4, and a `registerFromServer(fileIds)`
+function that leaves step 4 to Nextcloud.
 
 The tokens for linked files expire like every other token, after `token_ttl` seconds. When
 that happens in a long session, the pane shows the source as failed and "Look again" asks

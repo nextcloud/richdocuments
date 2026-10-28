@@ -19,6 +19,7 @@ use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\Files\NotPermittedException;
+use OCP\Http\Client\IClientService;
 use OCP\IURLGenerator;
 use Psr\Log\LoggerInterface;
 
@@ -62,6 +63,7 @@ class RemoteLinkService {
 		private UserScopeService $userScopeService,
 		private Helper $helper,
 		private WopiSrc $wopiSrc,
+		private IClientService $clientService,
 		private LoggerInterface $logger,
 	) {
 	}
@@ -153,6 +155,25 @@ class RemoteLinkService {
 			'BaseFileName' => $file->getName(),
 			'LastModifiedTime' => Helper::toISO8601($file->getMTime()),
 		];
+	}
+
+	/**
+	 * Registers entries with Collabora Online from here, authorized by the access token of the
+	 * user for the open document instead of the nonce of one view, so the files are added to
+	 * every view this user has of the document. Returns the status Collabora Online answered,
+	 * 200 when the files are added.
+	 *
+	 * @param array[] $entries as built by buildLinkEntry
+	 * @throws \Exception when Collabora Online cannot be reached
+	 */
+	public function registerLinks(string $wopiSrc, #[\SensitiveParameter] string $accessToken, array $entries): int {
+		$options = RemoteOptionsService::getDefaultOptions();
+		$options['json'] = ['AccessToken' => $accessToken, 'Links' => $entries];
+		$options['http_errors'] = false;
+
+		$url = $this->appConfig->getCollaboraUrlInternal() . '/cool/links?WOPISrc=' . rawurlencode($wopiSrc);
+		$response = $this->clientService->newClient()->post($url, $options);
+		return $response->getStatusCode();
 	}
 
 	/**
