@@ -44,9 +44,11 @@ class TokenManager {
 	}
 
 	/**
+	 * A read only token never allows writing, whatever the user may do with the file.
+	 *
 	 * @throws Exception
 	 */
-	public function generateWopiToken(string $fileId, ?string $shareToken = null, ?string $editoruid = null, bool $direct = false): Wopi {
+	public function generateWopiToken(string $fileId, ?string $shareToken = null, ?string $editoruid = null, bool $direct = false, bool $readOnly = false): Wopi {
 		[$fileId, , $version] = Helper::parseFileId($fileId);
 		$owneruid = null;
 		$hideDownload = false;
@@ -119,6 +121,10 @@ class TokenManager {
 
 		// force read operation to trigger possible audit logging
 		$this->eventDispatcher->dispatchTyped(new BeforeNodeReadEvent($file));
+
+		if ($readOnly) {
+			$updatable = false;
+		}
 
 		$serverHost = $this->urlGenerator->getAbsoluteURL('/');
 		$guestName = $editoruid === null ? $this->prepareGuestName($this->helper->getGuestNameFromCookie()) : null;

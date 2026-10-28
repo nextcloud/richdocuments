@@ -21,6 +21,7 @@ use OCA\Richdocuments\Middleware\WOPIMiddleware;
 use OCA\Richdocuments\PermissionManager;
 use OCA\Richdocuments\Service\CapabilitiesService;
 use OCA\Richdocuments\Service\FederationService;
+use OCA\Richdocuments\Service\RemoteLinkService;
 use OCA\Richdocuments\Service\SettingsService;
 use OCA\Richdocuments\Service\UserScopeService;
 use OCA\Richdocuments\Service\WopiRateLimitService;
@@ -29,6 +30,7 @@ use OCA\Richdocuments\TemplateManager;
 use OCA\Richdocuments\TokenManager;
 use OCA\Richdocuments\WOPI\SettingsType;
 use OCA\Richdocuments\WOPI\SettingsUrl;
+use OCA\Richdocuments\WOPI\WopiSrc;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
@@ -110,6 +112,8 @@ class WopiController extends Controller {
 		private Helper $helper,
 		private WopiRateLimitService $wopiRateLimitService,
 		private WOPIMiddleware $wopiMiddleware,
+		private RemoteLinkService $remoteLinkService,
+		private WopiSrc $wopiSrc,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -176,6 +180,12 @@ class WopiController extends Controller {
 		$userDisplayName = $user !== null && !$isPublic ? $user->getDisplayName() : $wopi->getGuestDisplayname();
 		$isSmartPickerEnabled = (bool)$wopi->getCanwrite() && !$isPublic && !$wopi->getDirect();
 		$isTaskProcessingEnabled = $isSmartPickerEnabled && $this->taskProcessingManager->isTaskProcessingEnabled();
+		// Remote links resolve files through the folder of a logged in user, so only a user
+		// session of the current version qualifies. Direct editing has no file picker. The mime
+		// type check keeps the linkaccess request away from every view of a text or sheet.
+		$supportsRemoteLinks = $this->canResolveRemoteLinks($wopi, $version)
+			&& $this->capabilitiesService->hasSlideImportSupport()
+			&& $this->remoteLinkService->isPresentation($file);
 
 		$share = $this->getShareForWopiToken($wopi, $file);
 		$shouldUseSecureView = $this->permissionManager->shouldWatermark($file, $wopi->getEditorUid(), $share);
@@ -220,6 +230,7 @@ class WopiController extends Controller {
 			'IsUserLocked' => $this->permissionManager->userIsFeatureLocked($wopi->getEditorUid()),
 			'EnableRemoteLinkPicker' => $isSmartPickerEnabled,
 			'EnableRemoteAIContent' => $isTaskProcessingEnabled,
+			'SupportsLinkAccess' => $supportsRemoteLinks,
 			'HasContentRange' => true,
 			'ServerPrivateInfo' => [],
 		];
@@ -1104,6 +1115,76 @@ class WopiController extends Controller {
 	}
 
 	/**
+	 * Resolves the persistent links of the remote links a presentation names to the files and
+	 * read only access tokens of the user who holds the token.
+	 *
+	 * The body carries PersistentLinks, the links asked about, and the answer carries one entry
+	 * for each of them in Links. DEFAULTS, the question for files offered to every user from the
+	 * start, gets no entry.
+	 */
+	#[NoAdminRequired]
+	#[NoCSRFRequired]
+	#[PublicPage]
+	#[FrontpageRoute(verb: 'POST', url: 'wopi/files/{fileId}/linkaccess')]
+	public function linkAccess(
+		string $fileId,
+		#[\SensitiveParameter]
+		string $access_token,
+	): JSONResponse {
+		try {
+			$wopi = $this->wopiMapper->getWopiForToken($access_token);
+			$file = $this->getFileForWopiToken($wopi);
+			if (!($file instanceof File)) {
+				throw new NotFoundException('No valid file found for ' . $fileId);
+			}
+		} catch (NotFoundException|UnknownTokenException $e) {
+			$this->logger->debug($e->getMessage(), ['exception' => $e]);
+			return new JSONResponse([], Http::STATUS_FORBIDDEN);
+		} catch (ExpiredTokenException $e) {
+			$this->logger->debug($e->getMessage(), ['exception' => $e]);
+			return new JSONResponse([], Http::STATUS_UNAUTHORIZED);
+		} catch (\Exception $e) {
+			$this->logger->error($e->getMessage(), ['exception' => $e]);
+			return new JSONResponse([], Http::STATUS_FORBIDDEN);
+		}
+
+		$persistentLinks = $this->request->getParam('PersistentLinks');
+		if (!is_array($persistentLinks)) {
+			$persistentLink = $this->request->getParam('PersistentLink');
+			$persistentLinks = is_string($persistentLink) ? [$persistentLink] : [];
+		}
+		if (count($persistentLinks) === 0) {
+			return new JSONResponse([], Http::STATUS_BAD_REQUEST);
+		}
+		$persistentLinks = array_slice($persistentLinks, 0, RemoteLinkService::MAX_LINKS);
+
+		if (!$this->canResolveRemoteLinks($wopi, $wopi->getVersion())) {
+			return new JSONResponse(['Links' => $this->remoteLinkService->denyLinks($persistentLinks)]);
+		}
+
+		// The request came to the WOPISrc of the open document, so its base is the one the
+		// entries must use for the linked files.
+		$requestUrl = $this->urlGenerator->getAbsoluteURL($this->request->getRequestUri());
+		$base = $this->wopiSrc->baseUrlFromWopiSrc($requestUrl) ?? $this->wopiSrc->baseUrl();
+
+		return new JSONResponse([
+			'Links' => $this->remoteLinkService->resolveLinks($wopi, $file, $persistentLinks, $base),
+		]);
+	}
+
+	/**
+	 * Whether the session can turn a persistent link into a file of its user: a logged in user
+	 * of this instance, in the current version of the document, not direct editing.
+	 */
+	private function canResolveRemoteLinks(Wopi $wopi, string $version): bool {
+		return $wopi->getTokenType() === Wopi::TOKEN_TYPE_USER
+			&& !empty($wopi->getEditorUid())
+			&& $version === '0'
+			&& !$wopi->isRemoteToken()
+			&& !$wopi->getDirect();
+	}
+
+	/**
 	 * Check if the encryption module uses a master key.
 	 */
 	private function isMasterKeyEnabled(): bool {
@@ -1117,13 +1198,11 @@ class WopiController extends Controller {
 	}
 
 	private function getWopiUrlForFile(Wopi $wopi, File $file): string {
-		$nextcloudUrl = $this->appConfig->getNextcloudUrl() ?: trim($this->urlGenerator->getAbsoluteURL(''), '/');
-		return $nextcloudUrl . '/index.php/apps/richdocuments/wopi/files/' . $file->getId() . '_' . $this->config->getSystemValue('instanceid') . '?access_token=' . $wopi->getToken();
+		return $this->wopiSrc->forFile($file->getId()) . '?access_token=' . $wopi->getToken();
 	}
 
 	private function getWopiUrlForTemplate(Wopi $wopi): string {
-		$nextcloudUrl = $this->appConfig->getNextcloudUrl() ?: trim($this->urlGenerator->getAbsoluteURL(''), '/');
-		return $nextcloudUrl . '/index.php/apps/richdocuments/wopi/template/' . $wopi->getTemplateId() . '?access_token=' . $wopi->getToken();
+		return $this->wopiSrc->forTemplate($wopi->getTemplateId()) . '?access_token=' . $wopi->getToken();
 	}
 
 	private function generateSettingToken(string $userId): string {

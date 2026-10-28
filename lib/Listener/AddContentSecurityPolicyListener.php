@@ -48,6 +48,7 @@ class AddContentSecurityPolicyListener implements IEventListener {
 			$policy->addAllowedFormActionDomain($url);
 			$policy->addAllowedFrameAncestorDomain($url);
 			$policy->addAllowedImageDomain($url);
+			$policy->addAllowedConnectDomain($url);
 		}
 
 		if ($this->isSettingsPage()) {

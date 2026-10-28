@@ -5,7 +5,7 @@
 
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
-import { getFilePickerBuilder } from '@nextcloud/dialogs'
+import { getFilePickerBuilder, showError } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import {
 	getSidebar,
@@ -22,6 +22,20 @@ import { spawnDialog } from '@nextcloud/vue/functions/dialog'
 import $ from 'jquery'
 import SaveAs from '../components/Modal/SaveAs.vue'
 import { getCurrentDirectory } from '../helpers/filesApp.js'
+
+/**
+ * Whether the content of a node may go into a document: the user can read it, and no share
+ * forbids downloading it.
+ *
+ * @param {object} node a node of the file picker
+ * @return {boolean}
+ */
+const canInsertNode = (node) => {
+	const raw = node.attributes['share-attributes']
+	const downloadShareAttribute = (raw ? JSON.parse(raw) : []).find((shareAttribute) => shareAttribute.key === 'download')
+	const downloadPermissions = downloadShareAttribute !== undefined ? (downloadShareAttribute.enabled || downloadShareAttribute.value) : true
+	return (node.permissions & OC.PERMISSION_READ) && downloadPermissions
+}
 
 export default {
 
@@ -177,12 +191,7 @@ export default {
 		// TRANSLATORS Title of the file picker for inserting a file into a document. {name} is the name of the Nextcloud instance from the theming settings, e.g. "Nextcloud", not an app name
 		getFilePickerBuilder(t('richdocuments', 'Insert file from {name}', { name: OC.theme.name }))
 			.setMimeTypeFilter(mimeTypeFilter)
-			.setFilter((node) => {
-				const raw = node.attributes['share-attributes']
-				const downloadShareAttribute = (raw ? JSON.parse(raw) : []).find((shareAttribute) => shareAttribute.key === 'download')
-				const downloadPermissions = downloadShareAttribute !== undefined ? (downloadShareAttribute.enabled || downloadShareAttribute.value) : true
-				return (node.permissions & OC.PERMISSION_READ) && downloadPermissions
-			})
+			.setFilter(canInsertNode)
 			.addButton({
 				label: t('richdocuments', 'Insert file'),
 				callback: (files) => {
@@ -203,6 +212,72 @@ export default {
 
 	insertFile(mimeTypeFilter, insertFileProc) {
 		this.insertFile_impl(mimeTypeFilter, insertFileProc, this.handlers.insertFile)
+	},
+
+	/**
+	 * Lets the user pick presentations for the slide import pane of the open document.
+	 *
+	 * The backend answers with one entry per picked file, each with a read only token of the
+	 * user, and the page registers the entries with Collabora Online at the given endpoint.
+	 * Collabora Online then shows the new entries in the pane of every view, so no reply goes
+	 * back to the editor.
+	 *
+	 * @param {object} values the Values of the UI_GetPermanentLink message
+	 * @param {string} values.Nonce one time token that authorizes one registration
+	 * @param {string} values.WOPISrc the WOPISrc of the open document
+	 * @param {string} values.Endpoint the Collabora Online URL that takes the registration
+	 * @param {string[]} values.MimeTypeFilter the mime types the pane accepts
+	 * @param {string} [values.PersistentLink] set when the user locates a source the document names
+	 */
+	addRemoteLinks({ Nonce, WOPISrc, Endpoint, MimeTypeFilter, PersistentLink }) {
+		if (isPublicShare()) {
+			console.error('[FilesAppIntegration] addRemoteLinks is not supported')
+			return
+		}
+
+		const registerFiles = async (fileIds) => {
+			try {
+				const { data } = await axios.post(generateUrl('apps/richdocuments/links'), {
+					wopiSrc: WOPISrc,
+					fileIds,
+					persistentLink: PersistentLink,
+				})
+				// The endpoint belongs to Collabora Online, which needs no cookie and no
+				// request token, only the nonce of this view.
+				const response = await fetch(Endpoint, {
+					method: 'POST',
+					mode: 'cors',
+					credentials: 'omit',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ Nonce, Links: data.links }),
+				})
+				if (!response.ok) {
+					throw new Error('Collabora Online answered ' + response.status)
+				}
+			} catch (error) {
+				console.error('[FilesAppIntegration] Could not add the presentation', error)
+				showError(t('richdocuments', 'Could not add the presentation'))
+			}
+		}
+
+		if (this.handlers.addRemoteLinks && this.handlers.addRemoteLinks(this, { mimeTypeFilter: MimeTypeFilter, persistentLink: PersistentLink, registerFiles })) {
+			return
+		}
+
+		getFilePickerBuilder(t('richdocuments', 'Add presentation from {name}', { name: OC.theme.name }))
+			.setMimeTypeFilter(MimeTypeFilter)
+			.setMultiSelect(!PersistentLink)
+			.setFilter(canInsertNode)
+			.addButton({
+				label: PersistentLink ? t('richdocuments', 'Locate file') : t('richdocuments', 'Add presentation'),
+				callback: (nodes) => {
+					if (nodes && nodes.length) {
+						registerFiles(nodes.map((node) => node.fileid))
+					}
+				},
+			})
+			.build()
+			.pick()
 	},
 
 	getFileList() {
