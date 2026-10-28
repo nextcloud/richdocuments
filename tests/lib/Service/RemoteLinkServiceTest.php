@@ -21,6 +21,9 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotPermittedException;
+use OCP\Http\Client\IClient;
+use OCP\Http\Client\IClientService;
+use OCP\Http\Client\IResponse;
 use OCP\IURLGenerator;
 use OCP\Share\IAttributes;
 use OCP\Share\IShare;
@@ -38,6 +41,7 @@ class RemoteLinkServiceTest extends TestCase {
 	private PermissionManager&MockObject $permissionManager;
 	private Helper&MockObject $helper;
 	private WopiSrc&MockObject $wopiSrc;
+	private IClientService&MockObject $clientService;
 	private RemoteLinkService $service;
 
 	protected function setUp(): void {
@@ -52,6 +56,7 @@ class RemoteLinkServiceTest extends TestCase {
 		$this->permissionManager = $this->createMock(PermissionManager::class);
 		$this->helper = $this->createMock(Helper::class);
 		$this->wopiSrc = $this->createMock(WopiSrc::class);
+		$this->clientService = $this->createMock(IClientService::class);
 		$this->wopiSrc->method('forFile')->willReturnCallback(
 			fn (int $fileId, ?string $base) => $base . '/index.php/apps/richdocuments/wopi/files/' . $fileId . '_instanceid'
 		);
@@ -68,6 +73,7 @@ class RemoteLinkServiceTest extends TestCase {
 			$this->createMock(UserScopeService::class),
 			$this->helper,
 			$this->wopiSrc,
+			$this->clientService,
 			$this->createMock(LoggerInterface::class),
 		);
 	}
@@ -134,6 +140,7 @@ class RemoteLinkServiceTest extends TestCase {
 			$this->createMock(UserScopeService::class),
 			$this->helper,
 			$this->wopiSrc,
+			$this->clientService,
 			$this->createMock(LoggerInterface::class),
 		);
 
@@ -244,5 +251,31 @@ class RemoteLinkServiceTest extends TestCase {
 		$this->assertSame([
 			['PersistentLink' => 'https://cloud.example/index.php/f/2', 'Status' => 403],
 		], $this->service->denyLinks(['https://cloud.example/index.php/f/2', 'DEFAULTS']));
+	}
+
+	/**
+	 * Registering from the server posts the entries to the Collabora Online server with the
+	 * access token of the open document, and answers with the status it gave.
+	 */
+	public function testRegisterLinksPostsTheEntriesWithTheAccessToken(): void {
+		$this->appConfig->method('getCollaboraUrlInternal')->willReturn('https://office.example');
+		$entries = [['PersistentLink' => self::BASE . '/index.php/f/2', 'AccessToken' => 'read-token']];
+
+		$response = $this->createMock(IResponse::class);
+		$response->method('getStatusCode')->willReturn(401);
+		$client = $this->createMock(IClient::class);
+		$client->expects($this->once())
+			->method('post')
+			->with(
+				'https://office.example/cool/links?WOPISrc=' . rawurlencode(self::BASE . WopiSrc::FILES_PATH . '1_instanceid'),
+				$this->callback(fn (array $options) => $options['json'] === ['AccessToken' => 'doc-token', 'Links' => $entries]
+					&& $options['http_errors'] === false),
+			)
+			->willReturn($response);
+		$this->clientService->method('newClient')->willReturn($client);
+
+		$status = $this->service->registerLinks(self::BASE . WopiSrc::FILES_PATH . '1_instanceid', 'doc-token', $entries);
+
+		$this->assertSame(401, $status);
 	}
 }

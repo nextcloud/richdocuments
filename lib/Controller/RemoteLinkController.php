@@ -9,6 +9,9 @@ declare(strict_types=1);
 
 namespace OCA\Richdocuments\Controller;
 
+use OCA\Richdocuments\Db\Wopi;
+use OCA\Richdocuments\Db\WopiMapper;
+use OCA\Richdocuments\Helper;
 use OCA\Richdocuments\Service\RemoteLinkService;
 use OCA\Richdocuments\WOPI\WopiSrc;
 use OCP\AppFramework\Controller;
@@ -24,7 +27,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Makes the entries that name presentations the user picked to Collabora Online, for the slide
  * import pane of the document open in the editor. The editor page registers them with Collabora
- * Online itself.
+ * Online itself, or asks for them to be registered from here with the access token of the open
+ * document.
  */
 class RemoteLinkController extends Controller {
 	/** The most files one picker result turns into entries. */
@@ -37,6 +41,7 @@ class RemoteLinkController extends Controller {
 		private IURLGenerator $urlGenerator,
 		private RemoteLinkService $remoteLinkService,
 		private WopiSrc $wopiSrc,
+		private WopiMapper $wopiMapper,
 		private LoggerInterface $logger,
 	) {
 		parent::__construct($appName, $request);
@@ -49,12 +54,21 @@ class RemoteLinkController extends Controller {
 	 * when the user locates a source the document already names, and then exactly one file is
 	 * expected.
 	 *
+	 * With the access token of the user for the open document, the entries are registered with
+	 * Collabora Online from here, for every view the user has of the document, and registered is
+	 * true in the answer. The token must be one of the current user for the document named by
+	 * the WOPISrc. When Collabora Online refuses the entries, the answer is 502 with its status.
+	 *
 	 * @param int[] $fileIds
 	 */
 	#[NoAdminRequired]
-	public function create(string $wopiSrc, array $fileIds, ?string $persistentLink = null): JSONResponse {
+	public function create(string $wopiSrc, array $fileIds, ?string $persistentLink = null, #[\SensitiveParameter] ?string $accessToken = null): JSONResponse {
 		if ($this->userId === null) {
 			return new JSONResponse([], Http::STATUS_UNAUTHORIZED);
+		}
+
+		if ($accessToken !== null && !$this->isOwnToken($accessToken, $wopiSrc)) {
+			return new JSONResponse(['error' => 'invalid access token'], Http::STATUS_FORBIDDEN);
 		}
 
 		if (!$this->isValidPersistentLink($persistentLink)) {
@@ -102,7 +116,39 @@ class RemoteLinkController extends Controller {
 			}
 		}
 
-		return new JSONResponse(['links' => $entries]);
+		if ($accessToken === null) {
+			return new JSONResponse(['links' => $entries]);
+		}
+
+		try {
+			$status = $this->remoteLinkService->registerLinks($wopiSrc, $accessToken, $entries);
+		} catch (\Exception $e) {
+			$this->logger->warning('Failed to register remote links with Collabora Online', ['exception' => $e]);
+			return new JSONResponse(['error' => 'Collabora Online not reachable'], Http::STATUS_BAD_GATEWAY);
+		}
+		if ($status !== Http::STATUS_OK) {
+			return new JSONResponse(['error' => 'not registered', 'status' => $status], Http::STATUS_BAD_GATEWAY);
+		}
+
+		return new JSONResponse(['links' => $entries, 'registered' => true]);
+	}
+
+	/**
+	 * Whether the token is one of the current user for the document named by the WOPISrc, so
+	 * that the entries only ever reach views of the user who asked for them.
+	 */
+	private function isOwnToken(#[\SensitiveParameter] string $accessToken, string $wopiSrc): bool {
+		try {
+			$wopi = $this->wopiMapper->getWopiForToken($accessToken);
+			[$fileId] = Helper::parseFileId(basename(explode('?', $wopiSrc, 2)[0]));
+		} catch (\Exception $e) {
+			$this->logger->debug($e->getMessage(), ['exception' => $e]);
+			return false;
+		}
+
+		return $wopi->getTokenType() === Wopi::TOKEN_TYPE_USER
+			&& (string)$wopi->getEditorUid() === $this->userId
+			&& (int)$wopi->getFileid() === (int)$fileId;
 	}
 
 	private function isValidPersistentLink(?string $persistentLink): bool {

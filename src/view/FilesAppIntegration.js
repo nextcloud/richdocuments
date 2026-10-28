@@ -219,6 +219,8 @@ export default {
 	 *
 	 * The backend answers with one entry per picked file, each with a read only token of the
 	 * user, and the page registers the entries with Collabora Online at the given endpoint.
+	 * When the endpoint cannot be reached from the page, or the message names no nonce, the
+	 * backend registers the entries itself with the access token of the open document.
 	 * Collabora Online then shows the new entries in the pane of every view, so no reply goes
 	 * back to the editor.
 	 *
@@ -228,31 +230,65 @@ export default {
 	 * @param {string} values.Endpoint the Collabora Online URL that takes the registration
 	 * @param {string[]} values.MimeTypeFilter the mime types the pane accepts
 	 * @param {string} [values.PersistentLink] set when the user locates a source the document names
+	 * @param {string} [values.accessToken] token of this user for the open document, which lets
+	 *   the server register the files when the page cannot reach the endpoint
 	 */
-	addRemoteLinks({ Nonce, WOPISrc, Endpoint, MimeTypeFilter, PersistentLink }) {
+	addRemoteLinks({ Nonce, WOPISrc, Endpoint, MimeTypeFilter, PersistentLink, accessToken }) {
 		if (isPublicShare()) {
 			console.error('[FilesAppIntegration] addRemoteLinks is not supported')
 			return
 		}
 
-		const registerFiles = async (fileIds) => {
+		const linksUrl = generateUrl('apps/richdocuments/links')
+
+		// The entries go to Collabora Online from this page, with the nonce of this view. The
+		// endpoint belongs to Collabora Online, which needs no cookie and no request token.
+		const registerFromPage = async (fileIds) => {
+			const { data } = await axios.post(linksUrl, {
+				wopiSrc: WOPISrc,
+				fileIds,
+				persistentLink: PersistentLink,
+			})
+			let response
 			try {
-				const { data } = await axios.post(generateUrl('apps/richdocuments/links'), {
-					wopiSrc: WOPISrc,
-					fileIds,
-					persistentLink: PersistentLink,
-				})
-				// The endpoint belongs to Collabora Online, which needs no cookie and no
-				// request token, only the nonce of this view.
-				const response = await fetch(Endpoint, {
+				response = await fetch(Endpoint, {
 					method: 'POST',
 					mode: 'cors',
 					credentials: 'omit',
 					headers: { 'Content-Type': 'application/json' },
 					body: JSON.stringify({ Nonce, Links: data.links }),
 				})
-				if (!response.ok) {
-					throw new Error('Collabora Online answered ' + response.status)
+			} catch (error) {
+				// No answer at all: the browser may not reach the endpoint, for example when the
+				// server does not answer the cross-origin preflight.
+				if (!accessToken) {
+					throw error
+				}
+				console.warn('[FilesAppIntegration] Could not reach the links endpoint, registering from the server', error)
+				return registerFromServer(fileIds)
+			}
+			if (!response.ok) {
+				throw new Error('Collabora Online answered ' + response.status)
+			}
+		}
+
+		// Nextcloud posts the entries to Collabora Online itself, with the access token of this
+		// user for the open document, so the files reach every view the user has of it.
+		const registerFromServer = async (fileIds) => {
+			await axios.post(linksUrl, {
+				wopiSrc: WOPISrc,
+				fileIds,
+				persistentLink: PersistentLink,
+				accessToken,
+			})
+		}
+
+		const registerFiles = async (fileIds) => {
+			try {
+				if (Nonce && Endpoint) {
+					await registerFromPage(fileIds)
+				} else {
+					await registerFromServer(fileIds)
 				}
 			} catch (error) {
 				console.error('[FilesAppIntegration] Could not add the presentation', error)
@@ -260,7 +296,7 @@ export default {
 			}
 		}
 
-		if (this.handlers.addRemoteLinks && this.handlers.addRemoteLinks(this, { mimeTypeFilter: MimeTypeFilter, persistentLink: PersistentLink, registerFiles })) {
+		if (this.handlers.addRemoteLinks && this.handlers.addRemoteLinks(this, { mimeTypeFilter: MimeTypeFilter, persistentLink: PersistentLink, registerFiles, registerFromServer })) {
 			return
 		}
 

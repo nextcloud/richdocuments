@@ -650,7 +650,7 @@ export default {
 					})
 					break
 				case 'UI_GetPermanentLink':
-					FilesAppIntegration.addRemoteLinks(args)
+					FilesAppIntegration.addRemoteLinks({ ...args, accessToken: this.formData.accessToken })
 					break
 				case 'UI_RemovePermanentLink':
 					// Nothing is stored on the Nextcloud side for a remote link.
