@@ -135,7 +135,9 @@ class RemoteLinkController extends Controller {
 
 	/**
 	 * Whether the token is one of the current user for the document named by the WOPISrc, so
-	 * that the entries only ever reach views of the user who asked for them.
+	 * that the entries only ever reach views of the user who asked for them. A token with a
+	 * share set belongs to a session that opened the document from a share link, where the
+	 * files of the user are not offered.
 	 */
 	private function isOwnToken(#[\SensitiveParameter] string $accessToken, string $wopiSrc): bool {
 		try {
@@ -148,6 +150,7 @@ class RemoteLinkController extends Controller {
 
 		return $wopi->getTokenType() === Wopi::TOKEN_TYPE_USER
 			&& (string)$wopi->getEditorUid() === $this->userId
+			&& empty($wopi->getShare())
 			&& (int)$wopi->getFileid() === (int)$fileId;
 	}
 

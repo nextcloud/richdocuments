@@ -151,7 +151,7 @@ class WopiControllerTest extends TestCase {
 	/**
 	 * Registers the token that {@see WopiMapper::getWopiForToken()} will resolve.
 	 */
-	private function givenToken(int $tokenType, ?string $editorUid, bool $isAdmin = false, bool $userExists = true, bool $canWrite = false, ?string $guestDisplayname = null, bool $hideDownload = false): void {
+	private function givenToken(int $tokenType, ?string $editorUid, bool $isAdmin = false, bool $userExists = true, bool $canWrite = false, ?string $guestDisplayname = null, bool $hideDownload = false, ?string $share = null): void {
 		$wopi = new Wopi();
 		$wopi->setToken('token');
 		$wopi->setTokenType($tokenType);
@@ -163,6 +163,7 @@ class WopiControllerTest extends TestCase {
 		$wopi->setGuestDisplayname($guestDisplayname);
 		$wopi->setHideDownload($hideDownload);
 		$wopi->setServerHost('https://localhost/');
+		$wopi->setShare($share);
 
 		$this->wopiMapper->method('getWopiForToken')->willReturn($wopi);
 		$this->groupManager->method('isAdmin')->willReturn($isAdmin);
@@ -918,6 +919,30 @@ class WopiControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(['Links' => $answer], $response->getData());
+	}
+
+	/**
+	 * A logged in user who opened the document through a share link gets the file from the
+	 * share, so the links are not looked up in the files of that user.
+	 */
+	public function testLinkAccessDeniesEveryLinkForAUserOnAShareLink(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice', share: 'sharetoken');
+		$file = $this->givenOpenFile();
+		$share = $this->createMock(IShare::class);
+		$share->method('getNode')->willReturn($file);
+		$this->shareManager->method('getShareByToken')->with('sharetoken')->willReturn($share);
+		$this->givenLinkAccessRequest(['https://localhost/index.php/f/2']);
+		$denied = [['PersistentLink' => 'https://localhost/index.php/f/2', 'Status' => 403]];
+		$this->remoteLinkService->expects($this->never())->method('resolveLinks');
+		$this->remoteLinkService->expects($this->once())
+			->method('denyLinks')
+			->with(['https://localhost/index.php/f/2'])
+			->willReturn($denied);
+
+		$response = $this->makeController()->linkAccess('1_instanceid', 'token');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['Links' => $denied], $response->getData());
 	}
 
 	/**

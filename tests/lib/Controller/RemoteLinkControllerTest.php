@@ -140,11 +140,12 @@ class RemoteLinkControllerTest extends TestCase {
 		$this->assertSame(['fileId' => 2], $response->getData());
 	}
 
-	private function givenToken(string $token, string $editorUid = 'alice', int $fileId = 1, int $tokenType = Wopi::TOKEN_TYPE_USER): void {
+	private function givenToken(string $token, string $editorUid = 'alice', int $fileId = 1, int $tokenType = Wopi::TOKEN_TYPE_USER, ?string $share = null): void {
 		$wopi = new Wopi();
 		$wopi->setEditorUid($editorUid);
 		$wopi->setFileid($fileId);
 		$wopi->setTokenType($tokenType);
+		$wopi->setShare($share);
 		$this->wopiMapper->method('getWopiForToken')->with($token)->willReturn($wopi);
 	}
 
@@ -199,6 +200,20 @@ class RemoteLinkControllerTest extends TestCase {
 	public function testCreateRefusesATokenOfAnotherDocument(): void {
 		$this->givenToken('doc-token', 'alice', 7);
 		$this->remoteLinkService->expects($this->never())->method('buildLinkEntry');
+
+		$response = $this->controller->create(self::WOPI_SRC, [2], null, 'doc-token');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}
+
+	/**
+	 * A logged in user who opened the document from a share link cannot add presentations from
+	 * their own files to that session.
+	 */
+	public function testCreateRefusesATokenOfAShareLinkSession(): void {
+		$this->givenToken('doc-token', share: 'sharetoken');
+		$this->remoteLinkService->expects($this->never())->method('buildLinkEntry');
+		$this->remoteLinkService->expects($this->never())->method('registerLinks');
 
 		$response = $this->controller->create(self::WOPI_SRC, [2], null, 'doc-token');
 
