@@ -1174,11 +1174,14 @@ class WopiController extends Controller {
 
 	/**
 	 * Whether the session can turn a persistent link into a file of its user: a logged in user
-	 * of this instance, in the current version of the document, not direct editing.
+	 * of this instance who opened the document from their own files, in the current version
+	 * of the document, not direct editing. A session on a share link reaches the document
+	 * through the share, so it does not look up the links in the files of the user either.
 	 */
 	private function canResolveRemoteLinks(Wopi $wopi, string $version): bool {
 		return $wopi->getTokenType() === Wopi::TOKEN_TYPE_USER
 			&& !empty($wopi->getEditorUid())
+			&& empty($wopi->getShare())
 			&& $version === '0'
 			&& !$wopi->isRemoteToken()
 			&& !$wopi->getDirect();
