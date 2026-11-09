@@ -21,6 +21,12 @@ tab.
   shown as denied.
 - The picked presentation is readable by the user, is not on a share that forbids
   downloading, and is not shown with a watermark.
+- The `linkaccess` request can be verified to come from the Collabora Online server, through
+  a WOPI proof key or the WOPI allow list, as described for the electronic signature settings
+  in [app settings](app_settings.md). The answer carries access tokens for other files of the
+  user, and the access token of the open document is no proof of origin, because the browser
+  holds it too. Without that verification every link is shown as denied and a warning is
+  logged.
 
 ## What Nextcloud stores
 

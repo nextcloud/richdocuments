@@ -1158,6 +1158,14 @@ class WopiController extends Controller {
 		}
 		$persistentLinks = array_slice($persistentLinks, 0, RemoteLinkService::MAX_LINKS);
 
+		// The entries carry read only tokens for other files of the user, so they go only to a
+		// request that is proven to come from Collabora Online, through a WOPI proof or the
+		// allow list. The access token alone proves nothing, because the browser holds it too.
+		if (!$this->wopiMiddleware->isTrustedWopiServer()) {
+			$this->logger->warning('Not resolving the remote links as the request could not be verified to originate from the Collabora server. Generate a WOPI proof key on the Collabora server or configure the WOPI allow list.');
+			return new JSONResponse(['Links' => $this->remoteLinkService->denyLinks($persistentLinks)]);
+		}
+
 		if (!$this->canResolveRemoteLinks($wopi, $wopi->getVersion())) {
 			return new JSONResponse(['Links' => $this->remoteLinkService->denyLinks($persistentLinks)]);
 		}

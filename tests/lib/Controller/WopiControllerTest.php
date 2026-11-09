@@ -699,7 +699,12 @@ class WopiControllerTest extends TestCase {
 	/**
 	 * Sets the body of the linkaccess request and the URL it came to.
 	 */
-	private function givenLinkAccessRequest(?array $persistentLinks, ?string $persistentLink = null): void {
+	/**
+	 * A linkaccess request, by default one that the WOPI proof or the allow list has verified
+	 * as coming from the Collabora Online server.
+	 */
+	private function givenLinkAccessRequest(?array $persistentLinks, ?string $persistentLink = null, bool $trusted = true): void {
+		$this->wopiMiddleware->method('isTrustedWopiServer')->willReturn($trusted);
 		$this->request->method('getParam')->willReturnMap([
 			['PersistentLinks', null, $persistentLinks],
 			['PersistentLink', null, $persistentLink],
@@ -726,6 +731,28 @@ class WopiControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(['Links' => $answer], $response->getData());
+	}
+
+	/**
+	 * The answer carries tokens for other files of the user, so a request that could not be
+	 * verified as coming from the Collabora Online server gets every link denied, even in a
+	 * user session.
+	 */
+	public function testLinkAccessDeniesEveryLinkForAnUnverifiedRequest(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice');
+		$this->givenOpenFile();
+		$this->givenLinkAccessRequest(['https://localhost/index.php/f/2'], trusted: false);
+		$denied = [['PersistentLink' => 'https://localhost/index.php/f/2', 'Status' => 403]];
+		$this->remoteLinkService->expects($this->never())->method('resolveLinks');
+		$this->remoteLinkService->expects($this->once())
+			->method('denyLinks')
+			->with(['https://localhost/index.php/f/2'])
+			->willReturn($denied);
+
+		$response = $this->makeController()->linkAccess('1_instanceid', 'token');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['Links' => $denied], $response->getData());
 	}
 
 	/**
