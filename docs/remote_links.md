@@ -44,7 +44,10 @@ such file, 403 when the user may not read it.
 
 ## How a presentation is added
 
-1. Collabora Online sends the `UI_GetPermanentLink` message to the editor page.
+1. Collabora Online sends the `UI_GetPermanentLink` message to the editor page. The page acts
+   on it only when the document frame posted it and its `Endpoint` is on the Collabora Online
+   server the frame was loaded from, because the entries it posts there carry access tokens
+   of the user.
 2. The page opens the file picker, filtered to presentations.
 3. The page posts the picked file ids to `POST /apps/richdocuments/links`, with the WOPISrc of
    the open document, and gets one entry per file: its WOPISrc, a read only token of the user,
