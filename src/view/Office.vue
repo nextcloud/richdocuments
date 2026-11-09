@@ -547,7 +547,38 @@ export default {
 			await this.load()
 		},
 
-		postMessageHandler({ parsed }) {
+		/**
+		 * Whether a UI_GetPermanentLink message is one the page acts on: it was posted by the
+		 * document frame, and its Endpoint, when it has one, is on the Collabora Online server
+		 * the frame was loaded from. The entries that the page posts to the Endpoint carry
+		 * access tokens of the user, so they go to that server only.
+		 *
+		 * @param {MessageEventSource|null} source the window that posted the message
+		 * @param {object} args the Values of the message
+		 * @return {boolean}
+		 */
+		isRemoteLinkRequestFromDocument(source, args) {
+			const frame = document.getElementById(this.iframeId)
+			if (!frame || !source || source !== frame.contentWindow) {
+				console.error('[richdocuments] Ignoring UI_GetPermanentLink from a window other than the document frame')
+				return false
+			}
+			if (!args?.Endpoint) {
+				return true
+			}
+			try {
+				const collaboraOrigin = new URL(Config.get('urlsrc')).origin
+				if (new URL(args.Endpoint).origin === collaboraOrigin) {
+					return true
+				}
+			} catch (e) {
+				console.debug('[richdocuments] Could not parse the Endpoint of UI_GetPermanentLink', e)
+			}
+			console.error('[richdocuments] Ignoring UI_GetPermanentLink with an Endpoint outside the Collabora Online server', args.Endpoint)
+			return false
+		},
+
+		postMessageHandler({ parsed, source }) {
 			const { msgId, args, deprecated } = parsed
 			console.debug('[viewer] Received post message', msgId, args, deprecated)
 			if (deprecated) {
@@ -650,7 +681,9 @@ export default {
 					})
 					break
 				case 'UI_GetPermanentLink':
-					FilesAppIntegration.addRemoteLinks({ ...args, accessToken: this.formData.accessToken })
+					if (this.isRemoteLinkRequestFromDocument(source, args)) {
+						FilesAppIntegration.addRemoteLinks({ ...args, accessToken: this.formData.accessToken })
+					}
 					break
 				case 'UI_RemovePermanentLink':
 					// Nothing is stored on the Nextcloud side for a remote link.
