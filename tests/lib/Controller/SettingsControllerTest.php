@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Tests\Richdocuments\Controller;
 
 use OCA\Richdocuments\AppConfig;
+use OCA\Richdocuments\Capabilities;
 use OCA\Richdocuments\Controller\SettingsController;
 use OCA\Richdocuments\Db\Wopi;
 use OCA\Richdocuments\Db\WopiMapper;
@@ -21,8 +22,10 @@ use OCA\Richdocuments\Service\DiscoveryService;
 use OCA\Richdocuments\Service\FontService;
 use OCA\Richdocuments\Service\SettingsService;
 use OCA\Richdocuments\TemplateManager;
+use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\Files\SimpleFS\ISimpleFile;
+use OCP\Http\Client\IClientService;
 use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IL10N;
@@ -56,16 +59,20 @@ class SettingsControllerTest extends TestCase {
 		$this->settingsService = $this->createMock(SettingsService::class);
 	}
 
-	private function makeController(): SettingsController {
+	private function makeController(
+		?AppConfig $appConfig = null,
+		?DiscoveryService $discoveryService = null,
+		?CapabilitiesService $capabilitiesService = null,
+	): SettingsController {
 		return new SettingsController(
 			'richdocuments',
 			$this->createMock(IRequest::class),
 			$this->createMock(IL10N::class),
-			$this->createMock(AppConfig::class),
+			$appConfig ?? $this->createMock(AppConfig::class),
 			$this->createMock(IConfig::class),
 			$this->createMock(ConnectivityService::class),
-			$this->createMock(DiscoveryService::class),
-			$this->createMock(CapabilitiesService::class),
+			$discoveryService ?? $this->createMock(DiscoveryService::class),
+			$capabilitiesService ?? $this->createMock(CapabilitiesService::class),
 			$this->createMock(DemoService::class),
 			$this->createMock(FontService::class),
 			$this->settingsService,
@@ -211,5 +218,54 @@ class SettingsControllerTest extends TestCase {
 		$response = $this->makeController()->getSettingsFile('userconfig', 'token', 'wordbook', 'x.dic');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}
+
+	public function testSetupCodeKeepsCertificateVerification(): void {
+		if (PHP_OS_FAMILY !== 'Linux' || !in_array(php_uname('m'), ['x86_64', 'aarch64'], true)) {
+			$this->markTestSkipped('The built-in CODE server is only set up on Linux x86_64 and aarch64');
+		}
+
+		$appConfig = $this->createMock(AppConfig::class);
+		$appConfig->method('getAppValue')->with('wopi_url')->willReturn('');
+		$appConfig->expects($this->once())
+			->method('setAppValue')
+			->with('wopi_url', 'https://cloud.example/apps/richdocumentscode/proxy.php?req=');
+
+		$urlGenerator = $this->createMock(IURLGenerator::class);
+		$urlGenerator->method('linkTo')->willReturn('/apps/richdocumentscode/');
+		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(fn (string $url) => 'https://cloud.example' . $url);
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->method('isEnabledForUser')->willReturn(true);
+		$capabilities = $this->createMock(Capabilities::class);
+		$capabilities->method('getCapabilities')->willReturn(['richdocuments' => []]);
+
+		$this->makeController(
+			$appConfig,
+			$this->createOfflineService(DiscoveryService::class),
+			$this->createOfflineService(CapabilitiesService::class),
+		)->setupCode($urlGenerator, $appManager, $capabilities);
+	}
+
+	/**
+	 * fetch() is final, so a plain mock would run it without its constructor.
+	 * Build the real service with mocked dependencies and let every request fail.
+	 *
+	 * @template T of object
+	 * @param class-string<T> $class
+	 * @return T
+	 */
+	private function createOfflineService(string $class): object {
+		$arguments = [];
+		foreach ((new \ReflectionMethod($class, '__construct'))->getParameters() as $parameter) {
+			$argument = $this->createMock($parameter->getType()->getName());
+			if ($argument instanceof IClientService) {
+				$argument->method('newClient')->willThrowException(new \Exception('No network in unit tests'));
+			}
+			$arguments[] = $argument;
+		}
+		return $this->getMockBuilder($class)
+			->setConstructorArgs($arguments)
+			->onlyMethods(['resetCache'])
+			->getMock();
 	}
 }
