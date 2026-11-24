@@ -27,6 +27,16 @@ tab.
   user, and the access token of the open document is no proof of origin, because the browser
   holds it too. Without that verification every link is shown as denied and a warning is
   logged.
+- When the Collabora Online URL is a cluster proxy that loads the editor from regional
+  servers, those servers are listed in `remote_links_origins`, separated by commas or spaces:
+
+  ```
+  occ config:app:set richdocuments remote_links_origins --value="https://cool-eu.example.com https://cool-us.example.com"
+  ```
+
+  The editor names the server it runs on as the endpoint for adding presentations. The page
+  only posts there when it is the origin of the Collabora Online URL or one of these, and the
+  content security policy of the page allows connections to them.
 
 ## What Nextcloud stores
 
