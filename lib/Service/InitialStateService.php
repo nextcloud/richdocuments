@@ -43,6 +43,7 @@ class InitialStateService {
 		$this->initialState->provideInitialState('instanceId', $this->config->getSystemValue('instanceid'));
 		$this->initialState->provideInitialState('wopi_callback_url', $this->appConfig->getNextcloudUrl());
 		$this->initialState->provideInitialState('bcp47Language', $this->languageService->getBCP47LanguageTag());
+		$this->initialState->provideInitialState('remote_links_origins', $this->appConfig->getRemoteLinksOrigins());
 		$this->provideOptions();
 
 		$this->hasProvidedCapabilities = true;

@@ -550,8 +550,9 @@ export default {
 		/**
 		 * Whether a UI_GetPermanentLink message is one the page acts on: it was posted by the
 		 * document frame, and its Endpoint, when it has one, is on the Collabora Online server
-		 * the frame was loaded from. The entries that the page posts to the Endpoint carry
-		 * access tokens of the user, so they go to that server only.
+		 * the frame was loaded from, or on one of the servers configured in remote_links_origins
+		 * (the regional servers behind a cluster proxy). The entries that the page posts to the
+		 * Endpoint carry access tokens of the user, so they go to those servers only.
 		 *
 		 * @param {MessageEventSource|null} source the window that posted the message
 		 * @param {object} args the Values of the message
@@ -567,8 +568,11 @@ export default {
 				return true
 			}
 			try {
-				const collaboraOrigin = new URL(Config.get('urlsrc')).origin
-				if (new URL(args.Endpoint).origin === collaboraOrigin) {
+				const collaboraOrigins = [
+					new URL(Config.get('urlsrc')).origin,
+					...loadState('richdocuments', 'remote_links_origins', []),
+				]
+				if (collaboraOrigins.includes(new URL(args.Endpoint).origin)) {
 					return true
 				}
 			} catch (e) {
