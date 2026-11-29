@@ -57,6 +57,7 @@
     "Empty" : "فارغ",
     "Anonymous guest" : "ضيف مجهول",
     "%s (Guest)" : "%s(ضيف)",
+    "Collabora Online" : "Collabora Online",
     "Edit office documents directly in your browser." : "حرّر مستندات المكتب مباشرةً في مُتصفّحِك.",
     "This application can connect to a Collabora Online (or other) server (WOPI-like Client). Nextcloud is the WOPI Host. Please read the documentation to learn more about that.\n\nYou can also edit your documents off-line with the Collabora Office app from the **[Android](https://play.google.com/store/apps/details?id=com.collabora.libreoffice)** and **[iOS](https://apps.apple.com/us/app/collabora-office/id1440482071)** store." : "يُمكن لهذا التطبيق الاتصال بخادم Collabora Online (أو غيره) (من عملاء WOPI). نكست كلاود هو مُضيف host ـ WOPI. يُرجى قراءة الوثائق لمعرفة المزيد.\n\nيمكنك أيضًا تعديل مستنداتك دون اتصال بالإنترنت باستخدام تطبيق Collabora Office من:  \n** متجر [أندرويد] (https://play.google.com/store/apps/details?id=com.collabora.libreoffice) \n** أو من متجر  [نظام تشغيل آي أو إس] (https://apps.apple.com/us/app/collabora-office/id1440482071) **.",
     "Template \"{name}\" already exists" : "القالب \"{name}\" موجود مسبقاً",
