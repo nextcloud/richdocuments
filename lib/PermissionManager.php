@@ -174,12 +174,12 @@ class PermissionManager {
 	public function shouldWatermarkByNode(
 		Node $node,
 		?string $userId = null,
-		?IShare $share = null
+		?IShare $share = null,
 	): bool {
 		return $this->shouldWatermark(
 			$node->getId(),
 			$node->getMimetype(),
-			$node->isUpdateable(),
+			(bool)$node->isUpdateable(),
 			$userId,
 			$share,
 			$node->getOwner()?->getUID(),
@@ -190,7 +190,7 @@ class PermissionManager {
 		ICacheEntry $cacheEntry,
 		?string $userId = null,
 		?IShare $share = null,
-		?string $ownerId = null
+		?string $ownerId = null,
 	): bool {
 		return $this->shouldWatermark(
 			$cacheEntry->getId(),
