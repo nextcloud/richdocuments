@@ -81,8 +81,15 @@ class CapabilitiesServiceTest extends TestCase {
 	}
 
 	public function testFetchRefreshesCapabilities(): void {
+		$stored = '{"productVersion":"1.0"}';
 		$cache = $this->createStub(ICache::class);
-		$cache->method('get')->willReturnOnConsecutiveCalls('{"productVersion":"1.0"}', '{"productVersion":"2.0"}');
+		$cache->method('get')->willReturnCallback(function () use (&$stored) {
+			return $stored;
+		});
+		$cache->method('set')->willReturnCallback(function (string $key, $value) use (&$stored) {
+			$stored = $value;
+			return true;
+		});
 		$cacheFactory = $this->createStub(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($cache);
 
