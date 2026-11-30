@@ -59,7 +59,7 @@ class Parser {
 		$result = $discoveryParsed->xpath(sprintf('/wopi-discovery/net-zone/app[@name="%s"]/action[1]', $appName));
 		if (empty($result)) {
 			$this->logger->error(
-				"WOPI::getUrlSrc - Could not find action for appName {appName} in this WOPI discovery response: {discovery}",
+				'WOPI::getUrlSrc - Could not find action for appName {appName} in this WOPI discovery response: {discovery}',
 				['appName' => $appName, 'discovery' => $discovery]
 			);
 			throw new Exception("Could not find urlsrc for {$appName} in WOPI discovery response");
@@ -71,7 +71,7 @@ class Parser {
 
 		if (!$urlsrcSet || !$nameSet) {
 			$this->logger->error(
-				"WOPI::getUrlSrc - Found node for appName {appName}, but urlsrc and/or name are missing/empty in WOPI discovery",
+				'WOPI::getUrlSrc - Found node for appName {appName}, but urlsrc and/or name are missing/empty in WOPI discovery',
 				['appName' => $appName, 'discovery' => $discovery]
 			);
 			throw new Exception("Found node for {$appName}, but urlsrc and/or name are missing/empty");
