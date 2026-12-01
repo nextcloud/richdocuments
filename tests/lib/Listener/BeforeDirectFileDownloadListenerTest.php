@@ -12,8 +12,8 @@ use OCA\Richdocuments\Listener\BeforeDirectFileDownloadListener;
 use OCA\Richdocuments\Service\SecureViewService;
 use OCP\Files\Events\BeforeDirectFileDownloadEvent;
 use OCP\Files\File;
+use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
-use OCP\Files\IUserFolder;
 use OCP\Files\NotFoundException;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
 
 class BeforeDirectFileDownloadListenerTest extends TestCase {
 	private IUserSession&MockObject $userSession;
-	private IUserFolder&MockObject $userFolder;
+	private Folder&MockObject $userFolder;
 	private SecureViewService&MockObject $secureViewService;
 	private BeforeDirectFileDownloadListener $listener;
 
@@ -34,7 +34,7 @@ class BeforeDirectFileDownloadListenerTest extends TestCase {
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->userSession->method('getUser')->willReturn($user);
 
-		$this->userFolder = $this->createMock(IUserFolder::class);
+		$this->userFolder = $this->createMock(Folder::class);
 		$rootFolder = $this->createMock(IRootFolder::class);
 		$rootFolder->method('getUserFolder')->with('alice')->willReturn($this->userFolder);
 
