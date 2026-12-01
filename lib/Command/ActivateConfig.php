@@ -8,6 +8,7 @@
 namespace OCA\Richdocuments\Command;
 
 use OCA\Richdocuments\AppConfig;
+use OCA\Richdocuments\Service\AuditService;
 use OCA\Richdocuments\Service\CapabilitiesService;
 use OCA\Richdocuments\Service\ConnectivityService;
 use Symfony\Component\Console\Command\Command;
@@ -20,6 +21,7 @@ class ActivateConfig extends Command {
 		private AppConfig $appConfig,
 		private ConnectivityService $connectivityService,
 		private CapabilitiesService $capabilitiesService,
+		private AuditService $auditService,
 	) {
 		parent::__construct();
 	}
@@ -35,12 +37,17 @@ class ActivateConfig extends Command {
 
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		try {
+			$changedKeys = [];
+
 			if ($input->getOption('wopi-url') !== null) {
 				$wopiUrl = $input->getOption('wopi-url');
 				$this->appConfig->setAppValue(AppConfig::WOPI_URL, $wopiUrl);
+				$changedKeys[] = AppConfig::WOPI_URL;
 				$output->writeln('<info>✓ Set WOPI url to ' . $wopiUrl . '</info>');
 			}
 
+			// The callback url is written on every run, either to the given value or back to the
+			// autodetect default, so it always counts as changed.
 			if ($input->getOption('callback-url') !== null) {
 				$callbackUrl = $input->getOption('callback-url');
 				$this->appConfig->setAppValue(AppConfig::WOPI_CALLBACK_URL, $callbackUrl);
@@ -49,6 +56,14 @@ class ActivateConfig extends Command {
 				$this->appConfig->setAppValue(AppConfig::WOPI_CALLBACK_URL, '');
 				$output->writeln('<info>✓ Reset callback url autodetect</info>');
 			}
+			$changedKeys[] = AppConfig::WOPI_CALLBACK_URL;
+
+			// There is no session user on the command line, so the message names the actor.
+			$this->auditService->log(
+				'richdocuments.admin_settings.cli_updated',
+				'Collabora admin settings were updated from the command line: changed keys "%s"',
+				['keys' => implode(', ', $changedKeys)],
+			);
 
 			$output->writeln('Checking configuration');
 			$output->writeln('🛈 Configured WOPI URL: ' . $this->appConfig->getCollaboraUrlInternal());

@@ -430,6 +430,77 @@ class SettingsControllerTest extends TestCase {
 		$this->makeController()->setPersonalSettings(null, 'zotero-key', 'cert', null, null);
 	}
 
+	/** @dataProvider dataIframeTokenAudit */
+	public function testGenerateIframeTokenAuditsAdminTokensOnly(string $type, bool $audited): void {
+		$this->settingsService->method('generateIframeToken')
+			->willReturn(['token' => 'settings-token', 'token_ttl' => 1234]);
+
+		$audited
+			? $this->expectAuditLog(
+				'richdocuments.settings_token.created',
+				'A Collabora admin settings token was created for user "%s"',
+				['user' => 'admin'],
+			)
+			: $this->expectNoAuditLog();
+
+		$this->makeController()->generateIframeToken($type);
+	}
+
+	public static function dataIframeTokenAudit(): array {
+		return [
+			'admin token' => ['admin', true],
+			'user token' => ['user', false],
+		];
+	}
+
+	public function testUploadFontFileAuditsTheFontName(): void {
+		$this->givenUploadedFontFile('AmaticSC-Regular.ttf', __DIR__ . '/../../../fonts/AmaticSC-Regular.ttf');
+		$this->fontService->method('uploadFontFile')->willReturn(['size' => 1234]);
+		$this->expectAuditLog(
+			'richdocuments.font.uploaded',
+			'Collabora font "%s" was uploaded',
+			['name' => 'AmaticSC-Regular.ttf'],
+		);
+
+		$response = $this->makeController()->uploadFontFile();
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}
+
+	public function testUploadFontFileDoesNotAuditARejectedMimeType(): void {
+		$this->givenUploadedFontFile('evil.ttf', __FILE__);
+		$this->fontService->expects($this->never())->method('uploadFontFile');
+		$this->expectNoAuditLog();
+
+		$response = $this->makeController()->uploadFontFile();
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+	}
+
+	public function testDeleteFontFileAuditsTheFontName(): void {
+		$this->fontService->expects($this->once())
+			->method('deleteFontFile')
+			->with('AmaticSC-Regular.ttf')
+			->willReturn(true);
+		$this->expectAuditLog(
+			'richdocuments.font.deleted',
+			'Collabora font "%s" was deleted',
+			['name' => 'AmaticSC-Regular.ttf'],
+		);
+
+		$this->makeController()->deleteFontFile('AmaticSC-Regular.ttf');
+	}
+
+	/**
+	 * Deleting a font that is not there changes nothing, so it must not be reported as a deletion.
+	 */
+	public function testDeleteFontFileDoesNotAuditAMissingFont(): void {
+		$this->fontService->method('deleteFontFile')->willReturn(false);
+		$this->expectNoAuditLog();
+
+		$this->makeController()->deleteFontFile('never-uploaded.ttf');
+	}
+
 	private function expectAuditLog(string $operation, string $message, array $parameters): void {
 		$this->auditService->expects($this->once())
 			->method('log')
@@ -440,4 +511,15 @@ class SettingsControllerTest extends TestCase {
 		$this->auditService->expects($this->never())->method('log');
 	}
 
+	/**
+	 * The controller reads the upload in place and never unlinks it, so a real path is enough.
+	 */
+	private function givenUploadedFontFile(string $name, string $path): void {
+		$this->request->method('getUploadedFile')->with('fontfile')->willReturn([
+			'error' => UPLOAD_ERR_OK,
+			'tmp_name' => $path,
+			'name' => $name,
+			'type' => 'font/ttf',
+		]);
+	}
 }

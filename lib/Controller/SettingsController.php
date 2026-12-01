@@ -502,6 +502,13 @@ class SettingsController extends Controller {
 	public function generateIframeToken(string $type): DataResponse {
 		try {
 			$response = $this->settingsService->generateIframeToken($type, $this->userId);
+			if ($type === 'admin') {
+				$this->auditService->log(
+					'richdocuments.settings_token.created',
+					'A Collabora admin settings token was created for user "%s"',
+					['user' => $this->userId],
+				);
+			}
 			return new DataResponse($response);
 		} catch (\Exception $e) {
 			return new DataResponse([
@@ -517,7 +524,13 @@ class SettingsController extends Controller {
 	 * @throws \OCP\Files\NotPermittedException
 	 */
 	public function deleteFontFile(string $name): DataResponse {
-		$this->fontService->deleteFontFile($name);
+		if ($this->fontService->deleteFontFile($name)) {
+			$this->auditService->log(
+				'richdocuments.font.deleted',
+				'Collabora font "%s" was deleted',
+				['name' => $name],
+			);
+		}
 		return new DataResponse();
 	}
 
@@ -544,6 +557,11 @@ class SettingsController extends Controller {
 				}
 				$newFileName = $file['name'];
 				$uploadResult = $this->fontService->uploadFontFile($newFileName, $newFileResource);
+				$this->auditService->log(
+					'richdocuments.font.uploaded',
+					'Collabora font "%s" was uploaded',
+					['name' => $newFileName],
+				);
 				return new JSONResponse($uploadResult);
 			}
 			return new JSONResponse(['error' => 'No uploaded file'], Http::STATUS_BAD_REQUEST);
@@ -678,6 +696,11 @@ class SettingsController extends Controller {
 			}
 
 			$this->appConfig->setAppValue('wopi_url', $new_wopi_url);
+			$this->auditService->log(
+				'richdocuments.admin_settings.autoconfigured',
+				'Collabora WOPI URL was auto-configured to the built-in CODE server at "%s"',
+				['wopi_url' => $new_wopi_url],
+			);
 
 			$this->discoveryService->resetCache();
 			$this->capabilitiesService->resetCache();

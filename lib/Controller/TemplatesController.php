@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace OCA\Richdocuments\Controller;
 
 use OC\Files\Filesystem;
+use OCA\Richdocuments\Service\AuditService;
 use OCA\Richdocuments\TemplateManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -44,6 +45,7 @@ class TemplatesController extends Controller {
 		private IPreview $preview,
 		private IMimeTypeDetector $mimeTypeDetector,
 		private LoggerInterface $logger,
+		private AuditService $auditService,
 	) {
 		parent::__construct($appName, $request);
 
@@ -140,6 +142,12 @@ class TemplatesController extends Controller {
 
 				$template = $this->manager->add($templateName, $templateFile);
 
+				$this->auditService->log(
+					'richdocuments.global_template.created',
+					'Global Collabora template "%s" was added',
+					['name' => $templateName],
+				);
+
 				return new JSONResponse(
 					['data' => $template],
 					Http::STATUS_CREATED
@@ -162,6 +170,12 @@ class TemplatesController extends Controller {
 	public function delete($fileId) {
 		try {
 			$this->manager->delete($fileId);
+
+			$this->auditService->log(
+				'richdocuments.global_template.deleted',
+				'Global Collabora template with file id "%s" was deleted',
+				['fileId' => $fileId],
+			);
 
 			return new JSONResponse(
 				['data' => ['status' => 'success']],
