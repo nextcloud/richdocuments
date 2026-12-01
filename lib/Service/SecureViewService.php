@@ -121,7 +121,6 @@ class SecureViewService {
 			return $node instanceof File ? [$node] : [];
 		}
 
-		// ponytail: one check per office file below the folder, batch the tag lookups if large folder copies get slow
 		$mimeTypes = array_map(
 			fn (string $mimeType) => new SearchComparison(ISearchComparison::COMPARE_EQUAL, 'mimetype', $mimeType),
 			$this->richdocumentsAppConfig->getMimeTypes(),
