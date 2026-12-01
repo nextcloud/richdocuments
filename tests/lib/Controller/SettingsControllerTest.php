@@ -428,6 +428,30 @@ class SettingsControllerTest extends TestCase {
 		$this->makeController()->setPersonalSettings(null, 'zotero-key', 'cert', null, null);
 	}
 
+	public function testDeleteFontFileAuditsTheFontName(): void {
+		$this->fontService->expects($this->once())
+			->method('deleteFontFile')
+			->with('AmaticSC-Regular.ttf')
+			->willReturn(true);
+		$this->expectAuditLog(
+			'richdocuments.font.deleted',
+			'Collabora font "%s" was deleted',
+			['name' => 'AmaticSC-Regular.ttf'],
+		);
+
+		$this->makeController()->deleteFontFile('AmaticSC-Regular.ttf');
+	}
+
+	/**
+	 * Deleting a font that is not there changes nothing, so it must not be reported as a deletion.
+	 */
+	public function testDeleteFontFileDoesNotAuditAMissingFont(): void {
+		$this->fontService->method('deleteFontFile')->willReturn(false);
+		$this->expectNoAuditLog();
+
+		$this->makeController()->deleteFontFile('never-uploaded.ttf');
+	}
+
 	private function expectAuditLog(string $operation, string $message, array $parameters): void {
 		$this->auditService->expects($this->once())
 			->method('log')
@@ -437,5 +461,4 @@ class SettingsControllerTest extends TestCase {
 	private function expectNoAuditLog(): void {
 		$this->auditService->expects($this->never())->method('log');
 	}
-
 }
