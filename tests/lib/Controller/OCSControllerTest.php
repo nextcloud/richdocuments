@@ -13,6 +13,7 @@ use OCA\Richdocuments\Controller\OCSController;
 use OCA\Richdocuments\Db\Direct;
 use OCA\Richdocuments\Db\DirectMapper;
 use OCA\Richdocuments\DirectEditing\OfficeDirectEditor;
+use OCA\Richdocuments\Service\AuditService;
 use OCA\Richdocuments\Service\FederationService;
 use OCA\Richdocuments\TemplateManager;
 use OCA\Richdocuments\TokenManager;
@@ -59,6 +60,7 @@ class OCSControllerTest extends TestCase {
 			$this->createMock(IDirectEditingManager::class),
 			$this->createMock(OfficeDirectEditor::class),
 			$this->createMock(LoggerInterface::class),
+			$this->createMock(AuditService::class),
 		);
 	}
 

@@ -17,6 +17,7 @@ use OCA\Richdocuments\Db\WopiMapper;
 use OCA\Richdocuments\Exceptions\ExpiredTokenException;
 use OCA\Richdocuments\Exceptions\UnknownTokenException;
 use OCA\Richdocuments\PermissionManager;
+use OCA\Richdocuments\Service\AuditService;
 use OCA\Richdocuments\Service\CapabilitiesService;
 use OCA\Richdocuments\Service\ConnectivityService;
 use OCA\Richdocuments\Service\DemoService;
@@ -35,6 +36,7 @@ use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use OCP\PreConditionNotMetException;
 use OCP\SystemTag\ISystemTagObjectMapper;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -46,10 +48,16 @@ class SettingsControllerTest extends TestCase {
 	private SettingsService $settingsService;
 	private ConnectivityService $connectivityService;
 	private LoggerInterface $logger;
+	private AuditService $auditService;
+	private IConfig $config;
+	private FontService $fontService;
 
 	protected function setUp(): void {
 		parent::setUp();
 
+		$this->auditService = $this->createMock(AuditService::class);
+		$this->config = $this->createMock(IConfig::class);
+		$this->fontService = $this->createMock(FontService::class);
 		$this->wopiMapper = $this->createMock(WopiMapper::class);
 		$this->userManager = $this->createMock(IUserManager::class);
 		$this->permissionManager = new PermissionManager(
@@ -71,12 +79,12 @@ class SettingsControllerTest extends TestCase {
 			$this->createMock(IRequest::class),
 			$this->createMock(IL10N::class),
 			$appConfig ?? $this->createMock(AppConfig::class),
-			$this->createMock(IConfig::class),
+			$this->config,
 			$this->connectivityService,
 			$this->createMock(DiscoveryService::class),
 			$this->createMock(CapabilitiesService::class),
 			$this->createMock(DemoService::class),
-			$this->createMock(FontService::class),
+			$this->fontService,
 			$this->settingsService,
 			$this->logger,
 			$this->createMock(IURLGenerator::class),
@@ -84,6 +92,7 @@ class SettingsControllerTest extends TestCase {
 			$this->permissionManager,
 			'admin',
 			$this->createMock(TemplateManager::class),
+			$this->auditService,
 		);
 	}
 
@@ -318,4 +327,115 @@ class SettingsControllerTest extends TestCase {
 
 		$this->makeController($appConfig)->setupCode($urlGenerator, $appManager, $capabilities);
 	}
+
+	public function testSetSettingsAuditsTheKeysThatChanged(): void {
+		$this->expectAuditLog(
+			'richdocuments.admin_settings.updated',
+			'Collabora admin settings were updated: changed keys "%s"',
+			['keys' => 'wopi_url, disable_certificate_verification, edit_groups, esignature_secret'],
+		);
+
+		$this->makeController()->setSettings(
+			'https://collabora.example', null, true, 'editors', null, null, null, null, null, null, 'secret',
+		);
+	}
+
+	/**
+	 * The values are written before connectivity is tested and are not rolled back when that test
+	 * fails, so the settings really did change and the audit log has to say so.
+	 */
+	public function testSetSettingsAuditsEvenWhenConnectivityFails(): void {
+		$this->connectivityService->method('testDiscovery')
+			->willThrowException(new \RuntimeException('Collabora is down'));
+		$this->expectAuditLog(
+			'richdocuments.admin_settings.updated',
+			'Collabora admin settings were updated: changed keys "%s"',
+			['keys' => 'wopi_url'],
+		);
+
+		$response = $this->makeController()->setSettings(
+			'https://collabora.example', null, null, null, null, null, null, null, null, null, null,
+		);
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+	}
+
+	public function testSetSettingsWithoutChangesDoesNotAudit(): void {
+		$this->expectNoAuditLog();
+
+		$this->makeController()->setSettings(null, null, null, null, null, null, null, null, null, null, null);
+	}
+
+	public function testUpdateWatermarkSettingsAuditsTheChangedKeys(): void {
+		$this->expectAuditLog(
+			'richdocuments.watermark_settings.updated',
+			'Collabora watermark settings were updated: changed keys "%s"',
+			['keys' => 'watermark_text, watermark_enabled'],
+		);
+
+		$response = $this->makeController()->updateWatermarkSettings([
+			'watermark' => ['text' => 'confidential', 'enabled' => true],
+		]);
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}
+
+	/**
+	 * An unsupported key aborts the loop, so the keys written before it stay written and are the
+	 * only ones the audit entry may claim.
+	 */
+	public function testUpdateWatermarkSettingsAuditsOnlyTheKeysWrittenBeforeAnInvalidKey(): void {
+		$this->expectAuditLog(
+			'richdocuments.watermark_settings.updated',
+			'Collabora watermark settings were updated: changed keys "%s"',
+			['keys' => 'watermark_text'],
+		);
+
+		$response = $this->makeController()->updateWatermarkSettings([
+			'watermark' => ['text' => 'confidential', 'nonsense' => 'x', 'enabled' => true],
+		]);
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+	}
+
+	public function testUpdateWatermarkSettingsDoesNotAuditWhenNothingWasWritten(): void {
+		$this->expectNoAuditLog();
+
+		$response = $this->makeController()->updateWatermarkSettings([
+			'watermark' => ['nonsense' => 'x', 'text' => 'confidential'],
+		]);
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+	}
+
+	/**
+	 * The template folder is a preference, not a credential.
+	 */
+	public function testSetPersonalSettingsAuditsOnlyTheChangedCredentials(): void {
+		$this->expectAuditLog(
+			'richdocuments.user_credentials.updated',
+			'Collabora user credentials were updated: changed keys "%s"',
+			['keys' => 'zoteroAPIKey, documentSigningCert'],
+		);
+
+		$this->makeController()->setPersonalSettings('/Templates', 'zotero-key', 'cert', null, null);
+	}
+
+	public function testSetPersonalSettingsDoesNotAuditCredentialsThatFailedToSave(): void {
+		$this->config->method('setUserValue')->willThrowException(new PreConditionNotMetException());
+		$this->expectNoAuditLog();
+
+		$this->makeController()->setPersonalSettings(null, 'zotero-key', 'cert', null, null);
+	}
+
+	private function expectAuditLog(string $operation, string $message, array $parameters): void {
+		$this->auditService->expects($this->once())
+			->method('log')
+			->with($operation, $message, $parameters);
+	}
+
+	private function expectNoAuditLog(): void {
+		$this->auditService->expects($this->never())->method('log');
+	}
+
 }
