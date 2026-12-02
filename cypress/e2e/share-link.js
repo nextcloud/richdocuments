@@ -202,7 +202,7 @@ describe('Public sharing of office documents', () => {
 				cy.waitForViewer()
 				cy.waitForCollabora()
 
-				assertNoOpenLocalEditorButton()
+				cy.shouldNotOfferOpenLocalEditor()
 			})
 		})
 
@@ -217,34 +217,11 @@ describe('Public sharing of office documents', () => {
 				cy.waitForViewer()
 				cy.waitForCollabora()
 
-				assertNoOpenLocalEditorButton()
+				cy.shouldNotOfferOpenLocalEditor()
 			})
 		})
 	})
 })
-
-/**
- * Assert that richdocuments does not ask Collabora to insert the
- * "Open in local editor" button.
- *
- * Collabora appends integrator buttons in a deferred layouting task, so
- * asserting on the DOM would pass before the button would have been added.
- * Re-dispatching Document_Loaded re-runs the decision synchronously, and
- * Host_PostmessageReady is sent from the same handler immediately before it.
- */
-function assertNoOpenLocalEditorButton() {
-	cy.get('[data-cy="coolframe"]').then(($iframe) => {
-		const collaboraOrigin = $iframe[0].contentWindow.location.origin
-		cy.spy($iframe[0].contentWindow, 'postMessage').as('postMessage')
-
-		cy.dispatchMessageFromOrigin(collaboraOrigin, {
-			MessageId: 'App_LoadingStatus',
-			Values: { Status: 'Document_Loaded' },
-		})
-		cy.waitForPostMessage('Host_PostmessageReady', undefined, { targetOrigin: collaboraOrigin })
-		cy.shouldNotHavePostMessage('Insert_Button', { id: 'Open_Local_Editor' })
-	})
-}
 
 /**
  * Open a file as a guest on a public share under the given name, change it and

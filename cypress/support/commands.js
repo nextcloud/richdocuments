@@ -382,6 +382,29 @@ Cypress.Commands.add('shouldNotHavePostMessage', (messageId, expectedValues = un
 	})
 })
 
+/**
+ * Assert that richdocuments does not ask Collabora to insert the
+ * "Open in local editor" button.
+ *
+ * Collabora appends integrator buttons in a deferred layouting task, so
+ * asserting on the DOM would pass before the button would have been added.
+ * Re-dispatching Document_Loaded re-runs the decision synchronously, and
+ * Host_PostmessageReady is sent from the same handler immediately before it.
+ */
+Cypress.Commands.add('shouldNotOfferOpenLocalEditor', () => {
+	cy.get('[data-cy="coolframe"]').then(($iframe) => {
+		const collaboraOrigin = $iframe[0].contentWindow.location.origin
+		cy.spy($iframe[0].contentWindow, 'postMessage').as('postMessage')
+
+		cy.dispatchMessageFromOrigin(collaboraOrigin, {
+			MessageId: 'App_LoadingStatus',
+			Values: { Status: 'Document_Loaded' },
+		})
+		cy.waitForPostMessage('Host_PostmessageReady', undefined, { targetOrigin: collaboraOrigin })
+		cy.shouldNotHavePostMessage('Insert_Button', { id: 'Open_Local_Editor' })
+	})
+})
+
 Cypress.Commands.add('inputCollaboraGuestName', (guestName = 'cloud') => {
 	cy.get('[data-cy="guestNameModal"]').should('be.visible')
 	// The dialog is visible while it still fades in, and keystrokes sent before
