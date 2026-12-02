@@ -22,3 +22,9 @@ const viewerHandler = {
 }
 
 registerHandler(viewerHandler)
+
+// The viewer only picks up handlers queued before its own init script ran, which on public shares runs before ours.
+// Register right away, so the files app knows the office mimetypes when it picks the default action of a file.
+if (window.OCA?.Viewer && !window.OCA.Viewer.availableHandlers.some(({ id }) => id === viewerHandler.id)) {
+	window.OCA.Viewer.registerHandler(viewerHandler)
+}
