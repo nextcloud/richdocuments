@@ -227,6 +227,9 @@ export default {
 			collaboraReportsMtime: false,
 			closed: false,
 			hasWidgetEditingEnabled: false,
+			// Set from the token response, which decides per file: the admin
+			// setting, Secure View and hide-download all rule the handover out.
+			openLocalAllowed: false,
 
 			// Track the last requested save-as filename for export operations
 			lastSaveAsFilename: null,
@@ -298,7 +301,7 @@ export default {
 		},
 
 		canOpenLocally() {
-			return loadState('richdocuments', 'open_local_editor', true)
+			return this.openLocalAllowed
 				&& !this.isEmbedded
 				&& !!getLoggedInUser()
 				&& !this.isPublic
@@ -424,6 +427,8 @@ export default {
 				this.loading = LOADING_STATE.DOCUMENT_READY
 				return
 			}
+
+			this.openLocalAllowed = data.canOpenLocally === true
 
 			Config.update('urlsrc', data.urlSrc)
 			try {

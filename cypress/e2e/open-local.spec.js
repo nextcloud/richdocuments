@@ -84,6 +84,39 @@ describe('Open in local editor', function() {
 	})
 })
 
+describe('Open in local editor on a share without download', function() {
+	let shareOwner
+	let recipient
+
+	before(function() {
+		cy.createRandomUser().then((user) => {
+			shareOwner = user
+			cy.login(user)
+			cy.uploadFile(user, 'document.odt', 'application/vnd.oasis.opendocument.text', '/document.odt')
+		})
+
+		cy.createRandomUser().then((user) => {
+			recipient = user
+			cy.shareFileToUser(shareOwner, '/document.odt', recipient, {
+				attributes: JSON.stringify([
+					{ scope: 'permissions', key: 'download', value: false },
+				]),
+			})
+		})
+	})
+
+	it('Does not offer the button to the recipient', function() {
+		cy.login(recipient)
+
+		cy.visit('/apps/files')
+		cy.openFile('document.odt')
+		cy.waitForViewer()
+		cy.waitForCollabora()
+
+		cy.shouldNotOfferOpenLocalEditor()
+	})
+})
+
 /**
  * Simulate a click on the "Open in local editor" button that richdocuments
  * injects into the Collabora toolbar.
