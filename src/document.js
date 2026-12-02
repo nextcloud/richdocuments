@@ -2,7 +2,7 @@ import { getRequestToken } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { emit, subscribe } from '@nextcloud/event-bus'
 import { loadState } from '@nextcloud/initial-state'
-import { generateOcsUrl, getRootUrl, imagePath } from '@nextcloud/router'
+import { generateOcsUrl, getRootUrl } from '@nextcloud/router'
 import { spawnDialog } from '@nextcloud/vue/functions/dialog'
 import $ from 'jquery'
 import SaveAs from './components/Modal/SaveAs.vue'
@@ -323,19 +323,6 @@ const documentsMain = {
 								PostMessages.sendWOPIPostMessage('loolframe', 'Hide_Menu_Item', { id: 'insertgraphicremote' })
 							}
 
-							if (Config.get('userId') !== null && !Config.get('isPublicShare')) {
-								PostMessages.sendWOPIPostMessage('loolframe', 'Insert_Button', {
-									id: 'Open_Local_Editor',
-									imgurl: window.location.protocol + '//' + getNextcloudUrl() + imagePath('richdocuments', 'launch.svg'),
-									mobile: false,
-									tablet: false,
-									label: t('richdocuments', 'Open in local editor'),
-									hint: t('richdocuments', 'Open in local editor'),
-									insertBefore: 'print',
-									accessKey: '2',
-								})
-							}
-
 							emit('richdocuments:wopi-load:succeeded', {
 								wopiFileId: fileId,
 							})
@@ -482,16 +469,6 @@ const documentsMain = {
 								}
 							})
 							break
-						case 'Get_Views_Resp':
-							if (documentsMain.openingLocally) {
-								documentsMain.UI.removeViews(parsed.args)
-								documentsMain.unlockFile()
-									.catch(() => {}) // Unlocking failed, possibly because file was not locked, we want to proceed regardless.
-									.then(() => {
-										documentsMain.openLocally()
-									})
-							}
-							break
 						case 'UI_Mention':
 							documentsMain.sendUserList(parsed.args.text)
 							break
@@ -541,25 +518,6 @@ const documentsMain = {
 			})
 		},
 
-		removeViews(views) {
-			PostMessages.sendWOPIPostMessage('loolframe', 'Action_Save', {
-				DontTerminateEdit: false,
-				DontSaveIfUnmodified: false,
-				Notify: false,
-			})
-
-			views.forEach((view) => {
-				PostMessages.sendWOPIPostMessage('loolframe', 'Action_RemoveView', { ViewId: Number(view.ViewId) })
-			})
-		},
-	},
-
-	unlockFile() {
-		const unlockUrl = getRootUrl() + '/index.php/apps/richdocuments/wopi/files/' + documentsMain.fileId
-		const unlockConfig = {
-			headers: { 'X-WOPI-Override': 'UNLOCK' },
-		}
-		return axios.post(unlockUrl, { access_token: documentsMain.token }, unlockConfig)
 	},
 
 	async sendUserList(search) {
