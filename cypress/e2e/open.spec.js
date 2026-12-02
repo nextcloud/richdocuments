@@ -20,6 +20,17 @@ describe('Open existing office files', function() {
 		cy.login(randUser)
 	})
 
+	it('Asks Collabora to send the access token without an Authorization header', function() {
+		cy.intercept('POST', '**/cool.html*').as('collaboraForm')
+		cy.visit('/apps/files')
+		cy.openFile('document.odt')
+
+		cy.wait('@collaboraForm').its('request.body').should('include', 'no_auth_header=1')
+
+		cy.waitForCollabora()
+		cy.closeDocument()
+	})
+
 	const fileTests = ['document.odt', 'presentation.odp', 'spreadsheet.ods', 'drawing.odg']
 	fileTests.forEach((filename) => {
 
