@@ -54,6 +54,7 @@
 			method="post">
 			<input name="access_token" :value="formData.accessToken" type="hidden">
 			<input name="access_token_ttl" :value="formData.accessTokenTTL" type="hidden">
+			<input name="no_auth_header" value="1" type="hidden">
 			<input name="ui_defaults" :value="formData.uiDefaults" type="hidden">
 			<input name="css_variables" :value="formData.cssVariables" type="hidden">
 			<input name="theme" :value="formData.theme" type="hidden">
