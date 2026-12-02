@@ -27,6 +27,8 @@ class RichDocumentsContext implements Context {
 	public $currentServer;
 	public $fileId;
 	public $wopiToken;
+	/** @var array Body of the last /apps/richdocuments/token response */
+	private array $tokenResponse = [];
 	/** @var array List of opened file ids in order to compare opening accross instances */
 	private $fileIds = [];
 	private array $redirectHistory = [];
@@ -135,6 +137,7 @@ class RichDocumentsContext implements Context {
 
 		$response = $this->serverContext->getOCSResponse();
 
+		$this->tokenResponse = $response;
 		$this->fileId = $fileId . '_ocfake';
 		$this->fileIds[] = $this->fileId;
 		$this->wopiToken = $response['token'];
@@ -142,6 +145,33 @@ class RichDocumentsContext implements Context {
 
 		Assert::assertNotEmpty($this->fileId);
 		Assert::assertNotEmpty($this->wopiToken);
+	}
+
+	/**
+	 * @When User :user requests a token for :file
+	 */
+	public function userRequestsATokenFor($user, $file) {
+		$davClient = $this->filesContext->getSabreClient($user);
+		$path = $this->filesContext->makeSabrePath($user, $file);
+		$result = $davClient->propFind($path, ['{http://owncloud.org/ns}fileid']);
+
+		$this->generateTokenWithApi($user, $result['{http://owncloud.org/ns}fileid']);
+	}
+
+	/**
+	 * @Then /^the token response "([^"]*)" is true$/
+	 */
+	public function theTokenResponseIsTrue($key) {
+		Assert::assertArrayHasKey($key, $this->tokenResponse);
+		Assert::assertTrue($this->tokenResponse[$key]);
+	}
+
+	/**
+	 * @Then /^the token response "([^"]*)" is false$/
+	 */
+	public function theTokenResponseIsFalse($key) {
+		Assert::assertArrayHasKey($key, $this->tokenResponse);
+		Assert::assertFalse($this->tokenResponse[$key]);
 	}
 
 	/**
