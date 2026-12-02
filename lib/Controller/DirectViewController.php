@@ -18,7 +18,6 @@ use OCA\Richdocuments\TokenManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
-use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -58,7 +57,7 @@ class DirectViewController extends Controller {
 	 * @PublicPage
 	 *
 	 * @param string $token
-	 * @return JSONResponse|RedirectResponse|TemplateResponse|Response
+	 * @return RedirectResponse|TemplateResponse|Response
 	 * @throws NotFoundException
 	 */
 	public function show($token) {
@@ -129,7 +128,6 @@ class DirectViewController extends Controller {
 				'path' => '/',
 				'userId' => null,
 				'direct' => true,
-				'directGuest' => empty($direct->getUid()),
 			];
 
 			$urlSrc = $this->tokenManager->getUrlSrc($node);
