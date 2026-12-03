@@ -15,7 +15,6 @@ use OCA\Richdocuments\Middleware\WOPIMiddleware;
 use OCA\Richdocuments\Service\SecureViewService;
 use OCP\Files\File as FileNode;
 use OCP\Files\Folder;
-use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -52,7 +51,6 @@ class SecureViewPluginTest extends TestCase {
 		$this->server = new Server($tree);
 		$plugin = new SecureViewPlugin(
 			$this->createMock(WOPIMiddleware::class),
-			$this->createMock(IAppConfig::class),
 			$this->secureViewService,
 			$this->createMock(LoggerInterface::class),
 		);

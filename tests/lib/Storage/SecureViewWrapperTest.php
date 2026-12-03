@@ -50,7 +50,7 @@ class SecureViewWrapperTest extends TestCase {
 		$this->inner->getScanner()->scan('');
 
 		$jail = new Jail(['storage' => $this->inner, 'root' => 'folder']);
-		$this->wrapper = new SecureViewWrapper(['storage' => $jail, 'mountPoint' => '/user/files/folder/']);
+		$this->wrapper = new SecureViewWrapper(['storage' => $jail]);
 		$this->fileId = (string)$this->wrapper->getCache()->getId('sub/document.odt');
 	}
 
@@ -91,7 +91,7 @@ class SecureViewWrapperTest extends TestCase {
 
 	public function testSkipsTheCheckWithoutDirectDownload(): void {
 		$this->secureViewService->expects($this->never())->method('shouldSecure');
-		$wrapper = new SecureViewWrapper(['storage' => new Temporary(), 'mountPoint' => '/user/files/']);
+		$wrapper = new SecureViewWrapper(['storage' => new Temporary()]);
 
 		$this->assertFalse($wrapper->getDirectDownloadById($this->fileId));
 	}
