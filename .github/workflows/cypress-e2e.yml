@@ -58,7 +58,7 @@ jobs:
           persist-credentials: false
           submodules: true
           repository: nextcloud/server
-          ref: ${{ matrix.server-versions }}
+          ref: fix/bruteforce-bearer
 
       - name: Register main git reference
         run: |
