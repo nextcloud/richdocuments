@@ -12,6 +12,8 @@ import {
 import { openPath } from './helpers/viewer.js'
 import { getCapabilities } from './services/capabilities.ts'
 
+import './init-shared.js'
+
 document.addEventListener('DOMContentLoaded', () => {
 	if (!isPublicShare()) {
 		return

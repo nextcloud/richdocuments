@@ -13,6 +13,7 @@
     "lint:fix": "eslint . --fix",
     "stylelint": "stylelint src/**/*.vue src/**/*.scss src/**/*.css css/*.scss",
     "stylelint:fix": "stylelint src/**/*.vue src/**/*.scss src/**/*.css css/*.scss --fix",
+    "test": "node --test tests/frontend/",
     "watch": "NODE_ENV=development webpack --progress --watch --config webpack.js"
   },
   "browserslist": [
