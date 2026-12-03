@@ -172,20 +172,6 @@ body {
 	height: 100%;
 }
 
-#revPanelContainer{
-	position: fixed;
-	width: 250px;
-	z-index: 600;
-	background-color: #efefef !important;
-	right: 0;
-	top: 0px;
-	bottom: 0;
-	box-sizing: border-box;
-	overflow-x: hidden;
-	overflow-y: auto;
-}
-
-
 /* For close button image */
 #revViewerContainer .closeButton {
 	position: absolute;
@@ -518,8 +504,4 @@ document p{
 
 .oc-dialog .oc-dialog-buttonrow .cancel {
 	float:left;
-}
-
-#documents-content {
-	margin: 0px auto;
 }

@@ -12,7 +12,6 @@ use OCA\Richdocuments\Service\CapabilitiesService;
 use OCA\Richdocuments\Service\DemoService;
 use OCA\Richdocuments\Service\FontService;
 use OCA\Richdocuments\Service\InitialStateService;
-use OCA\Richdocuments\TemplateManager;
 use OCA\Richdocuments\TokenManager;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IConfig;
@@ -23,7 +22,6 @@ class Admin implements ISettings {
 	public function __construct(
 		private IConfig $config,
 		private AppConfig $appConfig,
-		private TemplateManager $manager,
 		private CapabilitiesService $capabilitiesService,
 		private DemoService $demoService,
 		private FontService $fontService,

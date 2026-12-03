@@ -15,7 +15,6 @@ use OCA\Richdocuments\Service\DemoService;
 use OCA\Richdocuments\Service\FontService;
 use OCA\Richdocuments\Service\InitialStateService;
 use OCA\Richdocuments\Settings\Admin;
-use OCA\Richdocuments\TemplateManager;
 use OCA\Richdocuments\TokenManager;
 use OCP\IConfig;
 use OCP\SystemTag\ISystemTag;
@@ -39,7 +38,6 @@ class AdminTest extends TestCase {
 		$this->admin = new Admin(
 			$this->createMock(IConfig::class),
 			$this->appConfig,
-			$this->createMock(TemplateManager::class),
 			$this->createMock(CapabilitiesService::class),
 			$this->createMock(DemoService::class),
 			$this->createMock(FontService::class),

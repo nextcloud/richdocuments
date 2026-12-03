@@ -2,7 +2,7 @@ import { getRequestToken } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { emit, subscribe } from '@nextcloud/event-bus'
 import { loadState } from '@nextcloud/initial-state'
-import { generateOcsUrl, getRootUrl } from '@nextcloud/router'
+import { generateOcsUrl } from '@nextcloud/router'
 import { spawnDialog } from '@nextcloud/vue/functions/dialog'
 import $ from 'jquery'
 import SaveAs from './components/Modal/SaveAs.vue'
@@ -13,7 +13,7 @@ import {
 	isMobileInterfaceAvailable,
 } from './helpers/mobile.js'
 import { enableScrollLock } from './helpers/mobileFixer.js'
-import { getNextcloudUrl, getSearchParam, getWopiUrl } from './helpers/url.js'
+import { getNextcloudUrl, getWopiUrl } from './helpers/url.js'
 import { getCapabilities } from './services/capabilities.ts'
 import Config from './services/config.tsx'
 import PostMessageService from './services/postMessage.tsx'
@@ -129,34 +129,13 @@ showLoadingIndicator()
  */
 
 const documentsMain = {
-	isEditorMode: false,
 	isViewerMode: false,
 	isFrameReady: false,
 	isPublic: false,
-	ready: false,
 	fileName: null,
-	baseName: null,
-	canShare: false,
-	canEdit: false,
 	renderComplete: false, // false till page is rendered with all required data about the document(s)
-	$deferredVersionRestoreAck: null,
 	wopiClientFeatures: null,
 	users: [],
-
-	// generates docKey for given fileId
-	_generateDocKey(wopiFileId) {
-		let canonicalWebroot = Config.get('canonical_webroot')
-		let ocurl = getRootUrl() + '/index.php/apps/richdocuments/wopi/files/' + wopiFileId
-		if (canonicalWebroot) {
-			if (!canonicalWebroot.startsWith('/')) {
-				canonicalWebroot = '/' + canonicalWebroot
-			}
-			Config.update('canonical_webroot', canonicalWebroot)
-			ocurl = ocurl.replace(getRootUrl(), canonicalWebroot)
-		}
-
-		return ocurl
-	},
 
 	UI: {
 		/* Editor wrapper HTML */
@@ -541,18 +520,6 @@ const documentsMain = {
 		PostMessages.sendWOPIPostMessage('loolframe', 'Action_Mention', { list })
 	},
 
-	onStartup() {
-		// Does anything indicate that we need to autostart a session?
-		const fileId = (getSearchParam('fileId') || '').replace(/^\W*/, '')
-
-		if (fileId && Number.isInteger(Number(fileId)) && $('#nickname').length === 0) {
-			documentsMain.isEditorMode = true
-			documentsMain.originalFileId = fileId
-		}
-
-		documentsMain.ready = true
-	},
-
 	initSession() {
 		PostMessages.sendPostMessage('parent', 'loading')
 
@@ -574,14 +541,11 @@ const documentsMain = {
 				// A malformed urlsrc leaves the post message origins unrestricted
 			}
 		}
-		documentsMain.urlsrc = urlsrc
 		documentsMain.fullPath = Config.get('path')
 		documentsMain.token = Config.get('token')
 		documentsMain.tokenTtl = Config.get('token_ttl') * 1000
 		documentsMain.fileId = Config.get('fileId')
 		documentsMain.fileName = Config.get('title')
-		documentsMain.canEdit = Boolean(Config.get('permissions') & OC.PERMISSION_UPDATE)
-		documentsMain.canShare = typeof OC.Share !== 'undefined' && Config.get('permissions') & OC.PERMISSION_SHARE
 		documentsMain.isPublic = !Config.get('userId')
 		documentsMain.hideCloseButton = Config.get('hideCloseButton')
 
@@ -596,23 +560,7 @@ const documentsMain = {
 		documentsMain.UI.showEditor(title, fileId, 'write')
 	},
 
-	onEditorShutdown(message) {
-		OC.Notification.show(message)
-
-		$(window).off('beforeunload')
-		$(window).off('unload')
-		if (documentsMain.isEditorMode) {
-			documentsMain.isEditorMode = false
-		} else {
-			setTimeout(OC.Notification.hide, 7000)
-		}
-		documentsMain.UI.hideEditor()
-
-		$('footer,nav').show()
-	},
-
 	onClose() {
-		documentsMain.isEditorMode = false
 		$(window).off('beforeunload')
 		$(window).off('unload')
 
@@ -624,22 +572,10 @@ const documentsMain = {
 	},
 
 	onCloseViewer() {
-		$('#revisionsContainer *').off()
-
-		$('#revPanelContainer').remove()
 		$('#revViewerContainer').remove()
 		documentsMain.isViewerMode = false
 
 		$('#loleafletframe').focus()
-	},
-
-	/**
-	 * Called by mobile clients to properly end the COOL session
-	 *
-	 * @public
-	 */
-	close() {
-		documentsMain.onClose()
 	},
 
 	/**
@@ -706,8 +642,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 	const viewport = document.querySelector('meta[name=viewport]')
 	viewport.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no')
-
-	documentsMain.onStartup()
 
 	window.documentsMain = documentsMain
 })

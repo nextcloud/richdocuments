@@ -12,25 +12,18 @@ namespace OCA\Richdocuments\Controller;
 use Exception;
 use OCA\Richdocuments\AppInfo\Application;
 use OCA\Richdocuments\Helper;
-use OCA\Richdocuments\Service\SecureViewService;
 use OCA\Richdocuments\TemplateManager;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
-use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
-use OCP\Files\Lock\ILock;
-use OCP\Files\Lock\ILockManager;
-use OCP\Files\Lock\LockContext;
-use OCP\Files\Lock\NoLockProviderException;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\ISession;
-use OCP\PreConditionNotMetException;
 use OCP\Share\IManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -43,10 +36,8 @@ class DocumentAPIController extends \OCP\AppFramework\OCSController {
 		private TemplateManager $templateManager,
 		private IL10N $l10n,
 		private LoggerInterface $logger,
-		private ILockManager $lockManager,
 		private ISession $session,
 		private ?string $userId,
-		private SecureViewService $secureViewService,
 	) {
 		parent::__construct(Application::APPNAME, $request);
 	}
@@ -157,33 +148,5 @@ class DocumentAPIController extends \OCP\AppFramework\OCSController {
 			'status' => 'success',
 			'data' => \OCA\Files\Helper::formatFileInfo($file->getFileInfo())
 		]);
-	}
-
-	#[NoAdminRequired]
-	public function openLocal(int $fileId): DataResponse {
-		try {
-			$file = $this->rootFolder->getUserFolder($this->userId)->getFirstNodeById($fileId);
-			if ($file === null) {
-				return new DataResponse([], Http::STATUS_NOT_FOUND);
-			}
-
-			// Releasing the lock exists to let the desktop client take the file
-			// over, which Secure View forbids.
-			if ($this->secureViewService->shouldSecureNode($file)) {
-				return new DataResponse([], Http::STATUS_FORBIDDEN);
-			}
-
-			$this->lockManager->unlock(new LockContext(
-				$file,
-				ILock::TYPE_APP,
-				Application::APPNAME
-			));
-			return new DataResponse([]);
-		} catch (NoLockProviderException|PreConditionNotMetException) {
-			return new DataResponse([], Http::STATUS_BAD_REQUEST);
-		} catch (\Exception) {
-			return new DataResponse([], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
-
 	}
 }

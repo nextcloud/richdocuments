@@ -537,7 +537,6 @@ export default {
 			fontHintUrl: window.location.protocol + '//' + window.location.host + generateUrl('/apps/richdocuments/settings/fonts.json'),
 			fontCustomDocumentUrl: 'https://docs.nextcloud.com/server/latest/admin_manual/office/configuration.html#custom-fonts',
 			groups: [],
-			tags: [],
 			uiVisible: {
 				canonical_webroot: false,
 				external_apps: false,
@@ -665,7 +664,6 @@ export default {
 				this.settings[key] = this.initial.settings[key]
 			}
 		}
-		this.settings.data = this.initial.settings
 		if (this.settings.wopi_url === '') {
 			this.serverError = SERVER_STATE_CONNECTION_ERROR
 		}

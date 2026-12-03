@@ -16,16 +16,6 @@ function isMobileInterfaceAvailable() {
 		|| (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.RichDocumentsMobileInterface)
 }
 
-const isMobileInterfaceOnIos = () => window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.RichDocumentsMobileInterface
-
-/**
- *
- */
-function isMobileInterfaceOnAndroid() {
-	return window.RichDocumentsMobileInterface
-		|| window.DirectEditingMobileInterface
-}
-
 /**
  *
  * @param messageName
@@ -72,15 +62,8 @@ function callMobileMessage(messageName, attributes) {
 	}
 }
 
-export default {
-	isDirectEditing,
-	callMobileMessage,
-}
-
 export {
 	callMobileMessage,
 	isDirectEditing,
 	isMobileInterfaceAvailable,
-	isMobileInterfaceOnAndroid,
-	isMobileInterfaceOnIos,
 }

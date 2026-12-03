@@ -65,8 +65,6 @@ class InitialStateService {
 	 *
 	 *                      Optional parameters:
 	 *                      - isPublicShare: Whether accessed via public share (default: false)
-	 *                      - directEdit: Whether in direct edit mode (default: false)
-	 *                      - directGuest: Whether direct guest access (default: false)
 	 *                      - hideCloseButton: Whether to hide close button
 	 *                      - target: Optional bookmark/section target
 	 *                      - userId: User identifier (may include remote server for federation)
@@ -126,8 +124,6 @@ class InitialStateService {
 			'userId' => $this->userId, // @todo: confirm this is reasonable for all circumstances
 			'token' => '',
 			'token_ttl' => 0,
-			'directEdit' => false,
-			'directGuest' => false,
 			'path' => '',
 			'urlsrc' => '',
 			'fileId' => '',

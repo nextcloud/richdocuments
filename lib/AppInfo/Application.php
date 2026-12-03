@@ -162,7 +162,6 @@ class Application extends App implements IBootstrap {
 		if (!\OC::$CLI && $mountPoint !== '/') {
 			return new SecureViewWrapper([
 				'storage' => $storage,
-				'mountPoint' => $mountPoint,
 			]);
 		}
 

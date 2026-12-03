@@ -9,18 +9,6 @@ import Config from './../services/config.tsx'
 
 /**
  *
- * @param name
- */
-function getSearchParam(name) {
-	const results = new RegExp('[?&]' + name + '=([^&#]*)').exec(window.location.href)
-	if (results === null) {
-		return null
-	}
-	return decodeURI(results[1]) || ''
-}
-
-/**
- *
  */
 function getCallbackBaseUrl() {
 	const callbackUrl = Config.get('wopi_callback_url')
@@ -138,6 +126,5 @@ export {
 	getDocumentUrlForPublicFile,
 	getDocumentUrlFromTemplate,
 	getNextcloudUrl,
-	getSearchParam,
 	getWopiUrl,
 }

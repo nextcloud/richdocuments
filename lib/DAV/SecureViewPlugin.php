@@ -17,7 +17,6 @@ use OCP\Files\Folder;
 use OCP\Files\ForbiddenException;
 use OCP\Files\NotFoundException;
 use OCP\Files\StorageNotAvailableException;
-use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Sabre\DAV\Exception\Forbidden;
 use Sabre\DAV\INode;
@@ -30,7 +29,6 @@ class SecureViewPlugin extends ServerPlugin {
 
 	public function __construct(
 		protected WOPIMiddleware $wopiMiddleware,
-		protected IAppConfig $appConfig,
 		protected SecureViewService $secureViewService,
 		protected LoggerInterface $logger,
 	) {

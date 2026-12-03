@@ -10,38 +10,25 @@ namespace OCA\Richdocuments\Storage;
 
 use OC\Files\Storage\Wrapper\Wrapper;
 use OCA\Richdocuments\Middleware\WOPIMiddleware;
-use OCA\Richdocuments\PermissionManager;
 use OCA\Richdocuments\Service\SecureViewService;
 use OCP\Files\ForbiddenException;
-use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\Files\Storage\IStorage;
 use OCP\IRequest;
-use OCP\IUserSession;
 use OCP\Server;
 use Psr\Log\LoggerInterface;
 
 class SecureViewWrapper extends Wrapper {
-	private PermissionManager $permissionManager;
 	private WOPIMiddleware $wopiMiddleware;
-	private IRootFolder $rootFolder;
-	private IUserSession $userSession;
 	private SecureViewService $secureViewService;
 	private IRequest $request;
-
-	private string $mountPoint;
 
 	public function __construct(array $parameters) {
 		parent::__construct($parameters);
 
-		$this->permissionManager = Server::get(PermissionManager::class);
 		$this->wopiMiddleware = Server::get(WOPIMiddleware::class);
-		$this->rootFolder = Server::get(IRootFolder::class);
-		$this->userSession = Server::get(IUserSession::class);
 		$this->secureViewService = Server::get(SecureViewService::class);
 		$this->request = Server::get(IRequest::class);
-
-		$this->mountPoint = $parameters['mountPoint'];
 	}
 
 	#[\Override]
