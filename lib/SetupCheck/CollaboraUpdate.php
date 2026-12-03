@@ -72,7 +72,7 @@ class CollaboraUpdate implements ISetupCheck {
 		}
 
 		if ($latestVersion !== '' && version_compare($latestVersion, $installedVersion, '>')) {
-			return SetupResult::warning($this->l10n->t('Collabora server version is out of date. Currently using %s, new version is available: %s', [$installedVersion, $latestVersion]));
+			return SetupResult::warning($this->l10n->t('Collabora server version is out of date. Currently using %1$s, new version is available: %2$s', [$installedVersion, $latestVersion]));
 		}
 
 		return SetupResult::success();
