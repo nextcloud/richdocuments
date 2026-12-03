@@ -8,6 +8,8 @@ import appIcon from '../img/app.svg?raw'
 import { openNode } from './helpers/viewer.js'
 import { getCapabilities } from './services/capabilities.ts'
 
+import './init-shared.js'
+
 const openPdf = {
 	id: 'office-open-pdf',
 
