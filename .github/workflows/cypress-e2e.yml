@@ -58,7 +58,10 @@ jobs:
           persist-credentials: false
           submodules: true
           repository: nextcloud/server
-          ref: fix/bruteforce-bearer
+          ref: ${{ matrix.server-versions }}
+
+      - name: Apply nextcloud/server#67604 bearer fix only
+        run: curl -fsSL https://github.com/nextcloud/server/commit/a79e932c9b7824f78b8a5fe901d617848903e696.patch | git apply -v
 
       - name: Register main git reference
         run: |
