@@ -8,7 +8,7 @@ f38dc60cbedf91bfe46d6d954db28185 appstore-build-publish.yml
 4c8f561064a4c5401b533ff1999841c7 lint-php-cs.yml
 4cc11b792c378c4bf40c6027616a8913 lint-php.yml
 df75785affe8b307069ba65b610bbc9f lint-stylelint.yml
-c9388deea36b4b96bbf5d1b599972299 npm-audit-fix.yml
+e8a4c36c0ff7e841e42446755de030c6 npm-audit-fix.yml
 222cada5dde7fafc9281b1b5316d8ffe phpunit-mysql.yml
 94102ad2dde380534e763d6d84f083a5 phpunit-oci.yml
 2370309298e391d67233bcd5cff2fa0c phpunit-pgsql.yml
@@ -16,5 +16,5 @@ c9388deea36b4b96bbf5d1b599972299 npm-audit-fix.yml
 6c0a6e9c7ea7e567d30669f96b387e17 pr-feedback.yml
 58d55b805a7e91980b16749623677f69 psalm.yml
 221cebeb13a95c8091aa717a63990be8 reuse.yml
-99d849e388e8c4e79849d6cef6e9f5e7 update-nextcloud-ocp.yml
+3b926d34635c4641a7f4e0af584f5c4a update-nextcloud-ocp.yml
 3e3f2e8c60b239e731d4ebe4508aca65 release-relay.yml
