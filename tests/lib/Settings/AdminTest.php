@@ -50,12 +50,17 @@ class AdminTest extends TestCase {
 	}
 
 	/**
-	 * @param list<int> $existingTagIds
+	 * @param list<string> $existingTagIds
 	 */
 	private function existingTags(array $existingTagIds): void {
 		$tags = [];
 		foreach ($existingTagIds as $tagId) {
-			$tags[$tagId] = $this->createMock(ISystemTag::class);
+			$tag = $this->createMock(ISystemTag::class);
+			$tag->method('getId')->willReturn($tagId);
+			$tag->method('getName')->willReturn('tag-' . $tagId);
+			$tag->method('isUserVisible')->willReturn(true);
+			$tag->method('isUserAssignable')->willReturn(true);
+			$tags[$tagId] = $tag;
 		}
 
 		$this->systemTagManager->method('getAllTags')->willReturn($tags);
@@ -67,35 +72,48 @@ class AdminTest extends TestCase {
 
 	public function testGetFormDropsDeletedTags(): void {
 		$this->appConfig->method('getAppSettings')->willReturn([
-			'watermark_allTagsList' => [1, 2, 3],
-			'watermark_linkTagsList' => [2, 4],
+			'watermark_allTagsList' => ['1', '2', '3'],
+			'watermark_linkTagsList' => ['2', '4'],
 		]);
-		$this->existingTags([1, 3]);
+		$this->existingTags(['1', '3']);
 
 		$settings = $this->settingsFromForm();
 
-		self::assertSame([1, 3], $settings['watermark_allTagsList']);
+		self::assertSame(['1', '3'], $settings['watermark_allTagsList']);
 		self::assertSame([], $settings['watermark_linkTagsList']);
 	}
 
 	public function testGetFormKeepsExistingTags(): void {
 		$this->appConfig->method('getAppSettings')->willReturn([
-			'watermark_allTagsList' => [1, 2],
-			'watermark_linkTagsList' => [3],
+			'watermark_allTagsList' => ['1', '2'],
+			'watermark_linkTagsList' => ['3'],
 		]);
-		$this->existingTags([1, 2, 3]);
+		$this->existingTags(['1', '2', '3']);
 
 		$settings = $this->settingsFromForm();
 
-		self::assertSame([1, 2], $settings['watermark_allTagsList']);
-		self::assertSame([3], $settings['watermark_linkTagsList']);
+		self::assertSame(['1', '2'], $settings['watermark_allTagsList']);
+		self::assertSame(['3'], $settings['watermark_linkTagsList']);
+	}
+
+	public function testGetFormProvidesSystemTagsWithExactIds(): void {
+		$this->appConfig->method('getAppSettings')->willReturn([]);
+		$this->existingTags(['7389182736451829761']);
+
+		self::assertSame([[
+			'id' => '7389182736451829761',
+			'displayName' => 'tag-7389182736451829761',
+			'userVisible' => true,
+			'userAssignable' => true,
+			'canAssign' => true,
+		]], $this->admin->getForm()->getParams()['settings']['system_tags']);
 	}
 
 	public function testGetFormWithoutConfiguredTagLists(): void {
 		$this->appConfig->method('getAppSettings')->willReturn([
 			'watermark_enabled' => true,
 		]);
-		$this->existingTags([1]);
+		$this->existingTags(['1']);
 
 		$settings = $this->settingsFromForm();
 
@@ -106,9 +124,9 @@ class AdminTest extends TestCase {
 
 	public function testGetFormKeepsTagListsIndexedSequentially(): void {
 		$this->appConfig->method('getAppSettings')->willReturn([
-			'watermark_allTagsList' => [1, 2, 3],
+			'watermark_allTagsList' => ['1', '2', '3'],
 		]);
-		$this->existingTags([1, 3]);
+		$this->existingTags(['1', '3']);
 
 		self::assertSame([0, 1], array_keys($this->settingsFromForm()['watermark_allTagsList']));
 	}

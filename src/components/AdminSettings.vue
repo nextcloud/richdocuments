@@ -357,7 +357,12 @@
 					:disabled="updating"
 					@update:modelValue="update" />
 				<p v-if="settings.watermark.allTags" class="checkbox-details">
-					<NcSelectTags v-model="settings.watermark.allTagsList" :label="t('richdocuments', 'Select tags to enforce watermarking')" @update:modelValue="update" />
+					<NcSelectTags
+						v-model="settings.watermark.allTagsList"
+						:fetchTags="false"
+						:options="tags"
+						:label="t('richdocuments', 'Select tags to enforce watermarking')"
+						@update:modelValue="update" />
 				</p>
 				<SettingsCheckbox
 					v-model="settings.watermark.allGroups"
@@ -422,7 +427,12 @@
 					:disabled="updating"
 					@update:modelValue="update" />
 				<p v-if="!settings.watermark.linkAll && settings.watermark.linkTags" class="checkbox-details">
-					<NcSelectTags v-model="settings.watermark.linkTagsList" :label="t('richdocuments', 'Select tags to enforce secure view')" @update:modelValue="update" />
+					<NcSelectTags
+						v-model="settings.watermark.linkTagsList"
+						:fetchTags="false"
+						:options="tags"
+						:label="t('richdocuments', 'Select tags to enforce secure view')"
+						@update:modelValue="update" />
 				</p>
 			</div>
 		</div>
@@ -537,7 +547,7 @@ export default {
 			fontHintUrl: window.location.protocol + '//' + window.location.host + generateUrl('/apps/richdocuments/settings/fonts.json'),
 			fontCustomDocumentUrl: 'https://docs.nextcloud.com/server/latest/admin_manual/office/configuration.html#custom-fonts',
 			groups: [],
-			tags: [],
+			tags: this.initial.system_tags ?? [],
 			uiVisible: {
 				canonical_webroot: false,
 				external_apps: false,

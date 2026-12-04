@@ -17,6 +17,7 @@ use OCA\Richdocuments\TokenManager;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IConfig;
 use OCP\Settings\ISettings;
+use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
 
 class Admin implements ISettings {
@@ -37,6 +38,7 @@ class Admin implements ISettings {
 	public function getForm(): TemplateResponse {
 		$this->initialStateService->provideCapabilities();
 		$this->initialStateService->provideAdminSettings();
+		$systemTags = $this->systemTagManager->getAllTags();
 
 		return new TemplateResponse(
 			'richdocuments',
@@ -53,7 +55,8 @@ class Admin implements ISettings {
 					'external_apps' => $this->config->getAppValue('richdocuments', 'external_apps'),
 					'canonical_webroot' => $this->config->getAppValue('richdocuments', 'canonical_webroot'),
 					'disable_certificate_verification' => $this->config->getAppValue('richdocuments', 'disable_certificate_verification', '') === 'yes',
-					'settings' => $this->getAppSettingsWithExistingTags(),
+					'settings' => $this->getAppSettingsWithExistingTags($systemTags),
+					'system_tags' => $this->serializeSystemTags($systemTags),
 					'demo_servers' => $this->demoService->fetchDemoServers(),
 					'web_server' => strtolower($_SERVER['SERVER_SOFTWARE']),
 					'os_family' => PHP_VERSION_ID >= 70200 ? PHP_OS_FAMILY : PHP_OS,
@@ -73,10 +76,12 @@ class Admin implements ISettings {
 	/**
 	 * Tags that no longer exist are dropped from the secure view settings, as
 	 * the tag picker cannot resolve them and fails to render.
+	 *
+	 * @param array<string, ISystemTag> $systemTags
 	 */
-	private function getAppSettingsWithExistingTags(): array {
+	private function getAppSettingsWithExistingTags(array $systemTags): array {
 		$settings = $this->appConfig->getAppSettings();
-		$existingTagIds = array_map('intval', array_keys($this->systemTagManager->getAllTags()));
+		$existingTagIds = array_map('strval', array_keys($systemTags));
 
 		foreach (AppConfig::SECURE_VIEW_TAG_KEYS as $key) {
 			if (!isset($settings[$key])) {
@@ -86,6 +91,23 @@ class Admin implements ISettings {
 		}
 
 		return $settings;
+	}
+
+	/**
+	 * Tag ids are kept as strings, as they exceed the safe integer range of
+	 * JavaScript numbers.
+	 *
+	 * @param array<string, ISystemTag> $systemTags
+	 * @return list<array{id: string, displayName: string, userVisible: bool, userAssignable: bool, canAssign: bool}>
+	 */
+	private function serializeSystemTags(array $systemTags): array {
+		return array_values(array_map(static fn (ISystemTag $tag): array => [
+			'id' => $tag->getId(),
+			'displayName' => $tag->getName(),
+			'userVisible' => $tag->isUserVisible(),
+			'userAssignable' => $tag->isUserAssignable(),
+			'canAssign' => true,
+		], $systemTags));
 	}
 
 	#[\Override]

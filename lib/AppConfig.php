@@ -133,9 +133,6 @@ class AppConfig {
 				$value = $value === 'yes' ? true : $value;
 				$result[$key] = $value === 'no' ? false : $value;
 			}
-			if (in_array($key, self::SECURE_VIEW_TAG_KEYS, true)) {
-				$result[$key] = array_map('intval', $result[$key] ?? []);
-			}
 		}
 
 		return $result;

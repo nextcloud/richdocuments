@@ -82,7 +82,7 @@ const watermarkUrl = serverUrl + '/index.php/apps/richdocuments/settings/waterma
  * Create a system tag and resolve its id
  *
  * @param {string} name the tag name
- * @return {Cypress.Chainable<number>} the id of the created tag
+ * @return {Cypress.Chainable<string>} the id of the created tag
  */
 function createSystemTag(name) {
 	return cy.request('/csrftoken')
@@ -93,13 +93,14 @@ function createSystemTag(name) {
 			headers: { requesttoken, 'Content-Type': 'application/json' },
 			body: { name, userVisible: true, userAssignable: true },
 		}))
-		.then(({ headers }) => Number.parseInt(headers['content-location'].split('/').pop(), 10))
+		// Tag ids exceed Number.MAX_SAFE_INTEGER, so they stay strings
+		.then(({ headers }) => headers['content-location'].split('/').pop())
 }
 
 /**
  * Delete a system tag
  *
- * @param {number} tagId the id of the tag to delete
+ * @param {string} tagId the id of the tag to delete
  */
 function deleteSystemTag(tagId) {
 	cy.request('/csrftoken')
