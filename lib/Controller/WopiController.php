@@ -421,6 +421,11 @@ class WopiController extends Controller {
 		try {
 			/** @var File $file */
 			$file = $this->getFileForWopiToken($wopi);
+
+			if ($file instanceof File && $this->isSecureView($wopi, $file) && !$this->mayReadSecureViewContents()) {
+				return new JSONResponse([], Http::STATUS_FORBIDDEN);
+			}
+
 			\OC_User::setIncognitoMode(true);
 			if ($version !== '0') {
 				if (empty($wopi->getEditorUid())) {
@@ -1014,12 +1019,45 @@ class WopiController extends Controller {
 	 * PutRelativeFile endpoint so the two never disagree.
 	 */
 	private function userCannotWriteRelative(Wopi $wopi, File $file): bool {
-		$share = $this->getShareForWopiToken($wopi, $file);
-		$shouldUseSecureView = $this->permissionManager->shouldWatermark($file, $wopi->getEditorUid(), $share);
 		return empty($wopi->getEditorUid())
-			|| $wopi->getHideDownload()
 			|| $wopi->isRemoteToken()
-			|| $shouldUseSecureView;
+			|| $this->isSecureView($wopi, $file);
+	}
+
+	/**
+	 * The restriction that checkFileInfo advertises as DisableExport and the like.
+	 */
+	private function isSecureView(Wopi $wopi, File $file): bool {
+		return $wopi->getHideDownload()
+			|| $this->permissionManager->shouldWatermark($file, $wopi->getEditorUid(), $this->getShareForWopiToken($wopi, $file));
+	}
+
+	/**
+	 * Whether the request may read the contents of a file in secure view. The access
+	 * token does not answer that, as the browser is handed the same one, so the request
+	 * has to be proven to come from Collabora or at least held to not being a browser.
+	 */
+	private function mayReadSecureViewContents(): bool {
+		if ($this->wopiMiddleware->isTrustedWopiServer() || !$this->requestIsFromABrowser()) {
+			return true;
+		}
+
+		$this->logger->warning('Not serving the contents of a file in secure view as the request came from a browser. Generate a WOPI proof key on the Collabora server or configure the WOPI allow list to tell Collabora apart from a browser.');
+		return false;
+	}
+
+	/**
+	 * Browsers set the Sec-Fetch-* headers on every request and forbid scripts from
+	 * removing them, while the Collabora server sends none of them.
+	 */
+	private function requestIsFromABrowser(): bool {
+		foreach (['Sec-Fetch-Site', 'Sec-Fetch-Mode', 'Sec-Fetch-Dest'] as $header) {
+			if ($this->request->getHeader($header) !== '') {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private function getShareForWopiToken(Wopi $wopi, File $file): ?IShare {
