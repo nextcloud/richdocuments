@@ -77,7 +77,6 @@ OC.L10N.register(
     "Generated using Artificial Intelligence" : "Yapay zeka ile oluşturuldu",
     "Collabora server version check" : "Collabora sunucusu sürüm denetimi",
     "Could not check for Collabora server updates" : "Collabora sunucu güncellemeleri denetlenemedi",
-    "Collabora server version is out of date. Currently using %s, new version is available: %s" : "Collabora sunucu sürümü güncel değil. Şu anda %s kullanılıyor, yeni %s sürümü yayınlanmış",
     "Collabora server connectivity check" : "Collabora sunucu bağlantı denetimi",
     "Collabora is not configured properly:" : "Collabora düzgün yapılandırılmamış:",
     "Collabora WOPI proof keys" : "Collabora WOPI kanıt anahtarları",
