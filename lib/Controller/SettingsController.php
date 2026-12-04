@@ -14,6 +14,7 @@ use OCA\Richdocuments\Db\WopiMapper;
 use OCA\Richdocuments\Exceptions\ExpiredTokenException;
 use OCA\Richdocuments\Exceptions\UnknownTokenException;
 use OCA\Richdocuments\PermissionManager;
+use OCA\Richdocuments\Service\AuditService;
 use OCA\Richdocuments\Service\CapabilitiesService;
 use OCA\Richdocuments\Service\ConnectivityService;
 use OCA\Richdocuments\Service\DemoService;
@@ -75,6 +76,7 @@ class SettingsController extends Controller {
 		private PermissionManager $permissionManager,
 		private ?string $userId,
 		private TemplateManager $templateManager,
+		private AuditService $auditService,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -156,12 +158,16 @@ class SettingsController extends Controller {
 		?string $esignature_client_id,
 		?string $esignature_secret,
 	): JSONResponse {
+		$changedKeys = [];
+
 		if ($wopi_url !== null) {
 			$this->appConfig->setAppValue('wopi_url', $wopi_url);
+			$changedKeys[] = 'wopi_url';
 		}
 
 		if ($wopi_allowlist !== null) {
 			$this->appConfig->setAppValue('wopi_allowlist', $wopi_allowlist);
+			$changedKeys[] = 'wopi_allowlist';
 		}
 
 		if ($disable_certificate_verification !== null) {
@@ -169,38 +175,57 @@ class SettingsController extends Controller {
 				'disable_certificate_verification',
 				$disable_certificate_verification ? 'yes' : ''
 			);
+			$changedKeys[] = 'disable_certificate_verification';
 		}
 
 		if ($edit_groups !== null) {
 			$this->appConfig->setAppValue('edit_groups', $edit_groups);
+			$changedKeys[] = 'edit_groups';
 		}
 
 		if ($use_groups !== null) {
 			$this->appConfig->setAppValue('use_groups', $use_groups);
+			$changedKeys[] = 'use_groups';
 		}
 
 		if ($doc_format !== null) {
 			$this->appConfig->setAppValue('doc_format', $doc_format);
+			$changedKeys[] = 'doc_format';
 		}
 
 		if ($external_apps !== null) {
 			$this->appConfig->setAppValue('external_apps', $external_apps);
+			$changedKeys[] = 'external_apps';
 		}
 
 		if ($canonical_webroot !== null) {
 			$this->appConfig->setAppValue('canonical_webroot', $canonical_webroot);
+			$changedKeys[] = 'canonical_webroot';
 		}
 
 		if ($esignature_base_url !== null) {
 			$this->appConfig->setAppValue('esignature_base_url', $esignature_base_url);
+			$changedKeys[] = 'esignature_base_url';
 		}
 
 		if ($esignature_client_id !== null) {
 			$this->appConfig->setAppValue('esignature_client_id', $esignature_client_id);
+			$changedKeys[] = 'esignature_client_id';
 		}
 
 		if ($esignature_secret !== null) {
 			$this->appConfig->setAppValue('esignature_secret', $esignature_secret);
+			$changedKeys[] = 'esignature_secret';
+		}
+
+		// The values are not rolled back when the connectivity test below fails, so the audit
+		// entry is emitted as soon as they are written.
+		if ($changedKeys !== []) {
+			$this->auditService->log(
+				'richdocuments.admin_settings.updated',
+				'Collabora admin settings were updated: changed keys "%s"',
+				['keys' => implode(', ', $changedKeys)],
+			);
 		}
 
 		try {
@@ -249,13 +274,13 @@ class SettingsController extends Controller {
 		$message = $this->l10n->t('Saved');
 
 		$watermarkSettings = $settings['watermark'];
+		$changedKeys = [];
+		$invalidKey = null;
 		foreach ($watermarkSettings as $key => $value) {
 			$fullKey = 'watermark_' . $key;
 			if (in_array($fullKey, $supportedOptions) !== true) {
-				return new JSONResponse([
-					'status' => 'error',
-					'data' => ['message' => $this->l10n->t('Invalid config key') . ' ' . $fullKey]
-				], Http::STATUS_BAD_REQUEST);
+				$invalidKey = $fullKey;
+				break;
 			}
 			$parsedValue = $value;
 			if (is_bool($value)) {
@@ -266,6 +291,23 @@ class SettingsController extends Controller {
 				$parsedValue = implode(',', $value);
 			}
 			$this->appConfig->setAppValue($fullKey, $parsedValue);
+			$changedKeys[] = $fullKey;
+		}
+
+		// An unsupported key aborts the loop, so the keys written before it stay written.
+		if ($changedKeys !== []) {
+			$this->auditService->log(
+				'richdocuments.watermark_settings.updated',
+				'Collabora watermark settings were updated: changed keys "%s"',
+				['keys' => implode(', ', $changedKeys)],
+			);
+		}
+
+		if ($invalidKey !== null) {
+			return new JSONResponse([
+				'status' => 'error',
+				'data' => ['message' => $this->l10n->t('Invalid config key') . ' ' . $invalidKey]
+			], Http::STATUS_BAD_REQUEST);
 		}
 
 		$response = [
@@ -290,6 +332,7 @@ class SettingsController extends Controller {
 		$documentSigningCaInput) {
 		$message = $this->l10n->t('Saved');
 		$status = 'success';
+		$changedCredentials = [];
 
 		if ($templateFolder !== null) {
 			try {
@@ -302,6 +345,7 @@ class SettingsController extends Controller {
 		if ($zoteroAPIKeyInput !== null) {
 			try {
 				$this->config->setUserValue($this->userId, 'richdocuments', 'zoteroAPIKey', $zoteroAPIKeyInput);
+				$changedCredentials[] = 'zoteroAPIKey';
 			} catch (PreConditionNotMetException) {
 				$message = $this->l10n->t('Error when saving');
 				$status = 'error';
@@ -311,6 +355,7 @@ class SettingsController extends Controller {
 		if ($documentSigningCertInput !== null) {
 			try {
 				$this->config->setUserValue($this->userId, 'richdocuments', 'documentSigningCert', $documentSigningCertInput);
+				$changedCredentials[] = 'documentSigningCert';
 			} catch (PreConditionNotMetException $e) {
 				$message = $this->l10n->t('Error when saving');
 				$status = 'error';
@@ -319,6 +364,7 @@ class SettingsController extends Controller {
 		if ($documentSigningKeyInput !== null) {
 			try {
 				$this->config->setUserValue($this->userId, 'richdocuments', 'documentSigningKey', $documentSigningKeyInput);
+				$changedCredentials[] = 'documentSigningKey';
 			} catch (PreConditionNotMetException $e) {
 				$message = $this->l10n->t('Error when saving');
 				$status = 'error';
@@ -327,10 +373,20 @@ class SettingsController extends Controller {
 		if ($documentSigningCaInput !== null) {
 			try {
 				$this->config->setUserValue($this->userId, 'richdocuments', 'documentSigningCa', $documentSigningCaInput);
+				$changedCredentials[] = 'documentSigningCa';
 			} catch (PreConditionNotMetException $e) {
 				$message = $this->l10n->t('Error when saving');
 				$status = 'error';
 			}
+		}
+
+		// The template folder is a preference, not a credential, so it is not audited.
+		if ($changedCredentials !== []) {
+			$this->auditService->log(
+				'richdocuments.user_credentials.updated',
+				'Collabora user credentials were updated: changed keys "%s"',
+				['keys' => implode(', ', $changedCredentials)],
+			);
 		}
 
 		$response = [
@@ -446,6 +502,13 @@ class SettingsController extends Controller {
 	public function generateIframeToken(string $type): DataResponse {
 		try {
 			$response = $this->settingsService->generateIframeToken($type, $this->userId);
+			if ($type === 'admin') {
+				$this->auditService->log(
+					'richdocuments.settings_token.created',
+					'A Collabora admin settings token was created for user "%s"',
+					['user' => $this->userId],
+				);
+			}
 			return new DataResponse($response);
 		} catch (\Exception $e) {
 			return new DataResponse([
@@ -461,7 +524,13 @@ class SettingsController extends Controller {
 	 * @throws \OCP\Files\NotPermittedException
 	 */
 	public function deleteFontFile(string $name): DataResponse {
-		$this->fontService->deleteFontFile($name);
+		if ($this->fontService->deleteFontFile($name)) {
+			$this->auditService->log(
+				'richdocuments.font.deleted',
+				'Collabora font "%s" was deleted',
+				['name' => $name],
+			);
+		}
 		return new DataResponse();
 	}
 
@@ -488,6 +557,11 @@ class SettingsController extends Controller {
 				}
 				$newFileName = $file['name'];
 				$uploadResult = $this->fontService->uploadFontFile($newFileName, $newFileResource);
+				$this->auditService->log(
+					'richdocuments.font.uploaded',
+					'Collabora font "%s" was uploaded',
+					['name' => $newFileName],
+				);
 				return new JSONResponse($uploadResult);
 			}
 			return new JSONResponse(['error' => 'No uploaded file'], Http::STATUS_BAD_REQUEST);
@@ -622,6 +696,11 @@ class SettingsController extends Controller {
 			}
 
 			$this->appConfig->setAppValue('wopi_url', $new_wopi_url);
+			$this->auditService->log(
+				'richdocuments.admin_settings.autoconfigured',
+				'Collabora WOPI URL was auto-configured to the built-in CODE server at "%s"',
+				['wopi_url' => $new_wopi_url],
+			);
 
 			$this->discoveryService->resetCache();
 			$this->capabilitiesService->resetCache();

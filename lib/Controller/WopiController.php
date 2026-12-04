@@ -19,6 +19,7 @@ use OCA\Richdocuments\Exceptions\UnknownTokenException;
 use OCA\Richdocuments\Helper;
 use OCA\Richdocuments\Middleware\WOPIMiddleware;
 use OCA\Richdocuments\PermissionManager;
+use OCA\Richdocuments\Service\AuditService;
 use OCA\Richdocuments\Service\CapabilitiesService;
 use OCA\Richdocuments\Service\FederationService;
 use OCA\Richdocuments\Service\SettingsService;
@@ -104,6 +105,7 @@ class WopiController extends Controller {
 		private IGroupManager $groupManager,
 		private ILockManager $lockManager,
 		private IEventDispatcher $eventDispatcher,
+		private AuditService $auditService,
 		private TaskProcessingManager $taskProcessingManager,
 		private SettingsService $settingsService,
 		private CapabilitiesService $capabilitiesService,
@@ -528,7 +530,7 @@ class WopiController extends Controller {
 			$wopi = $this->wopiMapper->getWopiForToken($access_token);
 			// Use the fileId as a file path URL (e.g., "/settings/systemconfig/wordbook/en_US%20(1).dic")
 			$settingsUrl = new SettingsUrl($fileId);
-			$this->permissionManager->assertSettingsWriteAccess($wopi, $settingsUrl->getSettingsType(), self::SETTINGS_TOKEN_TYPES);
+			$this->authorizeSettingsWrite($wopi, $settingsUrl);
 
 			$content = fopen('php://input', 'rb');
 			if (!$content) {
@@ -539,6 +541,17 @@ class WopiController extends Controller {
 			fclose($content);
 
 			$result = $this->settingsService->uploadFile($settingsUrl, $fileContent, $wopi->getEditorUid() ?? '');
+
+			$this->auditService->log(
+				'richdocuments.settings_file.uploaded',
+				'Collabora settings file "%s" was uploaded to category "%s" of type "%s" by "%s"',
+				[
+					'name' => $settingsUrl->getFileName(),
+					'category' => $settingsUrl->getCategory(),
+					'type' => $settingsUrl->getType(),
+					'user' => $wopi->getEditorUid() ?? '',
+				],
+			);
 
 			return new JSONResponse([
 				'status' => 'success',
@@ -572,13 +585,24 @@ class WopiController extends Controller {
 			$wopi = $this->wopiMapper->getWopiForToken($access_token);
 			// Parse the dynamic file path from `fileId`, e.g. "/settings/systemconfig/wordbook/en_US (1).dic"
 			$settingsUrl = new SettingsUrl($fileId);
-			$this->permissionManager->assertSettingsWriteAccess($wopi, $settingsUrl->getSettingsType(), self::SETTINGS_TOKEN_TYPES);
+			$this->authorizeSettingsWrite($wopi, $settingsUrl);
 
 			$type = $settingsUrl->getType();
 			$category = $settingsUrl->getCategory();
 			$fileName = $settingsUrl->getFileName();
 
 			$this->settingsService->deleteSettingsFile($type, $category, $fileName, $wopi->getEditorUid() ?? '');
+
+			$this->auditService->log(
+				'richdocuments.settings_file.deleted',
+				'Collabora settings file "%s" was deleted from category "%s" of type "%s" by "%s"',
+				[
+					'name' => $fileName,
+					'category' => $category,
+					'type' => $type,
+					'user' => $wopi->getEditorUid() ?? '',
+				],
+			);
 
 			return new JSONResponse([
 				'status' => 'success',
@@ -596,6 +620,34 @@ class WopiController extends Controller {
 		} catch (\Exception $e) {
 			$this->logger->error($e->getMessage(), ['exception' => $e]);
 			return new JSONResponse(['error' => 'Internal Server Error'], Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	/**
+	 * Authorize a settings write and audit the refusal.
+	 *
+	 * The audit entry belongs to the authorization decision alone. Writing the file can raise the
+	 * same NotPermittedException for operational reasons such as a full disk or an exceeded quota,
+	 * and reporting those as a denied write would turn an outage into a false security signal.
+	 *
+	 * A refusal here is only reachable with a valid token, so it cannot be used to flood the audit
+	 * log, and it means a session tried to write configuration it may not touch.
+	 *
+	 * @throws NotPermittedException When the token may not write to this settings type.
+	 */
+	private function authorizeSettingsWrite(Wopi $wopi, SettingsUrl $settingsUrl): void {
+		try {
+			$this->permissionManager->assertSettingsWriteAccess($wopi, $settingsUrl->getSettingsType(), self::SETTINGS_TOKEN_TYPES);
+		} catch (NotPermittedException $e) {
+			$this->auditService->log(
+				'richdocuments.settings_file.write_denied',
+				'A Collabora settings write to type "%s" was denied for user "%s"',
+				[
+					'type' => $settingsUrl->getType(),
+					'user' => $wopi->getEditorUid() ?? '',
+				],
+			);
+			throw $e;
 		}
 	}
 

@@ -13,6 +13,7 @@ use OCA\Richdocuments\Controller\OCSController;
 use OCA\Richdocuments\Db\Direct;
 use OCA\Richdocuments\Db\DirectMapper;
 use OCA\Richdocuments\DirectEditing\OfficeDirectEditor;
+use OCA\Richdocuments\Service\AuditService;
 use OCA\Richdocuments\Service\FederationService;
 use OCA\Richdocuments\TemplateManager;
 use OCA\Richdocuments\TokenManager;
@@ -35,10 +36,12 @@ class OCSControllerTest extends TestCase {
 	private IShareManager $shareManager;
 	private DirectMapper $directMapper;
 	private IURLGenerator $urlGenerator;
+	private AuditService $auditService;
 
 	public function setUp(): void {
 		parent::setUp();
 
+		$this->auditService = $this->createMock(AuditService::class);
 		$this->federationService = $this->createMock(FederationService::class);
 		$this->shareManager = $this->createMock(IShareManager::class);
 		$this->directMapper = $this->createMock(DirectMapper::class);
@@ -59,6 +62,7 @@ class OCSControllerTest extends TestCase {
 			$this->createMock(IDirectEditingManager::class),
 			$this->createMock(OfficeDirectEditor::class),
 			$this->createMock(LoggerInterface::class),
+			$this->auditService,
 		);
 	}
 
@@ -80,6 +84,7 @@ class OCSControllerTest extends TestCase {
 		$this->shareManager->method('getShareByToken')->willReturn($this->makeShare());
 		$this->federationService->method('isTrustedRemote')->with('http://evil.example.com/')->willReturn(false);
 		$this->directMapper->expects($this->never())->method('newDirect');
+		$this->auditService->expects($this->never())->method('log');
 
 		$response = $this->controller->createPublicFromInitiator(
 			'http://evil.example.com/',
@@ -103,6 +108,14 @@ class OCSControllerTest extends TestCase {
 
 		$this->urlGenerator->method('linkToRouteAbsolute')
 			->willReturn('http://cloud.example.com/apps/richdocuments/direct/direct-abc123');
+
+		$this->auditService->expects($this->once())
+			->method('log')
+			->with(
+				'richdocuments.public_share_direct_token.created',
+				'A direct editing token for the public share of file id "%s" was issued to remote server "%s"',
+				['fileId' => 42, 'initiatorServer' => 'http://trusted.example.com/'],
+			);
 
 		$response = $this->controller->createPublicFromInitiator(
 			'http://trusted.example.com/',

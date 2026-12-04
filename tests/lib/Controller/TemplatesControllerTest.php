@@ -10,9 +10,11 @@ declare(strict_types=1);
 namespace Tests\Richdocuments\Controller;
 
 use OCA\Richdocuments\Controller\TemplatesController;
+use OCA\Richdocuments\Service\AuditService;
 use OCA\Richdocuments\TemplateManager;
 use OCP\AppFramework\Http;
 use OCP\Files\IMimeTypeDetector;
+use OCP\Files\NotFoundException;
 use OCP\IL10N;
 use OCP\IPreview;
 use OCP\IRequest;
@@ -26,9 +28,12 @@ class TemplatesControllerTest extends TestCase {
 	private TemplateManager $manager;
 	private IMimeTypeDetector $mimeTypeDetector;
 	private LoggerInterface $logger;
+	private AuditService $auditService;
 
 	protected function setUp(): void {
 		parent::setUp();
+
+		$this->auditService = $this->createMock(AuditService::class);
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->l10n = $this->createMock(IL10N::class);
@@ -48,6 +53,7 @@ class TemplatesControllerTest extends TestCase {
 			$this->createMock(IPreview::class),
 			$this->mimeTypeDetector,
 			$this->logger,
+			$this->auditService,
 		);
 	}
 
@@ -161,5 +167,43 @@ class TemplatesControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame('Invalid file provided', $this->getMessage($response));
+	}
+
+	public function testDeleteAuditsTheTemplate(): void {
+		$this->manager->expects($this->once())->method('delete')->with(42)->willReturn(true);
+		$this->auditService->expects($this->once())
+			->method('log')
+			->with(
+				'richdocuments.global_template.deleted',
+				'Global Collabora template with file id "%s" was deleted',
+				['fileId' => 42],
+			);
+
+		$response = $this->makeController()->delete(42);
+
+		$this->assertSame(Http::STATUS_NO_CONTENT, $response->getStatus());
+	}
+
+	public function testDeleteDoesNotAuditAMissingTemplate(): void {
+		$this->manager->method('delete')->willThrowException(new NotFoundException());
+		$this->auditService->expects($this->never())->method('log');
+
+		$response = $this->makeController()->delete(42);
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+	}
+
+	/**
+	 * An upload that never reaches {@see TemplateManager::add()} must not be audited. The success
+	 * path is guarded by is_uploaded_file(), which no unit test can satisfy, so it is covered by
+	 * the integration suite instead.
+	 */
+	public function testAddDoesNotAuditARejectedUpload(): void {
+		$this->givenUploadedFile(null);
+		$this->auditService->expects($this->never())->method('log');
+
+		$response = $this->makeController()->add();
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 	}
 }

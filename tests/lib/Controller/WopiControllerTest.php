@@ -16,6 +16,7 @@ use OCA\Richdocuments\Db\WopiMapper;
 use OCA\Richdocuments\Helper;
 use OCA\Richdocuments\Middleware\WOPIMiddleware;
 use OCA\Richdocuments\PermissionManager;
+use OCA\Richdocuments\Service\AuditService;
 use OCA\Richdocuments\Service\CapabilitiesService;
 use OCA\Richdocuments\Service\FederationService;
 use OCA\Richdocuments\Service\SettingsService;
@@ -34,6 +35,7 @@ use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\Files\IUserFolder;
 use OCP\Files\Lock\ILockManager;
+use OCP\Files\NotPermittedException;
 use OCP\Files\Storage\IStorage;
 use OCP\IConfig;
 use OCP\IGroupManager;
@@ -57,10 +59,12 @@ class WopiControllerTest extends TestCase {
 	private IRootFolder $rootFolder;
 	private PermissionManager $permissionManager;
 	private UserScopeService $userScopeService;
+	private AuditService $auditService;
 
 	protected function setUp(): void {
 		parent::setUp();
 
+		$this->auditService = $this->createMock(AuditService::class);
 		$this->userScopeService = $this->createMock(UserScopeService::class);
 		$this->wopiMapper = $this->createMock(WopiMapper::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
@@ -99,6 +103,7 @@ class WopiControllerTest extends TestCase {
 			$this->groupManager,
 			$this->createMock(ILockManager::class),
 			$this->createMock(IEventDispatcher::class),
+			$this->auditService,
 			$this->createMock(TaskProcessingManager::class),
 			$this->settingsService,
 			$this->capabilitiesService,
@@ -475,5 +480,93 @@ class WopiControllerTest extends TestCase {
 		$response = $this->makeController()->putFile('1_instanceid', 'token');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}
+
+	public function testUploadSettingsFileAuditsTheUpload(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_SETTING_AUTH, 'admin', isAdmin: true);
+		$this->settingsService->method('uploadFile')->willReturn(self::UPLOAD_RESULT);
+		$this->expectAuditLog(
+			'richdocuments.settings_file.uploaded',
+			'Collabora settings file "%s" was uploaded to category "%s" of type "%s" by "%s"',
+			['name' => 'x.dic', 'category' => 'wordbook', 'type' => 'systemconfig', 'user' => 'admin'],
+		);
+
+		$response = $this->callSettingsEndpoint('uploadSettingsFile', SettingsType::SystemConfig);
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}
+
+	public function testDeleteSettingsFileAuditsTheDeletion(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_SETTING_AUTH, 'admin', isAdmin: true);
+		$this->expectAuditLog(
+			'richdocuments.settings_file.deleted',
+			'Collabora settings file "%s" was deleted from category "%s" of type "%s" by "%s"',
+			['name' => 'x.dic', 'category' => 'wordbook', 'type' => 'systemconfig', 'user' => 'admin'],
+		);
+
+		$response = $this->callSettingsEndpoint('deleteSettingsFile', SettingsType::SystemConfig);
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}
+
+	/**
+	 * A rejected settings write is only reachable with a valid token, so it cannot be used to flood
+	 * the audit log and it means a session tried to write configuration it may not touch.
+	 *
+	 * @dataProvider writeEndpointProvider
+	 */
+	public function testWriteEndpointsAuditDeniedSystemConfigWrites(string $endpoint): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_SETTING_AUTH, 'alice', isAdmin: false);
+		$this->expectAuditLog(
+			'richdocuments.settings_file.write_denied',
+			'A Collabora settings write to type "%s" was denied for user "%s"',
+			['type' => 'systemconfig', 'user' => 'alice'],
+		);
+
+		$response = $this->callSettingsEndpoint($endpoint, SettingsType::SystemConfig);
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}
+
+	/**
+	 * Writing the file raises the same NotPermittedException for operational reasons such as a
+	 * full disk or an exceeded quota. Those are not authorization decisions and reporting them as
+	 * a denied write would turn an outage into a false security signal.
+	 *
+	 * @dataProvider writeEndpointProvider
+	 */
+	public function testWriteEndpointsDoNotAuditStorageFailures(string $endpoint): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_SETTING_AUTH, 'admin', isAdmin: true);
+		$this->settingsService->method('uploadFile')->willThrowException(new NotPermittedException());
+		$this->settingsService->method('deleteSettingsFile')->willThrowException(new NotPermittedException());
+		$this->auditService->expects($this->never())->method('log');
+
+		$response = $this->callSettingsEndpoint($endpoint, SettingsType::SystemConfig);
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}
+
+	/**
+	 * A malformed path is rejected before any permission decision, so there is nothing to report.
+	 *
+	 * @dataProvider writeEndpointProvider
+	 */
+	public function testWriteEndpointsDoNotAuditMalformedSettingsPaths(string $endpoint): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_SETTING_AUTH, 'admin', isAdmin: true);
+		$this->auditService->expects($this->never())->method('log');
+
+		$controller = $this->makeController();
+		$response = match ($endpoint) {
+			'uploadSettingsFile' => $controller->uploadSettingsFile('/nonsense', 'token'),
+			'deleteSettingsFile' => $controller->deleteSettingsFile('/nonsense', 'token'),
+		};
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+	}
+
+	private function expectAuditLog(string $operation, string $message, array $parameters): void {
+		$this->auditService->expects($this->once())
+			->method('log')
+			->with($operation, $message, $parameters);
 	}
 }
