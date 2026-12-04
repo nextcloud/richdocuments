@@ -74,7 +74,6 @@
     "Generated using Artificial Intelligence" : "Generat folosind inteligența artificială",
     "Collabora server version check" : "Verificarea versiunii serverului Collabora",
     "Could not check for Collabora server updates" : "Nu s-au putut verifica actualizările serverului Collabora",
-    "Collabora server version is out of date. Currently using %s, new version is available: %s" : "Versiunea serverului Collabora este învechită. Versiunea folosită este %s, este disponibilă versiunea nouă %s",
     "Collabora server connectivity check" : "Verificarea conectivității serverului Collabora",
     "Collabora is not configured properly:" : "Collabora nu este configurat corect:",
     "Collabora WOPI proof keys" : "Cheile de verificare WOPI Collabora",

@@ -148,6 +148,7 @@ OC.L10N.register(
     "Save" : "Opslaan",
     "Save as" : "Opslaan als",
     "Path to save" : "Pad om op te slaan",
+    "Checking…" : "Controleren…",
     "Invalid file name" : "Ongeldige bestandsnaam",
     "Select template" : "Selecteer sjabloon",
     "File name" : "Bestandsnaam",

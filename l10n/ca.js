@@ -59,6 +59,7 @@ OC.L10N.register(
     "Empty" : "Buit",
     "Anonymous guest" : "Convidat anònim",
     "%s (Guest)" : "%s (Convidat)",
+    "Collabora Online" : "Collabora Online",
     "Edit office documents directly in your browser." : "Edició de documents d'ofimàtica directament des del vostre navegador.",
     "This application can connect to a Collabora Online (or other) server (WOPI-like Client). Nextcloud is the WOPI Host. Please read the documentation to learn more about that.\n\nYou can also edit your documents off-line with the Collabora Office app from the **[Android](https://play.google.com/store/apps/details?id=com.collabora.libreoffice)** and **[iOS](https://apps.apple.com/us/app/collabora-office/id1440482071)** store." : "Aquesta aplicació es pot connectar a un servidor Collabora Online (o un altre) (Client WOPI). Nextcloud és l'amfitrió WOPI. Si us plau, llegiu la documentació per obtenir més informació sobre això.\n\nTambé podeu editar els documents fora de línia amb l'aplicació Collabora Office des de l'aplicació **[Android](https://play.google.com/store/apps/details?id=com.collabora.libreoffice)** i botiga **[iOS](https://apps.apple.com/us/app/collabora-office/id1440482071)**.",
     "Template \"{name}\" already exists" : "La plantilla \"{name}\" ja existeix",
