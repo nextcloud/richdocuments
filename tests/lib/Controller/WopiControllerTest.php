@@ -28,6 +28,7 @@ use OCA\Richdocuments\WOPI\SettingsType;
 use OCA\Richdocuments\WOPI\SettingsUrl;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http\StreamResponse;
 use OCP\Encryption\IManager as IEncryptionManager;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\File;
@@ -47,6 +48,7 @@ use Psr\Log\LoggerInterface;
 
 class WopiControllerTest extends TestCase {
 	private const UPLOAD_RESULT = ['stamp' => 'etag', 'uri' => 'https://localhost/file'];
+	private const DOCUMENT_MIMETYPE = 'application/vnd.oasis.opendocument.text';
 
 	private WopiMapper $wopiMapper;
 	private IGroupManager $groupManager;
@@ -55,10 +57,19 @@ class WopiControllerTest extends TestCase {
 	private CapabilitiesService $capabilitiesService;
 	private IRootFolder $rootFolder;
 	private PermissionManager $permissionManager;
+	private IRequest $request;
+	private WOPIMiddleware $wopiMiddleware;
+	private IConfig $watermarkConfig;
+	private AppConfig $watermarkAppConfig;
+	private int $fileOpenCount = 0;
 
 	protected function setUp(): void {
 		parent::setUp();
 
+		$this->request = $this->createMock(IRequest::class);
+		$this->wopiMiddleware = $this->createMock(WOPIMiddleware::class);
+		$this->watermarkConfig = $this->createMock(IConfig::class);
+		$this->watermarkAppConfig = $this->createMock(AppConfig::class);
 		$this->wopiMapper = $this->createMock(WopiMapper::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->userManager = $this->createMock(IUserManager::class);
@@ -66,8 +77,8 @@ class WopiControllerTest extends TestCase {
 		$this->capabilitiesService = $this->createMock(CapabilitiesService::class);
 		$this->rootFolder = $this->createMock(IRootFolder::class);
 		$this->permissionManager = new PermissionManager(
-			$this->createMock(AppConfig::class),
-			$this->createMock(IConfig::class),
+			$this->watermarkAppConfig,
+			$this->watermarkConfig,
 			$this->groupManager,
 			$this->userManager,
 			$this->createMock(IUserSession::class),
@@ -78,7 +89,7 @@ class WopiControllerTest extends TestCase {
 	private function makeController(): WopiController {
 		return new WopiController(
 			'richdocuments',
-			$this->createMock(IRequest::class),
+			$this->request,
 			$this->rootFolder,
 			$this->createMock(IURLGenerator::class),
 			$this->createMock(IConfig::class),
@@ -101,14 +112,14 @@ class WopiControllerTest extends TestCase {
 			$this->capabilitiesService,
 			$this->createMock(Helper::class),
 			$this->createMock(WopiRateLimitService::class),
-			$this->createMock(WOPIMiddleware::class),
+			$this->wopiMiddleware,
 		);
 	}
 
 	/**
 	 * Registers the token that {@see WopiMapper::getWopiForToken()} will resolve.
 	 */
-	private function givenToken(int $tokenType, ?string $editorUid, bool $isAdmin = false, bool $userExists = true): void {
+	private function givenToken(int $tokenType, ?string $editorUid, bool $isAdmin = false, bool $userExists = true, bool $hideDownload = false): void {
 		$wopi = new Wopi();
 		$wopi->setToken('token');
 		$wopi->setTokenType($tokenType);
@@ -117,11 +128,62 @@ class WopiControllerTest extends TestCase {
 		$wopi->setFileid(1);
 		$wopi->setVersion('0');
 		$wopi->setCanwrite(false);
+		$wopi->setHideDownload($hideDownload);
 		$wopi->setServerHost('https://localhost/');
 
 		$this->wopiMapper->method('getWopiForToken')->willReturn($wopi);
 		$this->groupManager->method('isAdmin')->willReturn($isAdmin);
 		$this->userManager->method('userExists')->willReturn($userExists);
+	}
+
+	/**
+	 * Registers the file that the WOPI token resolves to for a read. Reads are counted
+	 * rather than forbidden, because getFile() catches the mock's exception and returns
+	 * the same 403 the test expects.
+	 */
+	private function givenReadableFile(bool $watermarked = false): void {
+		$file = $this->createMock(File::class);
+		$file->method('getSize')->willReturn(1024);
+		$file->method('fopen')->willReturnCallback(function () {
+			$this->fileOpenCount++;
+
+			return fopen('php://memory', 'rb');
+		});
+
+		if ($watermarked) {
+			$file->method('getMimetype')->willReturn(self::DOCUMENT_MIMETYPE);
+			$this->watermarkAppConfig->method('getMimeTypes')->willReturn([self::DOCUMENT_MIMETYPE]);
+			$this->watermarkConfig->method('getAppValue')->willReturn('yes');
+		}
+
+		$userFolder = $this->createMock(Folder::class);
+		$userFolder->method('getById')->willReturn([$file]);
+		$this->rootFolder->method('getUserFolder')->willReturn($userFolder);
+	}
+
+	/**
+	 * Shapes the request like one made by the token holder's browser, which always sends
+	 * Sec-Fetch-* headers where Collabora sends none.
+	 */
+	private function givenBrowserRequest(string $range = ''): void {
+		$this->request->method('getHeader')->willReturnCallback(
+			fn (string $name): string => match ($name) {
+				'Sec-Fetch-Dest' => 'empty',
+				'Range' => $range,
+				default => '',
+			}
+		);
+	}
+
+	private function assertContentsRefused(Http\Response $response): void {
+		$this->assertInstanceOf(JSONResponse::class, $response);
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(0, $this->fileOpenCount, 'The document was read despite being refused');
+	}
+
+	private function assertContentsServed(Http\Response $response): void {
+		$this->assertInstanceOf(StreamResponse::class, $response);
+		$this->assertSame(1, $this->fileOpenCount, 'The document was not read');
 	}
 
 	private function settingsPath(SettingsType $type, string $category = 'wordbook', string $name = 'x.dic'): string {
@@ -423,5 +485,101 @@ class WopiControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertArrayNotHasKey('UserSettings', $response->getData());
+	}
+
+	/**
+	 * The access token is handed to the browser too, so under secure view it must not
+	 * serve contents to the token holder's own browser.
+	 *
+	 * @test
+	 */
+	public function getFileRefusesSecureViewForABrowserRequest(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice', hideDownload: true);
+		$this->givenReadableFile();
+		$this->givenBrowserRequest();
+
+		$this->assertContentsRefused($this->makeController()->getFile('1_instanceid', 'token'));
+	}
+
+	/**
+	 * The range branch reads the document through a separate code path.
+	 *
+	 * @test
+	 */
+	public function getFileRefusesSecureViewForABrowserRangeRequest(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice', hideDownload: true);
+		$this->givenReadableFile();
+		$this->givenBrowserRequest(range: 'bytes=0-1023');
+
+		$this->assertContentsRefused($this->makeController()->getFile('1_instanceid', 'token'));
+	}
+
+	/**
+	 * Secure view is reached through the token or through the watermark configuration,
+	 * and both have to be answered the same way.
+	 *
+	 * @test
+	 */
+	public function getFileRefusesAWatermarkedFileForABrowserRequest(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice');
+		$this->givenReadableFile(watermarked: true);
+		$this->givenBrowserRequest();
+
+		$this->assertContentsRefused($this->makeController()->getFile('1_instanceid', 'token'));
+	}
+
+	/**
+	 * A public link visitor holds nothing but the token.
+	 *
+	 * @test
+	 */
+	public function getFileRefusesSecureViewForAnUnauthenticatedVisitor(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_GUEST, null, hideDownload: true);
+		$this->givenReadableFile();
+		$this->givenBrowserRequest();
+
+		$this->assertContentsRefused($this->makeController()->getFile('1_instanceid', 'token'));
+	}
+
+	/**
+	 * Stock CODE publishes no proof key and configures no allow list, so no request can
+	 * be trusted and only the header shape is left to go by.
+	 *
+	 * @test
+	 */
+	public function getFileServesSecureViewToTheEditorWhenNoRequestCanBeTrusted(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice', hideDownload: true);
+		$this->givenReadableFile();
+		$this->wopiMiddleware->method('isTrustedWopiServer')->willReturn(false);
+
+		$this->assertContentsServed($this->makeController()->getFile('1_instanceid', 'token'));
+	}
+
+	/**
+	 * A proven Collabora request is served whatever headers it carries.
+	 *
+	 * @test
+	 */
+	public function getFileServesSecureViewToAVerifiedWopiServer(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice', hideDownload: true);
+		$this->givenReadableFile();
+		$this->givenBrowserRequest();
+		$this->wopiMiddleware->method('isTrustedWopiServer')->willReturn(true);
+
+		$this->assertContentsServed($this->makeController()->getFile('1_instanceid', 'token'));
+	}
+
+	/**
+	 * A file that is not in secure view carries no download restriction, so the browser
+	 * of the token holder may read it.
+	 *
+	 * @test
+	 */
+	public function getFileServesAFileThatIsNotInSecureView(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice');
+		$this->givenReadableFile();
+		$this->givenBrowserRequest();
+
+		$this->assertContentsServed($this->makeController()->getFile('1_instanceid', 'token'));
 	}
 }
