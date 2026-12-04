@@ -60,7 +60,6 @@
     "Generated using Artificial Intelligence" : "Generato con l'intelligenza artificiale",
     "Collabora server version check" : "Controllo della versione del server di Collabora",
     "Could not check for Collabora server updates" : "Impossibile verificare la presenza di aggiornamenti per il server di Collabora",
-    "Collabora server version is out of date. Currently using %s, new version is available: %s" : "La versione del server di Collabora è obsoleta. Versione in uso: %s, nuova versione disponibile: %s",
     "Collabora is not configured properly:" : "Collabora non è configurato correttamente:",
     "Instructions" : "Istruzioni",
     "Describe the document you want the assistant to generate" : "Descrivi il documento che desideri far generare all'assistente",
