@@ -8,7 +8,9 @@ declare(strict_types=1);
 
 namespace OCA\Richdocuments\Middleware;
 
+use OCA\Richdocuments\Controller\WopiController;
 use OCA\Richdocuments\Db\WopiMapper;
+use OCA\Richdocuments\Exceptions\WopiException;
 use OCA\Richdocuments\Service\DiscoveryService;
 use OCA\Richdocuments\Service\ProofKeyService;
 use OCP\IConfig;
@@ -96,6 +98,32 @@ class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
 
 	public function testIsTrustedWopiServerDefaultsToFalse() {
 		self::assertFalse($this->middleware->isTrustedWopiServer());
+	}
+
+	/**
+	 * Only the settings handlers are exempt from the proof validation.
+	 */
+	public function testProofIsValidatedForAUrlNamingTheSettingsPath() {
+		$this->request->method('getRequestUri')->willReturn('/index.php/apps/richdocuments/wopi/files/1_oc/contents?access_token=token&x=/wopi/settings');
+		$this->request->method('getParam')->willReturnMap([['access_token', null, 'token'], ['fileId', null, '1_oc']]);
+		$this->request->method('getHeader')->willReturnCallback(
+			fn (string $name): string => $name === 'X-WOPI-Proof' ? 'proof' : ''
+		);
+		$this->discoveryService->method('hasProofKey')->willReturn(true);
+		$this->proofKeyService->method('isOldTimestamp')->willReturn(false);
+		$this->proofKeyService->method('isProofValid')->willReturn(false);
+
+		$this->expectException(WopiException::class);
+
+		$this->middleware->beforeController($this->createMock(WopiController::class), 'getFile');
+	}
+
+	public function testSettingsEndpointsSkipTheFileBoundChecks() {
+		$this->discoveryService->expects(self::never())->method('hasProofKey');
+
+		$this->middleware->beforeController($this->createMock(WopiController::class), 'getSettings');
+
+		self::assertFalse($this->middleware->isWOPIRequest());
 	}
 
 	public static function dataAllow() {
