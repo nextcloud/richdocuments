@@ -17,6 +17,20 @@ use JuliusHaertl\NextcloudBehat\Context\SharingContext;
 use PHPUnit\Framework\Assert;
 
 class WopiContext implements Context {
+	/** Headers a script on the editor page cannot remove from its own fetch. */
+	private const SCRIPT_FETCH_HEADERS = [
+		'Sec-Fetch-Site' => 'same-origin',
+		'Sec-Fetch-Mode' => 'cors',
+		'Sec-Fetch-Dest' => 'empty',
+	];
+
+	/** Headers a browser sends for a URL the user opened themselves. */
+	private const NAVIGATION_HEADERS = [
+		'Sec-Fetch-Site' => 'none',
+		'Sec-Fetch-Mode' => 'navigate',
+		'Sec-Fetch-Dest' => 'document',
+	];
+
 	/** @var ServerContext */
 	private $serverContext;
 	/** @var FilesContext */
@@ -191,15 +205,49 @@ class WopiContext implements Context {
 	 * @Given /^Collabora downloads the file$/
 	 */
 	public function collaboraDownloadsTheFile() {
+		$this->downloadTheFile();
+	}
+
+	/**
+	 * @Given /^the browser downloads the file$/
+	 */
+	public function theBrowserDownloadsTheFile() {
+		$this->downloadTheFile(self::SCRIPT_FETCH_HEADERS);
+	}
+
+	/**
+	 * @Given /^the browser downloads the file from the address bar$/
+	 */
+	public function theBrowserDownloadsTheFileFromTheAddressBar() {
+		$this->downloadTheFile(self::NAVIGATION_HEADERS);
+	}
+
+	/**
+	 * @Given /^the browser downloads a byte range of the file$/
+	 */
+	public function theBrowserDownloadsAByteRangeOfTheFile() {
+		$this->downloadTheFile(array_merge(self::SCRIPT_FETCH_HEADERS, ['Range' => 'bytes=0-1023']));
+	}
+
+	/**
+	 * @Then /^no file contents were served$/
+	 */
+	public function noFileContentsWereServed() {
+		Assert::assertSame([], json_decode(file_get_contents($this->downloadedFile), true), 'Expected the WOPI error payload, got a response body');
+	}
+
+	private function downloadTheFile(array $headers = []) {
 		$fp = fopen($this->downloadedFile, 'w');
 		$client = new Client();
 		try {
 			$this->response = $client->get(
 				$this->getWopiEndpointBaseUrl() . 'index.php/apps/richdocuments/wopi/files/' . $this->fileId . '/contents?access_token=' . $this->wopiToken,
-				[ 'sink' => $fp ]
+				[ 'sink' => $fp, 'headers' => $headers ]
 			);
 		} catch (\GuzzleHttp\Exception\ClientException $e) {
 			$this->response = $e->getResponse();
+		} finally {
+			fclose($fp);
 		}
 	}
 
