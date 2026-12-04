@@ -74,6 +74,21 @@ class AppConfigTest extends TestCase {
 		$this->assertSame([], $result);
 	}
 
+	public function testGetAppSettingsKeepsTagIdsAsStrings(): void {
+		$this->config->method('getAppKeys')
+			->willReturnMap([
+				['richdocuments', []],
+				['files', ['watermark_allTagsList']],
+			]);
+		$this->config->method('getAppValue')
+			->with('files', 'watermark_allTagsList', '')
+			->willReturn('7389182736451829761,12');
+
+		$result = $this->appConfig->getAppSettings();
+
+		$this->assertSame(['7389182736451829761', '12'], $result['watermark_allTagsList']);
+	}
+
 	public function testGetPreviewConversionTimeoutReturnsDefault(): void {
 		$this->config->expects($this->once())
 			->method('getAppValue')
