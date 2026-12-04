@@ -27,6 +27,7 @@ use RuntimeException;
 class SlideDeckService {
 	public const PROMPT = <<<EOF
 Draft a presentation with slides based on the following JSON.
+Write every slide title, subtitle, paragraph and bullet point in the same language as the presentation text below. Never translate the presentation text into another language.
 Replace the title, subtitle, and content with your own.
 If the content is an array of bullet point strings, replace them as necessary and always use at least four of them. Do not place any dot (.) or hyphen (-) before the bullet points.
 Choose one of the following three presentation styles and replace the "presentationStyle" field with your choice: security, pitch, triangle
