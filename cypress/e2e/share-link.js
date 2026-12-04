@@ -84,6 +84,21 @@ describe('Public sharing of office documents', () => {
 					waitForCollabora()
 				})
 			})
+
+			it('Loads readonly file as guest when the page finishes loading late', () => {
+				cy.shareLink(shareOwner, '/document.odt').then((token) => {
+					cy.logout()
+					delayDomContentLoaded(token)
+
+					cy.visit(`/s/${token}`, {
+						onBeforeLoad(win) {
+							cy.spy(win, 'postMessage').as('postMessage')
+						},
+					})
+
+					waitForCollabora()
+				})
+			})
 		})
 
 		describe('Editable file', () => {
@@ -285,5 +300,25 @@ function waitForCollabora() {
 	cy.get('@loleafletframe').within(() => {
 		cy.get('#closebutton').click()
 		cy.waitForViewerClose()
+	})
+}
+
+/**
+ * Deferred scripts run in document order and DOMContentLoaded waits for all of them,
+ * so a slow last script lets the files app pick the default action of the shared file first
+ *
+ * @param {string} token The share token
+ */
+function delayDomContentLoaded(token) {
+	cy.intercept('GET', '**/cypress-delay-dom-content-loaded.js', {
+		headers: { 'content-type': 'text/javascript' },
+		body: '',
+		delay: 3000,
+	})
+	cy.intercept('GET', `**/s/${token}`, (req) => {
+		req.continue((res) => {
+			const nonce = res.body.match(/nonce="([^"]+)"/)?.[1] ?? ''
+			res.body = res.body.replace('</body>', `<script defer nonce="${nonce}" src="/cypress-delay-dom-content-loaded.js"></script></body>`)
+		})
 	})
 }
