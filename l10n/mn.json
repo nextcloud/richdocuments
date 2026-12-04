@@ -74,7 +74,6 @@
     "Generated using Artificial Intelligence" : "Хиймэл оюун ухаан ашиглан үүсгэгдсэн",
     "Collabora server version check" : "Collabora серверийн хувилбарын шалгалт",
     "Could not check for Collabora server updates" : "Collabora серверийн шинэчлэлтүүдийг шалгаж чадсангүй",
-    "Collabora server version is out of date. Currently using %s, new version is available: %s" : "Collabora серверийн хувилбар хуучирсан байна. Одоогоор %s ашиглаж байна, шинэ хувилбар бэлэн байна: %s",
     "Collabora server connectivity check" : "Collabora серверийн холболтын шалгалт",
     "Collabora is not configured properly:" : "Collabora зөв тохируулагдаагүй байна:",
     "Collabora WOPI proof keys" : "Collabora WOPI баталгааны түлхүүрүүд",

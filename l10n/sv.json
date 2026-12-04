@@ -75,7 +75,6 @@
     "Generated using Artificial Intelligence" : "Genererat med artificiell intelligens",
     "Collabora server version check" : "Kontroll av Collabora-serverns version",
     "Could not check for Collabora server updates" : "Det gick inte att söka efter uppdateringar för Collabora-servern.",
-    "Collabora server version is out of date. Currently using %s, new version is available: %s" : "Collabora-serverns version är för gammal. Nuvarande version: %s. Ny version finns tillgänglig: %s.",
     "Collabora server connectivity check" : "Kontroll av anslutningen till Collabora-servern",
     "Collabora is not configured properly:" : "Collabora är inte korrekt konfigurerat:",
     "Collabora WOPI proof keys" : "Collabora WOPI-verifieringsnycklar",
