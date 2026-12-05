@@ -77,6 +77,7 @@ OC.L10N.register(
     "Generated using Artificial Intelligence" : "Vygenerované pomocou umelej inteligencie",
     "Collabora server version check" : "Kontrola verzie Collabora servera",
     "Could not check for Collabora server updates" : "Nepodarilo sa skontrolovať aktualizácie Collabora servera",
+    "Collabora server version is out of date. Currently using %1$s, new version is available: %2$s" : "Verzia servera Collabora je zastaraná. Momentálne sa používa verzia %1$s, k dispozícii je nová verzia: %2$s",
     "Collabora server connectivity check" : "Kontrola konektivity Collabora servera",
     "Collabora is not configured properly:" : "Collabora nie je správne nakonfigurovaná:",
     "Collabora WOPI proof keys" : "Collabora WOPI overovacie kľúče",

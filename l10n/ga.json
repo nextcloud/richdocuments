@@ -75,6 +75,7 @@
     "Generated using Artificial Intelligence" : "Gineadh ag baint úsáide as Intleacht Shaorga",
     "Collabora server version check" : "Seiceáil leagan freastalaí Collabora",
     "Could not check for Collabora server updates" : "Níorbh fhéidir nuashonruithe freastalaí Collabora a sheiceáil",
+    "Collabora server version is out of date. Currently using %1$s, new version is available: %2$s" : "Tá leagan an fhreastalaí Collabora as dáta. Tá %1$s in úsáid faoi láthair; tá leagan nua ar fáil: %2$s",
     "Collabora server connectivity check" : "Seiceáil nascachta freastalaí Collabora",
     "Collabora is not configured properly:" : "Níl Collabora cumraithe i gceart:",
     "Collabora WOPI proof keys" : "Eochracha cruthúnais Collabora WOPI",
