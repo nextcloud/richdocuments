@@ -77,6 +77,7 @@ OC.L10N.register(
     "Generated using Artificial Intelligence" : "使用人工智慧產生",
     "Collabora server version check" : "Collabora 伺服器版本檢查",
     "Could not check for Collabora server updates" : "無法檢查 Collabora 伺服器更新",
+    "Collabora server version is out of date. Currently using %1$s, new version is available: %2$s" : "Collabora 伺服器版本過時。目前使用 %1$s，新版本為 %2$s",
     "Collabora server connectivity check" : "Collabora 伺服器連線狀態檢查",
     "Collabora is not configured properly:" : "Collabora 未正確設定：",
     "Collabora WOPI proof keys" : "Collabora WOPI 驗證金鑰",
