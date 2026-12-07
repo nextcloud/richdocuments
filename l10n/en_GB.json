@@ -75,6 +75,7 @@
     "Generated using Artificial Intelligence" : "Generated using Artificial Intelligence",
     "Collabora server version check" : "Collabora server version check",
     "Could not check for Collabora server updates" : "Could not check for Collabora server updates",
+    "Collabora server version is out of date. Currently using %1$s, new version is available: %2$s" : "Collabora server version is out of date. Currently using %1$s, new version is available: %2$s",
     "Collabora server connectivity check" : "Collabora server connectivity check",
     "Collabora is not configured properly:" : "Collabora is not configured properly:",
     "Collabora WOPI proof keys" : "Collabora WOPI proof keys",
