@@ -399,7 +399,9 @@ export default {
 			const tokenParams = this.tokenRequestParams()
 			const { fileId: fileid, version } = tokenParams
 
-			enableScrollLock()
+			if (!this.isEmbedded) {
+				enableScrollLock()
+			}
 
 			// Generate WOPI token
 			let data
@@ -810,8 +812,7 @@ export default {
 	}
 
 	&__embedding {
-		min-height: min(50vh, 100vh - 120px) !important;
-		max-height: calc(100vh - 120px) !important;
+		height: 100%;
 
 		.toggle-interactive {
 			position: absolute;

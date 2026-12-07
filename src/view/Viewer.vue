@@ -9,6 +9,7 @@
 		:source="file.source"
 		:mime="file.mime"
 		:permissions="permissions"
+		:isEmbedded="embedded"
 		@close="close"
 		@update:loaded="$emit('loaded')" />
 </template>
@@ -29,6 +30,11 @@ export default {
 		file: {
 			type: Object,
 			required: true,
+		},
+
+		embedded: {
+			type: Boolean,
+			default: false,
 		},
 	},
 
