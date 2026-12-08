@@ -18,8 +18,8 @@ use OCA\Richdocuments\Service\UserScopeService;
 use OCA\Richdocuments\TokenManager;
 use OCA\Richdocuments\WOPI\WopiSrc;
 use OCP\Files\File;
-use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use OCP\Files\IUserFolder;
 use OCP\Files\NotPermittedException;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
@@ -36,7 +36,7 @@ class RemoteLinkServiceTest extends TestCase {
 
 	private AppConfig&MockObject $appConfig;
 	private IRootFolder&MockObject $rootFolder;
-	private Folder&MockObject $userFolder;
+	private IUserFolder&MockObject $userFolder;
 	private TokenManager&MockObject $tokenManager;
 	private PermissionManager&MockObject $permissionManager;
 	private Helper&MockObject $helper;
@@ -50,7 +50,7 @@ class RemoteLinkServiceTest extends TestCase {
 		$this->appConfig = $this->createMock(AppConfig::class);
 		$this->appConfig->method('getNextcloudUrl')->willReturn('');
 		$this->rootFolder = $this->createMock(IRootFolder::class);
-		$this->userFolder = $this->createMock(Folder::class);
+		$this->userFolder = $this->createMock(IUserFolder::class);
 		$this->rootFolder->method('getUserFolder')->with('alice')->willReturn($this->userFolder);
 		$this->tokenManager = $this->createMock(TokenManager::class);
 		$this->permissionManager = $this->createMock(PermissionManager::class);

@@ -20,7 +20,7 @@ interface PostMessageHandlerParam {
 	data: any
 	parsed: { msgId: string, args: WopiPostValues, deprecated: boolean }
 	/** The window that posted the message, as the message event reports it. */
-	source: MessageEventSource | null;
+	source: MessageEventSource | null
 }
 
 type PostMessageHandler = (values: PostMessageHandlerParam) => void
