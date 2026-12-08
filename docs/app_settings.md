@@ -69,6 +69,12 @@ The proof key is the better option of the two, as the allow list compares IP add
 
 When neither is configured, the electronic signature settings are left out of the response, electronic signatures stay unavailable in the editor and a warning is written to the Nextcloud log.
 
+### Secure view
+
+Secure view watermarks a document and blocks downloading, printing, exporting and copying it. Collabora Online still has to read the document to display it, so Nextcloud serves the file contents to the editor while refusing them to everyone else.
+
+Telling the two apart requires the same proof as the electronic signature settings above: a WOPI proof key published by Collabora Online, or a WOPI allow list. **Configure one of them if you rely on secure view.** Without either, Nextcloud only refuses the file contents to browsers and writes a warning to the log, so secure view is only fully effective with a proof key or an allow list configured.
+
 ### UI mode
 
 Switching between classic and tabbed view is possible as a default, however users can still change this while using Office:

@@ -32,6 +32,13 @@ use ReflectionMethod;
 use Symfony\Component\HttpFoundation\IpUtils;
 
 class WOPIMiddleware extends Middleware {
+	/**
+	 * The settings endpoints address a settings path instead of a file, so they are
+	 * exempt from the file bound checks below. Any new settings endpoint has to be
+	 * listed here.
+	 */
+	private const SETTINGS_METHODS = ['getSettings', 'uploadSettingsFile', 'deleteSettingsFile'];
+
 	public function __construct(
 		private IConfig $config,
 		private IURLGenerator $urlGenerator,
@@ -64,54 +71,51 @@ class WOPIMiddleware extends Middleware {
 			return;
 		}
 
-		if (str_contains($this->request->getRequestUri(), '/wopi/settings')) {
+		if (in_array($methodName, self::SETTINGS_METHODS, true)) {
 			return;
 		}
 
 		try {
 			$accessToken = $this->request->getParam('access_token');
-			$isWopiSettingsUrl = str_contains($this->request->getRequestUri(), '/wopi/settings');
 
-			if (!$isWopiSettingsUrl) {
-				$wopiProof = $this->request->getHeader('X-WOPI-Proof');
-				$wopiProofOld = $this->request->getHeader('X-WOPI-ProofOld');
+			$wopiProof = $this->request->getHeader('X-WOPI-Proof');
+			$wopiProofOld = $this->request->getHeader('X-WOPI-ProofOld');
+			$hasProofKey = $this->discoveryService->hasProofKey();
+
+			// This could mean the discovery cache needs to be updated
+			//     e.g. if Collabora sends a WOPI proof but the cached discovery
+			//          says there is not one, then we should re-fetch it
+			if ($hasProofKey !== (bool)$wopiProof) {
+				$this->discoveryService->fetch();
 				$hasProofKey = $this->discoveryService->hasProofKey();
+			}
 
-				// This could mean the discovery cache needs to be updated
-				//     e.g. if Collabora sends a WOPI proof but the cached discovery
-				//          says there is not one, then we should re-fetch it
-				if ($hasProofKey !== (bool)$wopiProof) {
-					$this->discoveryService->fetch();
-					$hasProofKey = $this->discoveryService->hasProofKey();
+			if ($hasProofKey) {
+				$wopiTimestamp = $this->request->getHeader('X-WOPI-TimeStamp');
+				$unixTimestamp = $this->proofKeyService->ticksToUnixTimestamp((int)$wopiTimestamp);
+				$wopiTimestampIsOld = $this->proofKeyService->isOldTimestamp($unixTimestamp);
+
+				if ($wopiTimestampIsOld) {
+					throw new WopiException('X-WOPI-TimeStamp header is older than 20 minutes');
 				}
 
-				if ($hasProofKey) {
-					$wopiTimestamp = $this->request->getHeader('X-WOPI-TimeStamp');
-					$unixTimestamp = $this->proofKeyService->ticksToUnixTimestamp((int)$wopiTimestamp);
-					$wopiTimestampIsOld = $this->proofKeyService->isOldTimestamp($unixTimestamp);
+				$url = $this->urlGenerator->getAbsoluteURL($this->request->getRequestUri());
 
-					if ($wopiTimestampIsOld) {
-						throw new WopiException('X-WOPI-TimeStamp header is older than 20 minutes');
-					}
+				$isProofValid = $this->proofKeyService->isProofValid(
+					$accessToken,
+					$url,
+					$wopiTimestamp,
+					$wopiProof,
+					$wopiProofOld
+				);
 
-					$url = $this->urlGenerator->getAbsoluteURL($this->request->getRequestUri());
-
-					$isProofValid = $this->proofKeyService->isProofValid(
-						$accessToken,
-						$url,
-						$wopiTimestamp,
-						$wopiProof,
-						$wopiProofOld
-					);
-
-					if (!$isProofValid) {
-						throw new WopiException('Invalid WOPI proof');
-					}
-
-					$this->isTrustedWopiServer = true;
-				} elseif ($this->isWopiServerAddress()) {
-					$this->isTrustedWopiServer = true;
+				if (!$isProofValid) {
+					throw new WopiException('Invalid WOPI proof');
 				}
+
+				$this->isTrustedWopiServer = true;
+			} elseif ($this->isWopiServerAddress()) {
+				$this->isTrustedWopiServer = true;
 			}
 
 			$fileId = $this->request->getParam('fileId');
