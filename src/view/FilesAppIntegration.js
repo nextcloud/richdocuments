@@ -30,7 +30,7 @@ import { getCurrentDirectory } from '../helpers/filesApp.js'
  * @param {object} node a node of the file picker
  * @return {boolean}
  */
-const canInsertNode = (node) => {
+function canInsertNode(node) {
 	const raw = node.attributes['share-attributes']
 	const downloadShareAttribute = (raw ? JSON.parse(raw) : []).find((shareAttribute) => shareAttribute.key === 'download')
 	const downloadPermissions = downloadShareAttribute !== undefined ? (downloadShareAttribute.enabled || downloadShareAttribute.value) : true
@@ -241,6 +241,17 @@ export default {
 
 		const linksUrl = generateUrl('apps/richdocuments/links')
 
+		// Nextcloud posts the entries to Collabora Online itself, with the access token of this
+		// user for the open document, so the files reach every view the user has of it.
+		const registerFromServer = async (fileIds) => {
+			await axios.post(linksUrl, {
+				wopiSrc: WOPISrc,
+				fileIds,
+				persistentLink: PersistentLink,
+				accessToken,
+			})
+		}
+
 		// The entries go to Collabora Online from this page, with the nonce of this view. The
 		// endpoint belongs to Collabora Online, which needs no cookie and no request token.
 		const registerFromPage = async (fileIds) => {
@@ -270,17 +281,6 @@ export default {
 			if (!response.ok) {
 				throw new Error('Collabora Online answered ' + response.status)
 			}
-		}
-
-		// Nextcloud posts the entries to Collabora Online itself, with the access token of this
-		// user for the open document, so the files reach every view the user has of it.
-		const registerFromServer = async (fileIds) => {
-			await axios.post(linksUrl, {
-				wopiSrc: WOPISrc,
-				fileIds,
-				persistentLink: PersistentLink,
-				accessToken,
-			})
 		}
 
 		const registerFiles = async (fileIds) => {

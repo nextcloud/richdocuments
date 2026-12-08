@@ -59,7 +59,7 @@ class RemoteLinkController extends Controller {
 	 * true in the answer. The token must be one of the current user for the document named by
 	 * the WOPISrc. When Collabora Online refuses the entries, the answer is 502 with its status.
 	 *
-	 * @param int[] $fileIds
+	 * @param array<mixed> $fileIds
 	 */
 	#[NoAdminRequired]
 	public function create(string $wopiSrc, array $fileIds, ?string $persistentLink = null, #[\SensitiveParameter] ?string $accessToken = null): JSONResponse {
