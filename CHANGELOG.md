@@ -4,6 +4,32 @@
 -->
 # Changelog
 
+## 12.0.3
+
+### Fixed
+
+- Check the share password hash for authenticated public shares by @juliusknorr in [#6467](https://github.com/nextcloud/richdocuments/pull/6467)
+- Apply secure view to direct downloads and copies by @juliusknorr in [#6418](https://github.com/nextcloud/richdocuments/pull/6418)
+- Secure file contents properly by @elzody in [#6459](https://github.com/nextcloud/richdocuments/pull/6459)
+- Register handler with an already initialized viewer by @juliusknorr in [#6422](https://github.com/nextcloud/richdocuments/pull/6422)
+- Restore the correct file from a historical preview by @LeoSasion in [#6412](https://github.com/nextcloud/richdocuments/pull/6412)
+- Stop Collabora from sending the access token as Bearer header by @juliusknorr in [#6438](https://github.com/nextcloud/richdocuments/pull/6438)
+- Keep certificate verification enabled on built-in CODE setup by @juliusknorr in [#6366](https://github.com/nextcloud/richdocuments/pull/6366)
+- Set activity user to guest's name by @elzody in [#6392](https://github.com/nextcloud/richdocuments/pull/6392)
+- Send the extraction filter as a form field by @timar in [#6384](https://github.com/nextcloud/richdocuments/pull/6384)
+- Compare template dirs by id by @elzody in [#6375](https://github.com/nextcloud/richdocuments/pull/6375)
+- Use the mtime Collabora reports instead of the current time by @juliusknorr in [#6343](https://github.com/nextcloud/richdocuments/pull/6343)
+- Fall back to the server template folder by @juliusknorr in [#6344](https://github.com/nextcloud/richdocuments/pull/6344)
+- Null-guards for user by @elzody in [#6347](https://github.com/nextcloud/richdocuments/pull/6347)
+- File previews/thumbnails by @elzody in [#6330](https://github.com/nextcloud/richdocuments/pull/6330)
+
+### Other
+
+- Use chromium instead of electron by @elzody in [#6397](https://github.com/nextcloud/richdocuments/pull/6397)
+- Stabilize several flaky specs by @elzody in [#6395](https://github.com/nextcloud/richdocuments/pull/6395)
+- Update workflow templates from organization template repository by @nextcloud-command in [#6387](https://github.com/nextcloud/richdocuments/pull/6387)
+- Dependency updates
+
 ## 12.0.2
 
 ### Fixed
