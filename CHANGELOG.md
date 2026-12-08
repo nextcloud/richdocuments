@@ -4,6 +4,34 @@
 -->
 # Changelog
 
+## 11.1.4
+
+### Fixed
+
+- Check the share password hash for authenticated public shares by @juliusknorr in [#6466](https://github.com/nextcloud/richdocuments/pull/6466)
+- Apply secure view to direct downloads and copies by @juliusknorr in [#6417](https://github.com/nextcloud/richdocuments/pull/6417)
+- Restore the correct file from a historical preview by @LeoSasion in [#6413](https://github.com/nextcloud/richdocuments/pull/6413)
+- Use default name if none provided by @elzody in [#6464](https://github.com/nextcloud/richdocuments/pull/6464)
+- Secure file contents properly by @elzody in [#6460](https://github.com/nextcloud/richdocuments/pull/6460)
+- Register handler with an already initialized viewer by @juliusknorr in [#6456](https://github.com/nextcloud/richdocuments/pull/6456)
+- Stop Collabora from sending the access token as Bearer header by @juliusknorr in [#6439](https://github.com/nextcloud/richdocuments/pull/6439)
+- Set activity user to guest's name by @elzody in [#6391](https://github.com/nextcloud/richdocuments/pull/6391)
+- Keep certificate verification enabled on built-in CODE setup by @juliusknorr in [#6365](https://github.com/nextcloud/richdocuments/pull/6365)
+- Send the extraction filter as a form field by @timar in [#6383](https://github.com/nextcloud/richdocuments/pull/6383)
+- Compare template dirs by id by @elzody in [#6374](https://github.com/nextcloud/richdocuments/pull/6374)
+- Use the mtime Collabora reports instead of the current time by @juliusknorr in [#6342](https://github.com/nextcloud/richdocuments/pull/6342)
+- Fall back to the server template folder by @juliusknorr in [#6345](https://github.com/nextcloud/richdocuments/pull/6345)
+- Null-guards for user by @elzody in [#6348](https://github.com/nextcloud/richdocuments/pull/6348)
+- File previews/thumbnails by @elzody in [#6329](https://github.com/nextcloud/richdocuments/pull/6329)
+- Add import to webpack options by @elzody in [#6322](https://github.com/nextcloud/richdocuments/pull/6322)
+
+### Other
+
+- Use chromium instead of electron by @elzody in [#6398](https://github.com/nextcloud/richdocuments/pull/6398)
+- Stabilize several flaky specs by @elzody in [#6393](https://github.com/nextcloud/richdocuments/pull/6393)
+- Update workflow templates from organization template repository by @nextcloud-command in [#6386](https://github.com/nextcloud/richdocuments/pull/6386)
+- Dependency updates
+
 ## 11.1.3
 
 ### Fixed
