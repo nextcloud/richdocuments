@@ -4,6 +4,17 @@
 -->
 # Changelog
 
+## 9.2.4
+
+### Fixed
+
+- Secure file contents properly by @elzody in [#6462](https://github.com/nextcloud/richdocuments/pull/6462)
+
+### Other
+
+- Add release relay job by @AndyScherzinger in [#6270](https://github.com/nextcloud/richdocuments/pull/6270)
+- Fix npm audit by @nextcloud-command in [#6153](https://github.com/nextcloud/richdocuments/pull/6153)
+
 ## 9.2.3
 
 ### Fixed
