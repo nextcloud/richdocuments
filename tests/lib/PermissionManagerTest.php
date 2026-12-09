@@ -246,6 +246,44 @@ class PermissionManagerTest extends TestCase {
 		$this->assertTrue($result);
 	}
 
+	public static function dataShouldWatermarkOptionShareAll(): array {
+		return [
+			'owner opens own file' => ['alice', 'alice', false],
+			'other user opens shared file' => ['alice', 'bob', true],
+			'public access' => ['alice', null, true],
+			'no owner' => [null, 'bob', true],
+		];
+	}
+
+	/** @dataProvider dataShouldWatermarkOptionShareAll */
+	public function testShouldWatermarkOptionShareAll(?string $ownerId, ?string $userId, bool $expected): void {
+		$owner = null;
+		if ($ownerId !== null) {
+			$owner = $this->createMock(IUser::class);
+			$owner->method('getUID')->willReturn($ownerId);
+		}
+		$node = $this->createMock(Node::class);
+		$node->method('getMimetype')->willReturn('application/vnd.oasis.opendocument.spreadsheet');
+		$node->method('getId')->willReturn(42);
+		$node->method('isUpdateable')->willReturn(true);
+		$node->method('getOwner')->willReturn($owner);
+
+		$this->appConfig->method('getMimeTypes')->willReturn(Capabilities::MIMETYPES);
+		$this->config
+			->method('getAppValue')
+			->willReturnCallback(fn (string $app, string $key, string $default) => match ($key) {
+				'watermark_enabled', 'watermark_shareAll' => 'yes',
+				default => 'no',
+			});
+		$this->systemTagMapper->expects($this->never())->method('getTagIdsForObjects');
+		$this->groupManager->expects($this->never())->method('isInGroup');
+
+		$this->assertSame($expected, $this->permissionManager->shouldWatermarkByNode($node, $userId));
+		$this->assertSame($expected, $this->permissionManager->shouldWatermarkByCacheEntry(
+			$this->createCacheEntryMock(Constants::PERMISSION_ALL), $userId, null, $ownerId
+		));
+	}
+
 	private function createNodeMock(): Node {
 		$node = $this->createMock(Node::class);
 		$node->expects($this->any())->method('getMimetype')->willReturn('application/vnd.oasis.opendocument.spreadsheet');
@@ -254,11 +292,11 @@ class PermissionManagerTest extends TestCase {
 		return $node;
 	}
 
-	private function createCacheEntryMock(): ICacheEntry {
+	private function createCacheEntryMock(int $permissions = Constants::PERMISSION_READ): ICacheEntry {
 		$node = $this->createMock(ICacheEntry::class);
 		$node->expects($this->any())->method('getMimetype')->willReturn('application/vnd.oasis.opendocument.spreadsheet');
 		$node->expects($this->any())->method('getId')->willReturn(42);
-		$node->expects($this->any())->method('getPermissions')->willReturn(Constants::PERMISSION_READ);
+		$node->expects($this->any())->method('getPermissions')->willReturn($permissions);
 		return $node;
 	}
 
