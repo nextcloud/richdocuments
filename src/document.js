@@ -14,6 +14,7 @@ import {
 } from './helpers/mobile.js'
 import { enableScrollLock } from './helpers/mobileFixer.js'
 import { getNextcloudUrl, getSearchParam, getWopiUrl } from './helpers/url.js'
+import { getWopiAuthFields } from './helpers/wopiAuth.js'
 import { getCapabilities } from './services/capabilities.ts'
 import Config from './services/config.tsx'
 import PostMessageService from './services/postMessage.tsx'
@@ -176,15 +177,14 @@ const documentsMain = {
 
 			const urlsrc = getWopiUrl({ fileId, title, readOnly: true, closeButton: !documentsMain.hideCloseButton })
 
-			// access_token & access_token_ttl - must be passed via a form post
-			const accessToken = encodeURIComponent(documentsMain.token)
-			const accessTokenTtl = encodeURIComponent(documentsMain.tokenTtl)
+			// the access token must be passed via a form post
+			const authInputs = Object.entries(getWopiAuthFields(getCapabilities().collabora, documentsMain.token, documentsMain.tokenTtl))
+				.map(([name, value]) => '<input name="' + name + '" value="' + value + '" type="hidden"/>')
+				.join('')
 
 			// form to post the access token for WOPISrc
 			const form = '<form id="loleafletform_viewer" name="loleafletform_viewer" target="loleafletframe_viewer" action="' + urlsrc + '" method="post">'
-				+ '<input name="access_token" value="' + accessToken + '" type="hidden"/>'
-				+ '<input name="access_token_ttl" value="' + accessTokenTtl + '" type="hidden"/>'
-				+ '<input name="no_auth_header" value="1" type="hidden"/>'
+				+ authInputs
 				+ '<input name="ui_defaults" value="' + getUIDefaults() + '" type="hidden"/>'
 				+ '<input name="css_variables" value="' + generateCSSVarTokens() + '" type="hidden"/>'
 				+ '<input name="theme" value="' + getCollaboraTheme() + '" type="hidden"/>'
@@ -241,15 +241,14 @@ const documentsMain = {
 
 			const urlsrc = getWopiUrl({ fileId, title, readOnly: false, closeButton: !documentsMain.hideCloseButton, revisionHistory: !documentsMain.isPublic, target: Config.get('target') })
 
-			// access_token - must be passed via a form post
-			const accessToken = encodeURIComponent(documentsMain.token)
-			const accessTokenTtl = encodeURIComponent(documentsMain.tokenTtl)
+			// the access token must be passed via a form post
+			const authInputs = Object.entries(getWopiAuthFields(getCapabilities().collabora, documentsMain.token, documentsMain.tokenTtl))
+				.map(([name, value]) => '<input name="' + name + '" value="' + value + '" type="hidden"/>')
+				.join('')
 
 			// form to post the access token for WOPISrc
 			const form = '<form id="loleafletform" name="loleafletform" target="loleafletframe" action="' + urlsrc + '" method="post">'
-				+ '<input name="access_token" value="' + accessToken + '" type="hidden"/>'
-				+ '<input name="access_token_ttl" value="' + accessTokenTtl + '" type="hidden"/>'
-				+ '<input name="no_auth_header" value="1" type="hidden"/>'
+				+ authInputs
 				+ '<input name="ui_defaults" value="' + getUIDefaults() + '" type="hidden"/>'
 				+ '<input name="css_variables" value="' + generateCSSVarTokens() + '" type="hidden"/>'
 				+ '<input name="theme" value="' + getCollaboraTheme() + '" type="hidden"/>'
