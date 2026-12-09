@@ -13,6 +13,9 @@ build/
 vendor/
 .php-cs-fixer.cache
 cypress/screenshots/
+playwright-report/
+test-results/
+blob-report/
 
 ## VSCode
 .vscode/

@@ -18,6 +18,18 @@ composer run psalm
 
 PHPUnit (`composer run test:unit`) and the Cypress e2e suite need a full server setup and run in CI.
 
+## Playwright e2e tests
+
+The e2e tests are moving from Cypress to Playwright one spec at a time. Playwright specs live in `tests/playwright/e2e/`; when migrating a test, delete its Cypress counterpart.
+
+```sh
+npx playwright install chromium   # once
+npm run build
+npm run playwright
+```
+
+Playwright starts the dev environment below through `scripts/dev-server.mjs serve`, or reuses it when it is already running and leaves it running afterwards.
+
 ## Local dev environment
 
 `npm run dev:server` starts a throwaway Nextcloud (server `master`, override with `BRANCH=stable35`) with this checkout mounted, plus a Collabora container. It needs Docker and Composer (it installs the PHP dependencies without dev packages into a separate folder for the container, so your own `vendor/` keeps the dev tools) and takes a few minutes on first start; later runs reuse the running Nextcloud container. Stop both with `npm run dev:server:stop`.
