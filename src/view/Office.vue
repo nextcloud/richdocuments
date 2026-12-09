@@ -52,9 +52,12 @@
 			:target="iframeId"
 			:action="formData.action"
 			method="post">
-			<input name="access_token" :value="formData.accessToken" type="hidden">
-			<input name="access_token_ttl" :value="formData.accessTokenTTL" type="hidden">
-			<input name="no_auth_header" value="1" type="hidden">
+			<input
+				v-for="(value, name) in formData.authFields"
+				:key="name"
+				:name="name"
+				:value="value"
+				type="hidden">
 			<input name="ui_defaults" :value="formData.uiDefaults" type="hidden">
 			<input name="css_variables" :value="formData.cssVariables" type="hidden">
 			<input name="theme" :value="formData.theme" type="hidden">
@@ -122,6 +125,7 @@ import {
 	getNextcloudUrl,
 	getWopiUrl,
 } from '../helpers/url.js'
+import { getWopiAuthFields } from '../helpers/wopiAuth.js'
 import assistant from '../mixins/assistant.js'
 import autoLogout from '../mixins/autoLogout.js'
 import openLocal from '../mixins/openLocal.js'
@@ -242,8 +246,7 @@ export default {
 
 			formData: {
 				action: null,
-				accessToken: null,
-				accessTokenTTL: null,
+				authFields: {},
 				uiDefaults: getUIDefaults(),
 				cssVariables: generateCSSVarTokens(),
 				theme: getCollaboraTheme(),
@@ -449,8 +452,7 @@ export default {
 				target: data.target,
 			})
 			this.formData.action = action
-			this.formData.accessToken = data.token
-			this.formData.accessTokenTTL = data.token_ttl * 1000
+			this.formData.authFields = getWopiAuthFields(getCapabilities().collabora, data.token, data.token_ttl * 1000)
 			this.$nextTick(() => this.$refs.form?.submit())
 
 			this.loading = LOADING_STATE.LOADING

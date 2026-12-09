@@ -9,8 +9,10 @@ declare(strict_types=1);
 namespace OCA\Richdocuments\Middleware;
 
 use OCA\Richdocuments\Controller\WopiController;
+use OCA\Richdocuments\Db\Wopi;
 use OCA\Richdocuments\Db\WopiMapper;
 use OCA\Richdocuments\Exceptions\WopiException;
+use OCA\Richdocuments\Helper;
 use OCA\Richdocuments\Service\DiscoveryService;
 use OCA\Richdocuments\Service\ProofKeyService;
 use OCP\IConfig;
@@ -105,7 +107,7 @@ class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
 	 */
 	public function testProofIsValidatedForAUrlNamingTheSettingsPath() {
 		$this->request->method('getRequestUri')->willReturn('/index.php/apps/richdocuments/wopi/files/1_oc/contents?access_token=token&x=/wopi/settings');
-		$this->request->method('getParam')->willReturnMap([['access_token', null, 'token'], ['fileId', null, '1_oc']]);
+		$this->request->method('getParam')->willReturnMap([['access_token', '', 'token'], ['fileId', null, '1_oc']]);
 		$this->request->method('getHeader')->willReturn('');
 		$this->discoveryService->method('hasProofKey')->willReturn(true);
 		$this->proofKeyService->method('isOldTimestamp')->willReturn(false);
@@ -138,5 +140,38 @@ class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
 			['2001:0DB8:8180:97e8:6c18:0000:a53f:0001', '2001:0DB8:8280::/48', false],
 			['2001:0DB8:8180:97e8:6c18:0000:a53f:0001', '2001:0DB8::/32', true],
 		];
+	}
+
+	public static function dataAccessTokenSource(): array {
+		return [
+			'header only' => ['header-token', '', 'header-token'],
+			// URLs with their own token, e.g. a federated TemplateSource, keep it
+			'query wins over header' => ['header-token', 'query-token', 'query-token'],
+			'query only' => ['', 'query-token', 'query-token'],
+		];
+	}
+
+	/** @dataProvider dataAccessTokenSource */
+	public function testAccessTokenIsReadFromQueryWithHeaderFallback(string $header, string $query, string $expected) {
+		$this->request->method('getParam')->willReturnMap([['access_token', '', $query], ['fileId', null, '1_oc']]);
+		$this->request->method('getHeader')->willReturnMap([
+			[Helper::ACCESS_TOKEN_HEADER, $header],
+			['X-WOPI-Proof', 'proof'],
+			['X-WOPI-ProofOld', ''],
+			['X-WOPI-TimeStamp', '0'],
+		]);
+		$this->request->method('getRequestUri')->willReturn('/index.php/apps/richdocuments/wopi/files/1_oc');
+		$this->discoveryService->method('hasProofKey')->willReturn(true);
+		$this->proofKeyService->method('isOldTimestamp')->willReturn(false);
+		$this->proofKeyService->expects(self::once())->method('isProofValid')
+			->with($expected, self::anything(), self::anything(), self::anything(), self::anything())
+			->willReturn(true);
+		$wopi = new Wopi();
+		$wopi->setFileid(1);
+		$this->wopiMapper->expects(self::once())->method('getWopiForToken')->with($expected)->willReturn($wopi);
+
+		$this->middleware->beforeController($this->createMock(WopiController::class), 'getFile');
+
+		self::assertTrue($this->middleware->isTrustedWopiServer());
 	}
 }

@@ -123,13 +123,11 @@ class WopiController extends Controller {
 	#[FrontpageRoute(verb: 'GET', url: 'wopi/files/{fileId}')]
 	public function checkFileInfo(
 		string $fileId,
-		#[\SensitiveParameter]
-		string $access_token,
 	): JSONResponse {
 		try {
 			[$fileId, , $version] = Helper::parseFileId($fileId);
 
-			$wopi = $this->wopiMapper->getWopiForToken($access_token);
+			$wopi = $this->wopiMapper->getWopiForToken(Helper::getWopiAccessToken($this->request));
 			$file = $this->getFileForWopiToken($wopi);
 			if (!($file instanceof File)) {
 				throw new NotFoundException('No valid file found for ' . $fileId);
@@ -383,13 +381,11 @@ class WopiController extends Controller {
 	#[FrontpageRoute(verb: 'GET', url: 'wopi/files/{fileId}/contents')]
 	public function getFile(
 		string $fileId,
-		#[\SensitiveParameter]
-		string $access_token,
 	): JSONResponse|StreamResponse|Http\Response {
 		[$fileId, , $version] = Helper::parseFileId($fileId);
 
 		try {
-			$wopi = $this->wopiMapper->getWopiForToken($access_token);
+			$wopi = $this->wopiMapper->getWopiForToken(Helper::getWopiAccessToken($this->request));
 		} catch (UnknownTokenException $e) {
 			$this->logger->debug($e->getMessage(), ['exception' => $e]);
 			return new JSONResponse([], Http::STATUS_FORBIDDEN);
@@ -497,11 +493,9 @@ class WopiController extends Controller {
 	#[FrontpageRoute(verb: 'GET', url: 'wopi/settings')]
 	public function getSettings(
 		string $type,
-		#[\SensitiveParameter]
-		string $access_token,
 	): JSONResponse {
 		try {
-			$wopi = $this->wopiMapper->getWopiForToken($access_token);
+			$wopi = $this->wopiMapper->getWopiForToken(Helper::getWopiAccessToken($this->request));
 			$this->permissionManager->assertSettingsAccess($wopi, SettingsType::tryFrom($type), self::SETTINGS_TOKEN_TYPES);
 
 			$userConfig = $this->settingsService->generateSettingsConfig($type, $wopi->getEditorUid() ?? '');
@@ -526,11 +520,9 @@ class WopiController extends Controller {
 	#[FrontpageRoute(verb: 'POST', url: 'wopi/settings/upload')]
 	public function uploadSettingsFile(
 		string $fileId,
-		#[\SensitiveParameter]
-		string $access_token,
 	): JSONResponse {
 		try {
-			$wopi = $this->wopiMapper->getWopiForToken($access_token);
+			$wopi = $this->wopiMapper->getWopiForToken(Helper::getWopiAccessToken($this->request));
 			// Use the fileId as a file path URL (e.g., "/settings/systemconfig/wordbook/en_US%20(1).dic")
 			$settingsUrl = new SettingsUrl($fileId);
 			$this->permissionManager->assertSettingsWriteAccess($wopi, $settingsUrl->getSettingsType(), self::SETTINGS_TOKEN_TYPES);
@@ -570,11 +562,9 @@ class WopiController extends Controller {
 	#[FrontpageRoute(verb: 'DELETE', url: 'wopi/settings')]
 	public function deleteSettingsFile(
 		string $fileId,
-		#[\SensitiveParameter]
-		string $access_token,
 	): JSONResponse {
 		try {
-			$wopi = $this->wopiMapper->getWopiForToken($access_token);
+			$wopi = $this->wopiMapper->getWopiForToken(Helper::getWopiAccessToken($this->request));
 			// Parse the dynamic file path from `fileId`, e.g. "/settings/systemconfig/wordbook/en_US (1).dic"
 			$settingsUrl = new SettingsUrl($fileId);
 			$this->permissionManager->assertSettingsWriteAccess($wopi, $settingsUrl->getSettingsType(), self::SETTINGS_TOKEN_TYPES);
@@ -615,13 +605,11 @@ class WopiController extends Controller {
 	#[FrontpageRoute(verb: 'POST', url: 'wopi/files/{fileId}/contents')]
 	public function putFile(
 		string $fileId,
-		#[\SensitiveParameter]
-		string $access_token,
 	): JSONResponse {
 		[$fileId, , ] = Helper::parseFileId($fileId);
 
 		try {
-			$wopi = $this->wopiMapper->getWopiForToken($access_token);
+			$wopi = $this->wopiMapper->getWopiForToken(Helper::getWopiAccessToken($this->request));
 		} catch (UnknownTokenException $e) {
 			$this->logger->debug($e->getMessage(), ['exception' => $e]);
 			return new JSONResponse([], Http::STATUS_FORBIDDEN);
@@ -701,7 +689,7 @@ class WopiController extends Controller {
 
 	/**
 	 * Given an access token and a fileId, replaces the files with the request body.
-	 * Expects a valid token in access_token parameter.
+	 * Expects a valid token in the access_token parameter or the X-Richdocuments-Access-Token header.
 	 * Just actually routes to the PutFile, the implementation of PutFile
 	 * handles both saving and saving as.* Given an access token and a fileId, replaces the files with the request body.
 	 *
@@ -713,14 +701,12 @@ class WopiController extends Controller {
 	#[FrontpageRoute(verb: 'POST', url: 'wopi/files/{fileId}')]
 	public function postFile(
 		string $fileId,
-		#[\SensitiveParameter]
-		string $access_token,
 	): JSONResponse {
 		try {
 			$wopiOverride = $this->request->getHeader('X-WOPI-Override');
 			$wopiLock = $this->request->getHeader('X-WOPI-Lock');
 			[$fileId, , ] = Helper::parseFileId($fileId);
-			$wopi = $this->wopiMapper->getWopiForToken($access_token);
+			$wopi = $this->wopiMapper->getWopiForToken(Helper::getWopiAccessToken($this->request));
 			if ((int)$fileId !== $wopi->getFileid()) {
 				return new JSONResponse([], Http::STATUS_FORBIDDEN);
 			}
@@ -1077,9 +1063,9 @@ class WopiController extends Controller {
 	#[NoCSRFRequired]
 	#[PublicPage]
 	#[FrontpageRoute(verb: 'GET', url: 'wopi/template/{fileId}')]
-	public function getTemplate(string $fileId, string $access_token): JSONResponse|StreamResponse {
+	public function getTemplate(string $fileId): JSONResponse|StreamResponse {
 		try {
-			$wopi = $this->wopiMapper->getWopiForToken($access_token);
+			$wopi = $this->wopiMapper->getWopiForToken(Helper::getWopiAccessToken($this->request));
 		} catch (UnknownTokenException $e) {
 			return new JSONResponse([], Http::STATUS_FORBIDDEN);
 		} catch (ExpiredTokenException $e) {
