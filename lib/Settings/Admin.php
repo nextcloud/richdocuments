@@ -61,6 +61,7 @@ class Admin implements ISettings {
 					'web_server' => strtolower($_SERVER['SERVER_SOFTWARE']),
 					'os_family' => PHP_VERSION_ID >= 70200 ? PHP_OS_FAMILY : PHP_OS,
 					'platform' => php_uname('m'),
+					'is_snap' => getenv('SNAP') !== false && getenv('SNAP_NAME') !== false,
 					'fonts' => $this->fontService->getFontFileNames(),
 					'esignature_base_url' => $this->config->getAppValue('richdocuments', 'esignature_base_url'),
 					'esignature_client_id' => $this->config->getAppValue('richdocuments', 'esignature_client_id'),
