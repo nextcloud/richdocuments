@@ -212,6 +212,7 @@ OC.L10N.register(
     "Could not find any section in the document" : "No se pudo encontrar ninguna sección en el documento",
     "{productName} is not configured" : "{productName} no está configurado",
     "Starting the built-in CODE server failed" : "El arranque del servidor CODE integrado ha fallado",
+    "Loading {filename} …" : "Cargando {filename} …",
     "Preview" : "Vista previa",
     "Edit" : "Editar",
     "Failed to load {productName} - please try again later" : "Fallo al cargar {productName}. Por favor, inténtalo de nuevo más tarde",

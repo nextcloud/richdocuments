@@ -173,6 +173,7 @@
     "Could not find any section in the document" : "تعذر العثور على أي قسم في المستند",
     "{productName} is not configured" : "{productName} لم تتم تهيئته",
     "Starting the built-in CODE server failed" : "فشل بدء تشغيل خادم CODE المُدمَج",
+    "Loading {filename} …" : "جارٍ تحميل {filename} …",
     "Preview" : "معاينة",
     "Edit" : "تحرير",
     "Failed to load {productName} - please try again later" : "فشل تحميل {productName} - يرجى المحاولة مرة أخرى لاحقًا",

@@ -49,6 +49,7 @@ OC.L10N.register(
     "No font overview" : "Nav fonta pārskata",
     "No results" : "Nav iznākuma",
     "Select file" : "Atlasīt datni",
+    "Loading {filename} …" : "Ielādē {filename} …",
     "Preview" : "Priekšskatīt",
     "Edit" : "Labot",
     "Socket connection closed unexpectedly. The reverse proxy might be misconfigured, please contact the administrator." : "Ligzdas savienojums negaidīti aizvērās. Apvērstais starpniekserveris varētu būt nepareizi konfigurēts. Lūgums sazināties ar pārvaldītāju.",
