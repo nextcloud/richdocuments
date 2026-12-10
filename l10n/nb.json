@@ -204,6 +204,7 @@
     "Could not find any section in the document" : "Kunne ikke finne noen seksjon i dokumentet",
     "{productName} is not configured" : "{productName} er ikke konfigurert",
     "Starting the built-in CODE server failed" : "Oppstart av den innebygde CODE-serveren mislyktes",
+    "Loading {filename} …" : "Laster inn {filename} …",
     "Preview" : "Forhåndsvis",
     "Edit" : "Rediger",
     "Failed to load {productName} - please try again later" : "Kunne ikke laste {productName} - vennligst forsøk igjen senere",
