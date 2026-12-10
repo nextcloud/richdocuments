@@ -58,6 +58,9 @@ return [
 		['name' => 'assets#createFromTask', 'url' => 'assets/tasks', 'verb' => 'POST'],
 		['name' => 'assets#get', 'url' => 'assets/{token}', 'verb' => 'GET'],
 
+		// Remote links: the presentations picked for the slide import pane
+		['name' => 'remoteLink#create', 'url' => 'links', 'verb' => 'POST'],
+
 		// templates
 		['name' => 'templates#getPreview', 'url' => '/template/preview/{fileId}', 'verb' => 'GET'],
 		['name' => 'templates#add', 'url' => '/template', 'verb' => 'POST'],

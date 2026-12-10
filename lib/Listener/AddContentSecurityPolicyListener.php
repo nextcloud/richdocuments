@@ -48,6 +48,13 @@ class AddContentSecurityPolicyListener implements IEventListener {
 			$policy->addAllowedFormActionDomain($url);
 			$policy->addAllowedFrameAncestorDomain($url);
 			$policy->addAllowedImageDomain($url);
+			$policy->addAllowedConnectDomain($url);
+		}
+
+		// The editor page registers remote links with the server that loaded the editor, which
+		// is a regional server when wopi_url is a cluster proxy.
+		foreach ($this->config->getRemoteLinksOrigins() as $origin) {
+			$policy->addAllowedConnectDomain($origin);
 		}
 
 		if ($this->isSettingsPage()) {

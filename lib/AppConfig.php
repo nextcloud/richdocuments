@@ -25,6 +25,12 @@ class AppConfig {
 
 	public const FEDERATION_USE_TRUSTED_DOMAINS = 'federation_use_trusted_domains';
 
+	// Further origins of Collabora Online servers that the editor page may register remote links
+	// with, separated by commas or spaces. Needed when wopi_url is a cluster proxy that loads the
+	// editor from a regional server, so the editor names an endpoint on that server.
+	// Default: empty, only the origin of the editor URL from discovery is used.
+	public const REMOTE_LINKS_ORIGINS = 'remote_links_origins';
+
 	public const SYSTEM_GS_TRUSTED_HOSTS = 'gs.trustedHosts';
 
 	public const READ_ONLY_FEATURE_LOCK = 'read_only_feature_lock';
@@ -273,6 +279,26 @@ class AppConfig {
 		}
 
 		return $this->getGlobalScaleTrustedHosts();
+	}
+
+	/**
+	 * The origins configured in remote_links_origins, as scheme://host[:port]. Entries that are
+	 * not an http or https URL with a host are left out.
+	 *
+	 * @return list<string>
+	 */
+	public function getRemoteLinksOrigins(): array {
+		$value = $this->config->getAppValue(Application::APPNAME, self::REMOTE_LINKS_ORIGINS, '');
+		$origins = [];
+		foreach (preg_split('/[\s,]+/', $value, -1, PREG_SPLIT_NO_EMPTY) as $entry) {
+			$parsedUrl = parse_url($entry);
+			$scheme = strtolower($parsedUrl['scheme'] ?? '');
+			if (!in_array($scheme, ['http', 'https'], true) || empty($parsedUrl['host'])) {
+				continue;
+			}
+			$origins[] = $scheme . '://' . strtolower($parsedUrl['host']) . (isset($parsedUrl['port']) ? ':' . $parsedUrl['port'] : '');
+		}
+		return array_values(array_unique($origins));
 	}
 
 	/**

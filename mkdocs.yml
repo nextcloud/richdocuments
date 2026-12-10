@@ -10,6 +10,7 @@ nav:
         - api_templates.md
         - mobile_editor.md
         - asset_api.md
+        - remote_links.md
         - mobile_flow.md
     - Troubleshooting: issues.md
 theme: readthedocs
