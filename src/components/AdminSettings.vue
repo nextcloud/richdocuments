@@ -125,7 +125,8 @@
 						</p>
 						<p class="option-inline-emphasized">
 							{{ t('richdocuments', 'If the installation from the App Store fails, you can still do that manually using this command:') }}
-							<tt>php -d memory_limit=512M occ app:install {{ CODEAppID }}</tt>
+							<tt v-if="isSnap">sudo nextcloud.occ app:install {{ CODEAppID }}</tt>
+							<tt v-else>php -d memory_limit=512M occ app:install {{ CODEAppID }}</tt>
 						</p>
 					</div>
 				</div>
@@ -494,6 +495,7 @@ export default {
 			CODECompatible: true,
 			CODEAppID: 'richdocumentscode',
 			isNginx: false,
+			isSnap: false,
 			appUrl: generateUrl('/settings/apps/app-bundles/richdocumentscode'),
 			approvedDemoModal: false,
 			updating: false,
@@ -629,6 +631,7 @@ export default {
 		if (this.initial.web_server && this.initial.web_server.length > 0) {
 			this.isNginx = this.initial.web_server.indexOf('nginx') !== -1
 		}
+		this.isSnap = this.initial.is_snap === true
 		if (this.initial.os_family && this.initial.os_family.length > 0) {
 			this.CODECompatible = this.CODECompatible && this.initial.os_family === 'Linux'
 		}
