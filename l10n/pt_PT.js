@@ -182,6 +182,7 @@ OC.L10N.register(
     "Select file" : "Selecione o ficheiro",
     "Could not find any section in the document" : "Não foi possível encontrar nenhuma seção no documento",
     "Starting the built-in CODE server failed" : "Falha ao iniciar o servidor CODE integrado",
+    "Loading {filename} …" : "A carregar {filename} …",
     "Preview" : "Pré-visualizar",
     "Edit" : "Editar",
     "Failed to load {productName} - please try again later" : "Falha ao carregar {productName} - tente novamente mais tarde",

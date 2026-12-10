@@ -151,6 +151,7 @@ OC.L10N.register(
     "Could not find any section in the document" : "Ezin izan da atalik aurkitu dokumentuan",
     "{productName} is not configured" : "{productName} ez dago konfiguratuta",
     "Starting the built-in CODE server failed" : "CODE zerbitzari integratua hasteak huts egin du",
+    "Loading {filename} …" : "{filename} kargatzen …",
     "Preview" : "Aurrebista",
     "Edit" : "Aldatu",
     "Failed to load {productName} - please try again later" : "Huts egin du {productName} kargatzean - saiatu berriro beranduago",
