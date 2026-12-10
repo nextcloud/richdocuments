@@ -16,22 +16,6 @@ describe('New file menu', function() {
 		cy.visit('/apps/files')
 	})
 
-	it('Shows create file entries', function() {
-		cy.get('form[data-cy-upload-picker=""]')
-			.should('be.visible')
-			.click()
-
-		cy.get('button[role="menuitem"]')
-			.contains('Document')
-			.should('be.visible')
-
-		cy.get('form[data-cy-upload-picker=""]')
-			.click()
-
-		cy.contains('button[role="menuitem"]', 'Document')
-			.should('not.exist')
-	})
-
 	describe('Creates a new file', function() {
 		const newFileTypeLabels = [
 			'document',

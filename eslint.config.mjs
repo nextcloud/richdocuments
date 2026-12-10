@@ -68,6 +68,15 @@ export default defineConfig(
 		extends: [pluginCypress.configs.globals],
 	},
 
+	{
+		name: 'richdocuments/playwright',
+		files: ['tests/playwright/**'],
+		rules: {
+			// Playwright fixtures without dependencies must destructure an empty object
+			'no-empty-pattern': 'off',
+		},
+	},
+
 	// Build and tooling scripts are CommonJS and run in Node
 	{
 		name: 'richdocuments/scripts-are-cjs',
