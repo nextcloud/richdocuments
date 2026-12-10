@@ -130,6 +130,7 @@ OC.L10N.register(
     "Could not find any section in the document" : "Ni mogoče najti razdelkov v dokumentu",
     "{productName} is not configured" : "Program {productName} ni pravilno nastavljen",
     "Starting the built-in CODE server failed" : "Zaganjanje vgrajenega strežnika CODE je spodletelo",
+    "Loading {filename} …" : "Poteka nalaganje {filename} …",
     "Preview" : "Predogled",
     "Edit" : "Uredi",
     "Failed to load {productName} - please try again later" : "nalaganje programa {productName} je spodletelo. Poskusite znova kasneje.",
