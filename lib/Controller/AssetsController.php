@@ -85,7 +85,6 @@ class AssetsController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @param int $taskId
 	 * @param array<int> $fileIds
 	 * @return JSONResponse
 	 */

@@ -45,7 +45,6 @@ class TemplateFieldController extends OCSController {
 	}
 
 	/**
-	 * @param int $fileId
 	 * @return DataResponse
 	 */
 	#[NoAdminRequired]
@@ -61,8 +60,6 @@ class TemplateFieldController extends OCSController {
 	}
 
 	/**
-	 * @param int $fileId
-	 * @param array $fields
 	 * @return DataResponse
 	 */
 	#[NoAdminRequired]

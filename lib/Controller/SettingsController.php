@@ -279,8 +279,6 @@ class SettingsController extends Controller {
 	/**
 	 * @NoAdminRequired
 	 *
-	 * @param $key
-	 * @param $value
 	 * @return JSONResponse
 	 */
 	public function setPersonalSettings($templateFolder,
@@ -392,7 +390,6 @@ class SettingsController extends Controller {
 	 * @PublicPage
 	 * @NoCSRFRequired
 	 *
-	 * @param string $name
 	 * @return DataDisplayResponse|DataResponse
 	 * @throws \OCP\Files\NotPermittedException
 	 */
@@ -420,7 +417,6 @@ class SettingsController extends Controller {
 	 * @PublicPage
 	 * @NoCSRFRequired
 	 *
-	 * @param string $name
 	 * @return DataDisplayResponse
 	 * @throws \OCP\Files\NotPermittedException
 	 */
@@ -455,7 +451,6 @@ class SettingsController extends Controller {
 	}
 
 	/**
-	 * @param string $name
 	 * @return DataResponse
 	 * @throws NotFoundException
 	 * @throws \OCP\Files\NotPermittedException
@@ -498,11 +493,6 @@ class SettingsController extends Controller {
 	}
 
 	/**
-	 * @param string $type
-	 * @param string $token
-	 * @param string $category
-	 * @param string $name
-	 *
 	 * @return DataDisplayResponse
 	 *
 	 * @NoAdminRequired
@@ -555,7 +545,6 @@ class SettingsController extends Controller {
 	}
 
 	/**
-	 * @param string $key
 	 * @return array
 	 * @throws UploadException
 	 */

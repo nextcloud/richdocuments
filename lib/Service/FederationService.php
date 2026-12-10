@@ -64,7 +64,6 @@ class FederationService {
 	}
 
 	/**
-	 * @param $remote
 	 * @return string
 	 * @throws \Exception
 	 */

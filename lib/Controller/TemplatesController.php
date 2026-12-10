@@ -31,10 +31,6 @@ class TemplatesController extends Controller {
 	 * Templates controller
 	 *
 	 * @param string $appName
-	 * @param IRequest $request
-	 * @param IL10N $l10n
-	 * @param TemplateManager $manager
-	 * @param IPreview $preview
 	 */
 	public function __construct(
 		$appName,
@@ -183,12 +179,6 @@ class TemplatesController extends Controller {
 	}
 
 	/**
-	 * @param Node $node
-	 * @param int $x
-	 * @param int $y
-	 * @param bool $a
-	 * @param bool $forceIcon
-	 * @param string $mode
 	 * @return DataResponse|FileDisplayResponse
 	 */
 	private function fetchPreview(

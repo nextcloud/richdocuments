@@ -110,7 +110,6 @@ class TemplateManager {
 	/**
 	 * Get template ISimpleFile|Node
 	 *
-	 * @param int $fileId
 	 * @return File
 	 */
 	public function get(int $fileId) {
@@ -248,7 +247,6 @@ class TemplateManager {
 
 	/**
 	 * Get all user templates
-	 * @param $type
 	 * @return File[]
 	 */
 	public function getUser($type = null): array {
@@ -417,7 +415,6 @@ class TemplateManager {
 	/**
 	 * Format template file for json return object
 	 *
-	 * @param File $template
 	 * @return array
 	 */
 	public function formatNodeReturn(File $template) {

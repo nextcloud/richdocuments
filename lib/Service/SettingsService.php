@@ -55,7 +55,6 @@ class SettingsService {
 	/**
 	 * Ensure the settings directory exists, if it doesn't exist then create it.
 	 *
-	 * @param SettingsUrl $settingsUrl
 	 * @return ISimpleFolder
 	 */
 
@@ -90,8 +89,6 @@ class SettingsService {
 	 * Upload a file to the settings directory.
 	 * ex. $type/$category/$filename
 	 *
-	 * @param SettingsUrl $settingsUrl
-	 * @param string $fileData
 	 * @return array ['stamp' => string, 'uri' => string]
 	 */
 
@@ -112,9 +109,6 @@ class SettingsService {
 	/**
 	 * Get list of files in a setting category.
 	 *
-	 * @param string $type
-	 * @param string $category
-	 * @param string $token
 	 * @return array Each item has 'stamp' and 'uri'.
 	 */
 	public function getCategoryFileList(string $type, string $category, string $token): array {
@@ -136,9 +130,6 @@ class SettingsService {
 
 	/**
 	 * Get list of files in a setting category.
-	 *
-	 * @param string $type
-	 * @param string $userId
 	 */
 
 	public function generateIframeToken(string $type, string $userId): array {
@@ -172,8 +163,6 @@ class SettingsService {
 
 	/**
 	 *
-	 * @param string $type
-	 * @param string $userId
 	 * @return string
 	 */
 	public function getPresentationFolderEtag(string $type, string $userId) : string {
@@ -194,9 +183,6 @@ class SettingsService {
 	];
 
 	/**
-	 * @param string $type
-	 * @param string $userId
-	 * @param string $token
 	 * @return array
 	 */
 	public function getPresentationTemplates(string $type, string $userId, string $token): array {
@@ -226,7 +212,6 @@ class SettingsService {
 	/**
 	 * generate setting config
 	 *
-	 * @param string $type
 	 * @return array
 	 */
 	public function generateSettingsConfig(string $type, string $userId): array {
@@ -255,7 +240,6 @@ class SettingsService {
 	/**
 	 * Get all setting categories for a setting type.
 	 *
-	 * @param string $type
 	 * @return string[]
 	 */
 	private function getAllCategories(string $type): array {
@@ -275,7 +259,6 @@ class SettingsService {
 
 	/**
 	 *
-	 * @param string $type
 	 * @return Folder[]
 	 */
 	private function getCategoryDirFolderList(string $type) : array {
@@ -323,9 +306,6 @@ class SettingsService {
 	/**
 	 * Generate file URL.
 	 *
-	 * @param string $type
-	 * @param string $category
-	 * @param string $fileName
 	 * @return string
 	 */
 	private function generateFileUri(string $type, string $category, string $fileName, string $token, ?int $identifier = null): string {
@@ -349,9 +329,6 @@ class SettingsService {
 	/**
 	 * Get a specific settings file.
 	 *
-	 * @param string $type
-	 * @param string $category
-	 * @param string $name
 	 * @return ISimpleFile
 	 */
 	public function getSettingsFile(string $type, string $category, string $name): ISimpleFile {
@@ -376,10 +353,6 @@ class SettingsService {
 
 	/**
 	 * Delete a specific settings file from the type/category directory.
-	 *
-	 * @param string $type
-	 * @param string $category
-	 * @param string $name
 	 */
 	public function deleteSettingsFile(string $type, string $category, string $name, string $userId): void {
 		try {

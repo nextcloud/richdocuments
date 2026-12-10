@@ -244,8 +244,6 @@ class TokenManager {
 	}
 
 	/**
-	 * @param string $accessToken
-	 * @param string $guestName
 	 * @return void
 	 * @throws Exceptions\ExpiredTokenException
 	 * @throws Exceptions\UnknownTokenException

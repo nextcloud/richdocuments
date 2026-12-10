@@ -108,7 +108,6 @@ EOF;
 	 * Parses the JSON output from the LLM into
 	 * JSON that Collabora expects
 	 *
-	 * @param string $jsonString
 	 * @return array
 	 */
 	private function parseModelJSON(string $jsonString, bool $includeWatermark = true): array {
@@ -167,7 +166,6 @@ EOF;
 	/**
 	 * Creates a presentation file in memory
 	 *
-	 * @param string $name
 	 * @return resource
 	 */
 	private function getPresentationTemplate(string $name = '') {

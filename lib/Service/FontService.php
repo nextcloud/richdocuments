@@ -92,7 +92,6 @@ class FontService {
 	/**
 	 * Get the formatted list of available fonts
 	 *
-	 * @param array $fontFiles
 	 * @return array
 	 */
 	public function getFontList(array $fontFiles): array {
@@ -114,8 +113,6 @@ class FontService {
 	}
 
 	/**
-	 * @param string $fileName
-	 * @param $newFileResource
 	 * @return array
 	 * @throws \OCP\Files\NotPermittedException
 	 */
@@ -130,7 +127,6 @@ class FontService {
 	}
 
 	/**
-	 * @param string $fileName
 	 * @return ISimpleFile
 	 * @throws NotFoundException
 	 * @throws \OCP\Files\NotPermittedException
@@ -141,7 +137,6 @@ class FontService {
 	}
 
 	/**
-	 * @param string $fileName
 	 * @return string
 	 * @throws NotFoundException
 	 * @throws \OCP\Files\NotPermittedException
@@ -152,7 +147,6 @@ class FontService {
 	}
 
 	/**
-	 * @param string $fileName
 	 * @return void
 	 * @throws NotFoundException
 	 * @throws \OCP\Files\NotPermittedException
@@ -172,7 +166,6 @@ class FontService {
 	}
 
 	/**
-	 * @param ISimpleFile $fontFile
 	 * @return void
 	 */
 	private function generateFontOverview(ISimpleFile $fontFile): void {

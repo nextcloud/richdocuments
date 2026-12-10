@@ -123,7 +123,6 @@ class RemoteService {
 	}
 
 	/**
-	 * @param string $filename
 	 * @param resource $stream
 	 * @return array
 	 */
@@ -171,7 +170,6 @@ class RemoteService {
 	}
 
 	/**
-	 * @param string $filename
 	 * @param resource $stream
 	 * @return string|resource
 	 */

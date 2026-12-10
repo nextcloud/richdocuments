@@ -153,8 +153,6 @@ class Application extends App implements IBootstrap {
 	}
 
 	/**
-	 * @param $mountPoint
-	 * @param IStorage $storage
 	 * @return SecureViewWrapper|IStorage
 	 *@internal
 	 */

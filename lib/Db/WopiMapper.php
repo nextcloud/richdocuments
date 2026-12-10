@@ -108,7 +108,6 @@ class WopiMapper extends QBMapper {
 	/**
 	 *
 	 * @deprecated
-	 * @param $token
 	 * @return Wopi
 	 * @throws ExpiredTokenException
 	 * @throws UnknownTokenException
@@ -125,7 +124,6 @@ class WopiMapper extends QBMapper {
 	 * constructs and validates the path.
 	 * Returns the path, if valid, else false.
 	 *
-	 * @param string $token
 	 * @return Wopi
 	 * @throws UnknownTokenException
 	 * @throws ExpiredTokenException
@@ -171,8 +169,6 @@ class WopiMapper extends QBMapper {
 	}
 
 	/**
-	 * @param int|null $limit
-	 * @param int|null $offset
 	 * @return int[]
 	 * @throws \OCP\DB\Exception
 	 */

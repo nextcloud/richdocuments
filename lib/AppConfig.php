@@ -92,7 +92,6 @@ class AppConfig {
 	}
 
 	/**
-	 * @param $key
 	 * @return list<string>|string
 	 */
 	public function getAppValueArray($key) {
