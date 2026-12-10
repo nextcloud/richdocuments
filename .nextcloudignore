@@ -24,6 +24,8 @@ krankerl.toml
 Makefile
 mkdocs.yml
 node_modules
+playwright
+playwright.config.ts
 psalm.xml
 run-eslint.sh
 screenshots

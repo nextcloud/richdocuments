@@ -70,7 +70,7 @@ export default defineConfig(
 
 	{
 		name: 'richdocuments/playwright',
-		files: ['tests/playwright/**'],
+		files: ['playwright/**'],
 		rules: {
 			// Playwright fixtures without dependencies must destructure an empty object
 			'no-empty-pattern': 'off',
