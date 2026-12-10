@@ -109,7 +109,6 @@ EOF;
 	 * JSON that Collabora expects
 	 *
 	 * @param string $jsonString
-	 * @return array
 	 */
 	private function parseModelJSON(string $jsonString, bool $includeWatermark = true): array {
 		$jsonString = trim($jsonString, "` \n\r\t\v\0");

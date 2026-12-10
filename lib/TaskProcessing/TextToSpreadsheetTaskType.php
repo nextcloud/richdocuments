@@ -39,9 +39,6 @@ class TextToSpreadsheetTaskType implements ITaskType {
 		return $this->l->t('Generate an Office spreadsheet document from a prompt');
 	}
 
-	/**
-	 * @return string
-	 */
 	#[\Override]
 	public function getId(): string {
 		return self::ID;

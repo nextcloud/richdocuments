@@ -62,7 +62,6 @@ class FederationController extends OCSController {
 	 * applied permissions and also have information about the actual editor
 	 *
 	 * @param $token
-	 * @return DataResponse
 	 * @throws DoesNotExistException
 	 */
 	public function remoteWopiToken($token): DataResponse {
@@ -116,7 +115,6 @@ class FederationController extends OCSController {
 	 * if the session was created through a direct link of a public share
 	 *
 	 * @param $token
-	 * @return DataResponse
 	 * @throws OCSNotFoundException
 	 */
 	public function initiatorUser($token): DataResponse {

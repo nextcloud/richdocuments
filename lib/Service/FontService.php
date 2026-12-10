@@ -34,7 +34,6 @@ class FontService {
 	}
 
 	/**
-	 * @return ISimpleFolder
 	 * @throws \OCP\Files\NotPermittedException
 	 */
 	private function getFontAppDataDir(): ISimpleFolder {
@@ -46,7 +45,6 @@ class FontService {
 	}
 
 	/**
-	 * @return ISimpleFolder
 	 * @throws \OCP\Files\NotPermittedException
 	 */
 	private function getFontOverviewAppDataDir(): ISimpleFolder {
@@ -60,7 +58,6 @@ class FontService {
 	/**
 	 * Get the list of available font files
 	 *
-	 * @return array
 	 * @throws \OCP\Files\NotPermittedException
 	 */
 	public function getFontFiles(): array {
@@ -71,7 +68,6 @@ class FontService {
 	/**
 	 * Get the list of available font file names
 	 *
-	 * @return array
 	 * @throws \OCP\Files\NotPermittedException
 	 */
 	public function getFontFileNames(): array {
@@ -93,7 +89,6 @@ class FontService {
 	 * Get the formatted list of available fonts
 	 *
 	 * @param array $fontFiles
-	 * @return array
 	 */
 	public function getFontList(array $fontFiles): array {
 		$url = $this->url;
@@ -116,7 +111,6 @@ class FontService {
 	/**
 	 * @param string $fileName
 	 * @param $newFileResource
-	 * @return array
 	 * @throws \OCP\Files\NotPermittedException
 	 */
 	public function uploadFontFile(string $fileName, $newFileResource): array {
@@ -131,7 +125,6 @@ class FontService {
 
 	/**
 	 * @param string $fileName
-	 * @return ISimpleFile
 	 * @throws NotFoundException
 	 * @throws \OCP\Files\NotPermittedException
 	 */
@@ -142,7 +135,6 @@ class FontService {
 
 	/**
 	 * @param string $fileName
-	 * @return string
 	 * @throws NotFoundException
 	 * @throws \OCP\Files\NotPermittedException
 	 */
@@ -153,7 +145,6 @@ class FontService {
 
 	/**
 	 * @param string $fileName
-	 * @return void
 	 * @throws NotFoundException
 	 * @throws \OCP\Files\NotPermittedException
 	 */
@@ -173,7 +164,6 @@ class FontService {
 
 	/**
 	 * @param ISimpleFile $fontFile
-	 * @return void
 	 */
 	private function generateFontOverview(ISimpleFile $fontFile): void {
 		try {

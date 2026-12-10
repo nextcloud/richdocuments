@@ -56,7 +56,6 @@ class SettingsService {
 	 * Ensure the settings directory exists, if it doesn't exist then create it.
 	 *
 	 * @param SettingsUrl $settingsUrl
-	 * @return ISimpleFolder
 	 */
 
 	public function ensureDirectory(SettingsUrl $settingsUrl, string $userId): ISimpleFolder {
@@ -164,7 +163,6 @@ class SettingsService {
 	/**
 	 *
 	 * @param string $type
-	 * @return string
 	 */
 	public function getFolderEtag($type) : string {
 		return $this->getTypeFolder($type)->getEtag();
@@ -174,7 +172,6 @@ class SettingsService {
 	 *
 	 * @param string $type
 	 * @param string $userId
-	 * @return string
 	 */
 	public function getPresentationFolderEtag(string $type, string $userId) : string {
 		if ($type === 'systemconfig') {
@@ -197,7 +194,6 @@ class SettingsService {
 	 * @param string $type
 	 * @param string $userId
 	 * @param string $token
-	 * @return array
 	 */
 	public function getPresentationTemplates(string $type, string $userId, string $token): array {
 		$this->templateManager->setUserId($userId);
@@ -227,7 +223,6 @@ class SettingsService {
 	 * generate setting config
 	 *
 	 * @param string $type
-	 * @return array
 	 */
 	public function generateSettingsConfig(string $type, string $userId): array {
 		$kind = $type === 'userconfig' ? 'user' : 'shared';
@@ -326,7 +321,6 @@ class SettingsService {
 	 * @param string $type
 	 * @param string $category
 	 * @param string $fileName
-	 * @return string
 	 */
 	private function generateFileUri(string $type, string $category, string $fileName, string $token, ?int $identifier = null): string {
 		// Passing userId is dangerous so we have to trim from url...
@@ -352,7 +346,6 @@ class SettingsService {
 	 * @param string $type
 	 * @param string $category
 	 * @param string $name
-	 * @return ISimpleFile
 	 */
 	public function getSettingsFile(string $type, string $category, string $name): ISimpleFile {
 		try {

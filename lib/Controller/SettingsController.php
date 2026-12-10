@@ -421,7 +421,6 @@ class SettingsController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @param string $name
-	 * @return DataDisplayResponse
 	 * @throws \OCP\Files\NotPermittedException
 	 */
 	public function getFontFileOverview(string $name): DataDisplayResponse {
@@ -441,7 +440,6 @@ class SettingsController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @param string $type - Type is 'admin' or 'user'
-	 * @return DataResponse
 	 */
 	public function generateIframeToken(string $type): DataResponse {
 		try {
@@ -456,7 +454,6 @@ class SettingsController extends Controller {
 
 	/**
 	 * @param string $name
-	 * @return DataResponse
 	 * @throws NotFoundException
 	 * @throws \OCP\Files\NotPermittedException
 	 */
@@ -465,9 +462,6 @@ class SettingsController extends Controller {
 		return new DataResponse();
 	}
 
-	/**
-	 * @return JSONResponse
-	 */
 	public function uploadFontFile(): JSONResponse {
 		try {
 			$file = $this->getUploadedFile('fontfile');
@@ -556,7 +550,6 @@ class SettingsController extends Controller {
 
 	/**
 	 * @param string $key
-	 * @return array
 	 * @throws UploadException
 	 */
 	private function getUploadedFile(string $key): array {

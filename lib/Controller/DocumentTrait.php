@@ -41,7 +41,6 @@ trait DocumentTrait {
 	 * Strips the path and query parameters from the URL.
 	 *
 	 * @param string $url
-	 * @return string
 	 */
 	private function domainOnly(string $url): string {
 		$parsed_url = parse_url($url);
