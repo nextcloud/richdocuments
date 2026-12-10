@@ -75,7 +75,6 @@ abstract class CachedRequestService {
 	/**
 	 * Cached value will be kept if the request fails
 	 *
-	 * @return string
 	 * @throws \Exception
 	 */
 	public function fetch(): string {

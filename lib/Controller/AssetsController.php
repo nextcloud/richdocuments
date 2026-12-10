@@ -86,7 +86,6 @@ class AssetsController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @param array<int> $fileIds
-	 * @return JSONResponse
 	 */
 	public function createFromTask(int $taskId, array $fileIds): JSONResponse {
 		$task = $this->taskProcessingManager->getTask($taskId);

@@ -107,8 +107,6 @@ EOF;
 	/**
 	 * Parses the JSON output from the LLM into
 	 * JSON that Collabora expects
-	 *
-	 * @return array
 	 */
 	private function parseModelJSON(string $jsonString, bool $includeWatermark = true): array {
 		$jsonString = trim($jsonString, "` \n\r\t\v\0");

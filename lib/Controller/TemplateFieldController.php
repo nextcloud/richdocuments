@@ -44,9 +44,6 @@ class TemplateFieldController extends OCSController {
 		return $node;
 	}
 
-	/**
-	 * @return DataResponse
-	 */
 	#[NoAdminRequired]
 	public function extractFields(int $fileId): DataResponse {
 		try {
@@ -59,9 +56,6 @@ class TemplateFieldController extends OCSController {
 		}
 	}
 
-	/**
-	 * @return DataResponse
-	 */
 	#[NoAdminRequired]
 	public function fillFields(int $fileId, array $fields = [], ?string $destination = null, ?string $convert = null): DataResponse {
 		try {

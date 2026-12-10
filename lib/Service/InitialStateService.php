@@ -70,7 +70,6 @@ class InitialStateService {
 	 *                      - hideCloseButton: Whether to hide close button
 	 *                      - target: Optional bookmark/section target
 	 *                      - userId: User identifier (may include remote server for federation)
-	 * @return void
 	 * @throws \InvalidArgumentException if critical parameters are missing
 	 */
 	public function provideDocument(Wopi $wopi, array $params): void {

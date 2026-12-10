@@ -124,7 +124,6 @@ class RemoteService {
 
 	/**
 	 * @param resource $stream
-	 * @return array
 	 */
 	public function extractDocumentStructure(string $filename, $stream, string $filter): array {
 		if (!$this->capabilitiesService->hasFormFilling()) {

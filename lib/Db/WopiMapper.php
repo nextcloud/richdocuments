@@ -108,7 +108,6 @@ class WopiMapper extends QBMapper {
 	/**
 	 *
 	 * @deprecated
-	 * @return Wopi
 	 * @throws ExpiredTokenException
 	 * @throws UnknownTokenException
 	 */
@@ -124,7 +123,6 @@ class WopiMapper extends QBMapper {
 	 * constructs and validates the path.
 	 * Returns the path, if valid, else false.
 	 *
-	 * @return Wopi
 	 * @throws UnknownTokenException
 	 * @throws ExpiredTokenException
 	 */
@@ -161,8 +159,6 @@ class WopiMapper extends QBMapper {
 
 	/**
 	 * Calculates the expiry TTL for a newly created token.
-	 *
-	 * @return int
 	 */
 	private function calculateNewTokenExpiry(): int {
 		return $this->timeFactory->getTime() + (int)$this->appConfig->getAppValue('token_ttl');

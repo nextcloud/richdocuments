@@ -54,8 +54,6 @@ class SettingsService {
 
 	/**
 	 * Ensure the settings directory exists, if it doesn't exist then create it.
-	 *
-	 * @return ISimpleFolder
 	 */
 
 	public function ensureDirectory(SettingsUrl $settingsUrl, string $userId): ISimpleFolder {
@@ -155,16 +153,11 @@ class SettingsService {
 	/**
 	 *
 	 * @param string $type
-	 * @return string
 	 */
 	public function getFolderEtag($type) : string {
 		return $this->getTypeFolder($type)->getEtag();
 	}
 
-	/**
-	 *
-	 * @return string
-	 */
 	public function getPresentationFolderEtag(string $type, string $userId) : string {
 		if ($type === 'systemconfig') {
 			return $this->templateManager->getSystemTemplateDir()->getEtag();
@@ -182,9 +175,6 @@ class SettingsService {
 		'application/vnd.oasis.opendocument.presentation-template',
 	];
 
-	/**
-	 * @return array
-	 */
 	public function getPresentationTemplates(string $type, string $userId, string $token): array {
 		$this->templateManager->setUserId($userId);
 		$templates = array_filter(
@@ -211,8 +201,6 @@ class SettingsService {
 
 	/**
 	 * generate setting config
-	 *
-	 * @return array
 	 */
 	public function generateSettingsConfig(string $type, string $userId): array {
 		$kind = $type === 'userconfig' ? 'user' : 'shared';
@@ -305,8 +293,6 @@ class SettingsService {
 
 	/**
 	 * Generate file URL.
-	 *
-	 * @return string
 	 */
 	private function generateFileUri(string $type, string $category, string $fileName, string $token, ?int $identifier = null): string {
 		// Passing userId is dangerous so we have to trim from url...
@@ -328,8 +314,6 @@ class SettingsService {
 
 	/**
 	 * Get a specific settings file.
-	 *
-	 * @return ISimpleFile
 	 */
 	public function getSettingsFile(string $type, string $category, string $name): ISimpleFile {
 		try {

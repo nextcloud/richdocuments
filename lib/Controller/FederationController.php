@@ -61,7 +61,6 @@ class FederationController extends OCSController {
 	 * this is used to make sure we respect reshares of federated shares with the
 	 * applied permissions and also have information about the actual editor
 	 *
-	 * @return DataResponse
 	 * @throws DoesNotExistException
 	 */
 	public function remoteWopiToken($token): DataResponse {
@@ -114,7 +113,6 @@ class FederationController extends OCSController {
 	 * to provide Collabora with the users avatar/displayname for guests on share links
 	 * if the session was created through a direct link of a public share
 	 *
-	 * @return DataResponse
 	 * @throws OCSNotFoundException
 	 */
 	public function initiatorUser($token): DataResponse {
