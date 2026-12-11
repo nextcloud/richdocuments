@@ -25,7 +25,7 @@ class Cleanup extends TimedJob {
 	}
 
 	#[\Override]
-	protected function run($argument) {
+	protected function run($argument): void {
 		// Expire template mappings for file creation
 		$query = $this->db->getQueryBuilder();
 		$query->delete('richdocuments_template')

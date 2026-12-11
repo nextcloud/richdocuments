@@ -28,7 +28,7 @@ class ObtainCapabilities extends TimedJob {
 	}
 
 	#[\Override]
-	protected function run($argument) {
+	protected function run($argument): void {
 		if (!$this->appConfig->getCollaboraUrlInternal()) {
 			return;
 		}
