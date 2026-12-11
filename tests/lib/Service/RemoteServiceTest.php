@@ -30,8 +30,6 @@ class RemoteServiceTest extends TestCase {
 		$this->appConfig = $this->createMock(AppConfig::class);
 		$clientService = $this->createMock(IClientService::class);
 		$this->client = $this->createMock(IClient::class);
-		$capabilitiesService = $this->createMock(CapabilitiesService::class);
-		$logger = $this->createMock(LoggerInterface::class);
 
 		$clientService->method('newClient')
 			->willReturn($this->client);
@@ -39,8 +37,8 @@ class RemoteServiceTest extends TestCase {
 		$this->service = new RemoteService(
 			$this->appConfig,
 			$clientService,
-			$capabilitiesService,
-			$logger,
+			$this->createStub(CapabilitiesService::class),
+			$this->createStub(LoggerInterface::class),
 		);
 	}
 
