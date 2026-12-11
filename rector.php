@@ -48,6 +48,17 @@ return RectorConfig::configure()
 		\Rector\DeadCode\Rector\Property\RemoveUnusedPrivatePropertyRector::class,
 		\Rector\DeadCode\Rector\Assign\RemoveUnusedVariableAssignRector::class,
 		\Rector\CodeQuality\Rector\Identical\SimplifyBoolIdenticalTrueRector::class,
+		\Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPromotedPropertyRector::class,
+		\Rector\DeadCode\Rector\ClassMethod\RemoveNullTagValueNodeRector::class,
+		\Rector\TypeDeclaration\Rector\StmtsAwareInterface\SafeDeclareStrictTypesRector::class,
+		\Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector::class,
+		\Rector\CodeQuality\Rector\If_\SimplifyIfReturnBoolRector::class,
+		\Rector\CodeQuality\Rector\ClassMethod\ExplicitReturnNullRector::class,
+		\Rector\CodeQuality\Rector\Catch_\ThrowWithPreviousExceptionRector::class,
+		\Rector\CodeQuality\Rector\Assign\CombinedAssignRector::class,
+		\Rector\CodeQuality\Rector\ClassMethod\InlineArrayReturnAssignRector::class,
+		\Rector\CodeQuality\Rector\Ternary\UnnecessaryTernaryExpressionRector::class,
+		\Rector\CodeQuality\Rector\BooleanAnd\RepeatedAndNotEqualToNotInArrayRector::class,
 	])
 	->withTypeCoverageLevel(0)
 	->withSets([
