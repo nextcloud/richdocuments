@@ -129,7 +129,7 @@ class DiscoveryService extends CachedRequestService {
 			return new SimpleXMLElement($raw);
 		} catch (\Exception $e) {
 			$this->logger->error($e->getMessage());
-			throw new \Exception('Could not parse discovery XML');
+			throw new \Exception('Could not parse discovery XML', $e->getCode(), $e);
 		}
 	}
 }
