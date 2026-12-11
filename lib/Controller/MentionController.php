@@ -29,7 +29,7 @@ class MentionController extends Controller {
 		private readonly IRootFolder $rootFolder,
 		private readonly IManager $manager,
 		private readonly ITimeFactory $timeFactory,
-		private readonly IUserManager $userManager,
+		IUserManager $userManager,
 		private readonly ISearch $collaboratorSearch,
 		private readonly ?string $userId,
 	) {

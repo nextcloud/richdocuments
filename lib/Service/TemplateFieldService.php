@@ -24,14 +24,14 @@ use Psr\Log\LoggerInterface;
 
 readonly class TemplateFieldService {
 	public function __construct(
-		private IClientService $clientService,
-		private CapabilitiesService $capabilitiesService,
-		private AppConfig $appConfig,
+		IClientService $clientService,
+		CapabilitiesService $capabilitiesService,
+		AppConfig $appConfig,
 		private IRootFolder $rootFolder,
 		private LoggerInterface $logger,
 		private ICacheFactory $cacheFactory,
 		private RemoteService $remoteService,
-		private ITempManager $tempManager,
+		ITempManager $tempManager,
 		private PdfService $pdfService,
 		private ?string $userId,
 	) {
