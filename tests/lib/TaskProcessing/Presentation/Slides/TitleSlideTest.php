@@ -22,9 +22,9 @@ final class TitleSlideTest extends TestCase {
 
 		$this->assertInstanceOf(TitleSlide::class, $slide);
 
-		$this->assertEquals($slide->getPosition(), 0);
-		$this->assertEquals($slide->getTitle(), 'Title');
-		$this->assertEquals($slide->getSubtitle(), 'Subtitle');
+		$this->assertEquals(0, $slide->getPosition());
+		$this->assertEquals('Title', $slide->getTitle());
+		$this->assertEquals('Subtitle', $slide->getSubtitle());
 	}
 
 	public function testSlideCommands(): void {
