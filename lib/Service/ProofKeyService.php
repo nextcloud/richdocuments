@@ -62,13 +62,8 @@ class ProofKeyService {
 
 		$now = new DateTimeImmutable();
 		$controlDateTime = $now->modify('-20 minutes');
-
 		// The timestamp is old if it is from over 20 minutes ago
-		if ($timestampDateTime < $controlDateTime) {
-			return true;
-		}
-
-		return false;
+		return $timestampDateTime < $controlDateTime;
 	}
 
 	private function calculateRSAKey(string $modulus, string $exponent): string {
