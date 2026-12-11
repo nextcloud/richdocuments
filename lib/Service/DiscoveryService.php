@@ -72,7 +72,7 @@ class DiscoveryService extends CachedRequestService {
 	public function hasProofKey(): bool {
 		try {
 			$parsed = $this->getParsed();
-		} catch (\Exception $e) {
+		} catch (\Exception) {
 			return false;
 		}
 
@@ -86,7 +86,7 @@ class DiscoveryService extends CachedRequestService {
 	public function getProofKey(): ?ProofKey {
 		try {
 			$parsed = $this->getParsed();
-		} catch (\Exception $e) {
+		} catch (\Exception) {
 			return null;
 		}
 
@@ -104,7 +104,7 @@ class DiscoveryService extends CachedRequestService {
 	public function getProofKeyOld(): ?ProofKey {
 		try {
 			$parsed = $this->getParsed();
-		} catch (\Exception $e) {
+		} catch (\Exception) {
 			return null;
 		}
 
