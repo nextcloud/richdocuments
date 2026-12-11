@@ -148,27 +148,15 @@ class PermissionManager {
 	}
 
 	public function isEnabledForUser(?string $userId = null): bool {
-		if ($this->userMatchesGroupList($userId, $this->appConfig->getUseGroups())) {
-			return true;
-		}
-
-		return false;
+		return (bool) $this->userMatchesGroupList($userId, $this->appConfig->getUseGroups());
 	}
 
 	public function userCanEdit(?string $userId = null): bool {
-		if ($this->userMatchesGroupList($userId, $this->appConfig->getEditGroups())) {
-			return true;
-		}
-
-		return false;
+		return (bool) $this->userMatchesGroupList($userId, $this->appConfig->getEditGroups());
 	}
 
 	public function userIsFeatureLocked(?string $userId = null): bool {
-		if ($this->appConfig->isReadOnlyFeatureLocked() && !$this->userCanEdit($userId)) {
-			return true;
-		}
-
-		return false;
+		return $this->appConfig->isReadOnlyFeatureLocked() && !$this->userCanEdit($userId);
 	}
 
 	public function shouldWatermarkByNode(
