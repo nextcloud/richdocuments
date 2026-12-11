@@ -38,22 +38,16 @@ readonly class TitleSlide implements ISlide {
 
 	#[\Override]
 	public function getSlideCommands(): array {
-		$slideCommands = [];
-
-		$slideCommands[] = [
+		return [[
 			'EditTextObject.0' => [
 				'SelectParagraph' => 0,
 				'InsertText' => $this->getTitle(),
 			]
-		];
-
-		$slideCommands[] = [
+		], [
 			'EditTextObject.1' => [
 				'SelectParagraph' => 0,
 				'InsertText' => $this->getSubtitle(),
 			]
-		];
-
-		return $slideCommands;
+		]];
 	}
 }
