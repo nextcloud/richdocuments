@@ -33,6 +33,7 @@ use OCA\Richdocuments\Listener\TagDeletedListener;
 use OCA\Richdocuments\Listener\ViewerListener;
 use OCA\Richdocuments\Middleware\WOPIMiddleware;
 use OCA\Richdocuments\Notification\Notifier;
+use OCA\Richdocuments\Preview\Csv;
 use OCA\Richdocuments\Preview\EMF;
 use OCA\Richdocuments\Preview\MSExcel;
 use OCA\Richdocuments\Preview\MSPowerPoint;
@@ -114,6 +115,7 @@ class Application extends App implements IBootstrap {
 			'getWopiForToken',
 		]);
 
+		$context->registerPreviewProvider(Csv::class, Csv::MIMETYPE_REGEX);
 		$context->registerPreviewProvider(EMF::class, EMF::MIMETYPE_REGEX);
 		$context->registerPreviewProvider(MSExcel::class, MSExcel::MIMETYPE_REGEX);
 		$context->registerPreviewProvider(MSPowerPoint::class, MSPowerPoint::MIMETYPE_REGEX);
