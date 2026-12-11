@@ -426,7 +426,7 @@ class TemplateManager {
 	 *
 	 * @return array
 	 */
-	public function formatNodeReturn(File $template) {
+	public function formatNodeReturn(File $template): array {
 		$ooxml = $this->config->getAppValue(Application::APPNAME, 'doc_format', 'ooxml') === 'ooxml';
 		$documentType = $this->flipTypes()[$template->getMimeType()];
 		return [
@@ -455,7 +455,7 @@ class TemplateManager {
 		return false;
 	}
 
-	public function formatEmpty(File $template) {
+	public function formatEmpty(File $template): array {
 		$ooxml = $this->config->getAppValue(Application::APPNAME, 'doc_format', 'ooxml') === 'ooxml';
 		$documentType = $this->flipTypes()[$template->getMimeType()];
 		return [
