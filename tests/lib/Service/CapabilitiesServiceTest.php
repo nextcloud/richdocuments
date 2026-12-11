@@ -36,25 +36,20 @@ final class CapabilitiesServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$clientService = $this->createMock(IClientService::class);
 		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$this->cache = $this->createMock(ICache::class);
-		$appDataFactory = $this->createMock(IAppDataFactory::class);
-		$appConfig = $this->createMock(IAppConfig::class);
-		$logger = $this->createMock(LoggerInterface::class);
 		$this->config = $this->createMock(IConfig::class);
-		$appManager = $this->createMock(IAppManager::class);
 
 		$cacheFactory->method('createDistributed')->willReturn($this->cache);
 
 		$this->service = new CapabilitiesService(
-			$clientService,
+			$this->createMock(IClientService::class),
 			$cacheFactory,
-			$appDataFactory,
-			$appConfig,
-			$logger,
+			$this->createMock(IAppDataFactory::class),
+			$this->createMock(IAppConfig::class),
+			$this->createMock(LoggerInterface::class),
 			$this->config,
-			$appManager,
+			$this->createMock(IAppManager::class),
 		);
 	}
 

@@ -35,19 +35,16 @@ final class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
 		parent::setUp();
 		$this->config = $this->createMock(IConfig::class);
 		$this->request = $this->createMock(IRequest::class);
-		$wopiMapper = $this->createMock(WopiMapper::class);
-		$logger = $this->createMock(LoggerInterface::class);
 		$this->discoveryService = $this->createMock(DiscoveryService::class);
-		$urlGenerator = $this->createMock(IURLGenerator::class);
 		$this->proofKeyService = $this->createMock(ProofKeyService::class);
 
 		$this->middleware = new WOPIMiddleware(
 			$this->config,
-			$urlGenerator,
+			$this->createMock(IURLGenerator::class),
 			$this->request,
 			$this->discoveryService,
-			$wopiMapper,
-			$logger,
+			$this->createMock(WopiMapper::class),
+			$this->createMock(LoggerInterface::class),
 			$this->proofKeyService,
 		);
 	}

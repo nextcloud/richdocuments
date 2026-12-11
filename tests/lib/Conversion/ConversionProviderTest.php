@@ -31,7 +31,6 @@ final class ConversionProviderTest extends TestCase {
 		parent::setUp();
 
 		$this->remoteService = $this->createMock(RemoteService::class);
-		$logger = $this->createMock(LoggerInterface::class);
 		$l10nFactory = $this->createMock(IFactory::class);
 		$l10n = $this->createMock(IL10N::class);
 		$this->secureViewService = $this->createMock(SecureViewService::class);
@@ -44,7 +43,7 @@ final class ConversionProviderTest extends TestCase {
 
 		$this->provider = new ConversionProvider(
 			$this->remoteService,
-			$logger,
+			$this->createMock(LoggerInterface::class),
 			$l10nFactory,
 			$this->secureViewService,
 			$this->languageService,

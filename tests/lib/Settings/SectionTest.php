@@ -22,11 +22,10 @@ final class SectionTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$urlGenerator = $this->createMock(IURLGenerator::class);
 		$this->capabilitiesService = $this->createMock(CapabilitiesService::class);
 
 		$this->section = new Section(
-			$urlGenerator,
+			$this->createMock(IURLGenerator::class),
 			$this->capabilitiesService,
 		);
 	}
