@@ -26,7 +26,6 @@ use PHPUnit\Framework\TestCase;
 final class SecureViewServiceTest extends TestCase {
 	private const int SECURED_FILE_ID = 42;
 
-	private PermissionManager&MockObject $permissionManager;
 	private SecureViewService $service;
 	private Folder&MockObject $targetParent;
 	/** @var list<ICacheEntry> */
@@ -41,15 +40,15 @@ final class SecureViewServiceTest extends TestCase {
 		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
 
-		$this->permissionManager = $this->createMock(PermissionManager::class);
-		$this->permissionManager->method('shouldWatermarkByNode')
+		$permissionManager = $this->createMock(PermissionManager::class);
+		$permissionManager->method('shouldWatermarkByNode')
 			->willReturnCallback(fn (Node $n): bool => $n->getId() === self::SECURED_FILE_ID);
-		$this->permissionManager->method('shouldWatermarkByCacheEntry')
+		$permissionManager->method('shouldWatermarkByCacheEntry')
 			->willReturnCallback(function (ICacheEntry $e): bool {
 				$this->checkedTargets[] = $e;
 				return $this->targetSecured;
 			});
-		$this->service = new SecureViewService($userSession, $this->permissionManager, $this->createMock(IAppConfig::class), $this->createMock(AppConfig::class));
+		$this->service = new SecureViewService($userSession, $permissionManager, $this->createMock(IAppConfig::class), $this->createMock(AppConfig::class));
 
 		$this->targetParent = $this->createMock(Folder::class);
 		$this->targetParent->method('getPermissions')->willReturn(Constants::PERMISSION_ALL);

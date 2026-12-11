@@ -30,23 +30,19 @@ class AddContentSecurityPolicyListenerTest extends TestCase {
 	private $request;
 	/** @var AppConfig|MockObject */
 	private $config;
-	/** @var IAppManager|MockObject */
-	private $appManager;
 	/** @var GlobalScaleConfig|MockObject */
 	private $gsConfig;
-	/** @var FederationService|MockObject */
-	private $federationService;
 	private CapabilitiesService|MockObject $capabilitiesService;
 	private AddContentSecurityPolicyListener $listener;
 
 	public function setUp(): void {
 		parent::setUp();
 
-		$this->appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$this->gsConfig = $this->createMock(GlobalScaleConfig::class);
-		$this->federationService = $this->createMock(FederationService::class);
+		$federationService = $this->createMock(FederationService::class);
 
-		$this->overwriteService(FederationService::class, $this->federationService);
+		$this->overwriteService(FederationService::class, $federationService);
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->request->method('getPathInfo')
@@ -56,7 +52,7 @@ class AddContentSecurityPolicyListenerTest extends TestCase {
 			->setConstructorArgs([
 				$this->createMock(IConfig::class),
 				$this->createMock(IAppConfig::class),
-				$this->appManager,
+				$appManager,
 				$this->gsConfig,
 			])
 			->onlyMethods(['getCollaboraUrlPublic', 'getGlobalScaleTrustedHosts'])

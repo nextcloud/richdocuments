@@ -23,9 +23,6 @@ use Psr\Log\LoggerInterface;
 
 final class ConversionProviderTest extends TestCase {
 	private RemoteService&MockObject $remoteService;
-	private LoggerInterface&MockObject $logger;
-	private IFactory&MockObject $l10nFactory;
-	private IL10N&MockObject $l10n;
 	private SecureViewService&MockObject $secureViewService;
 	private LanguageService&MockObject $languageService;
 	private ConversionProvider $provider;
@@ -34,21 +31,21 @@ final class ConversionProviderTest extends TestCase {
 		parent::setUp();
 
 		$this->remoteService = $this->createMock(RemoteService::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->l10nFactory = $this->createMock(IFactory::class);
-		$this->l10n = $this->createMock(IL10N::class);
+		$logger = $this->createMock(LoggerInterface::class);
+		$l10nFactory = $this->createMock(IFactory::class);
+		$l10n = $this->createMock(IL10N::class);
 		$this->secureViewService = $this->createMock(SecureViewService::class);
 		$this->languageService = $this->createMock(LanguageService::class);
 
-		$this->l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
-		$this->l10nFactory->method('get')
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
+		$l10nFactory->method('get')
 			->with('richdocuments')
-			->willReturn($this->l10n);
+			->willReturn($l10n);
 
 		$this->provider = new ConversionProvider(
 			$this->remoteService,
-			$this->logger,
-			$this->l10nFactory,
+			$logger,
+			$l10nFactory,
 			$this->secureViewService,
 			$this->languageService,
 		);
