@@ -275,7 +275,7 @@ class TokenManager {
 	public function getUrlSrcForMimeType(string $type): ?string {
 		try {
 			return $this->wopiParser->getUrlSrcValue($type);
-		} catch (\Throwable $e) {
+		} catch (\Throwable) {
 			return null;
 		}
 	}
