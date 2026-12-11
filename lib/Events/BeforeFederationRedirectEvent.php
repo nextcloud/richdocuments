@@ -12,7 +12,7 @@ use OCP\Files\Node;
 
 class BeforeFederationRedirectEvent extends Event {
 	/** @var string|null */
-	private $redirectUrl = null;
+	private $redirectUrl;
 
 	/**
 	 * @param Node $node
