@@ -251,7 +251,7 @@ class SettingsController extends Controller {
 		$watermarkSettings = $settings['watermark'];
 		foreach ($watermarkSettings as $key => $value) {
 			$fullKey = 'watermark_' . $key;
-			if (in_array($fullKey, $supportedOptions) !== true) {
+			if (!in_array($fullKey, $supportedOptions)) {
 				return new JSONResponse([
 					'status' => 'error',
 					'data' => ['message' => $this->l10n->t('Invalid config key') . ' ' . $fullKey]
@@ -543,7 +543,6 @@ class SettingsController extends Controller {
 	 */
 	private function getUploadedFile(string $key): array {
 		$file = $this->request->getUploadedFile($key);
-		$error = null;
 		$phpFileUploadErrors = [
 			UPLOAD_ERR_OK => $this->l10n->t('The file was uploaded'),
 			UPLOAD_ERR_INI_SIZE => $this->l10n->t('The uploaded file exceeds the upload_max_filesize directive in php.ini'),

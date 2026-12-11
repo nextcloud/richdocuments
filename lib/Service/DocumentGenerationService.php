@@ -51,9 +51,8 @@ EOF;
 		$markdownContentWithAiNote = $includeWatermark ? $markdownContent . "\n\n" . $this->l10n->t('This document was generated using Artificial Intelligence') : $markdownContent;
 		$htmlContent = $converter->convert($markdownContentWithAiNote)->getContent();
 		$htmlStream = $this->stringToStream($htmlContent);
-		$docxContent = $this->remoteService->convertTo('document.html', $htmlStream, $targetFormat);
 
-		return $docxContent;
+		return $this->remoteService->convertTo('document.html', $htmlStream, $targetFormat);
 	}
 
 	public function generateSpreadSheetDocument(?string $userId, string $description, string $targetFormat = TextToSpreadsheetProvider::DEFAULT_TARGET_FORMAT) {
@@ -73,9 +72,7 @@ EOF;
 			'infilterOptions' => '44,34,76,1',
 		];
 
-		$xlsxContent = $this->remoteService->convertTo('document.csv', $csvStream, $targetFormat, $conversionOptions);
-
-		return $xlsxContent;
+		return $this->remoteService->convertTo('document.csv', $csvStream, $targetFormat, $conversionOptions);
 	}
 
 	private function runTextToTextTask(string $input, ?string $userId): string {

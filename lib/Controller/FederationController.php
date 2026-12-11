@@ -45,10 +45,9 @@ class FederationController extends OCSController {
 	 * @OCSRoute GET /api/v1/federation
 	 */
 	public function index(): DataResponse {
-		$response = new DataResponse([
+		return new DataResponse([
 			'wopi_url' => $this->config->getAppValue('richdocuments', 'wopi_url')
 		]);
-		return $response;
 	}
 
 	/**

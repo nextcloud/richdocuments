@@ -47,7 +47,7 @@ class ApiContext implements Context {
 	 */
 	public function theResponseContainsTheField($arg1) {
 		$found = false;
-		foreach ($this->extractResult['ocs']['data'] as $index => $field) {
+		foreach ($this->extractResult['ocs']['data'] as $field) {
 			if ($field['alias'] === $arg1) {
 				$found = true;
 			}
@@ -90,7 +90,7 @@ class ApiContext implements Context {
 	 */
 	public function theResponseContainsTheFieldWith($arg1, $arg2) {
 		$found = false;
-		foreach ($this->extractResult['ocs']['data'] as $index => $field) {
+		foreach ($this->extractResult['ocs']['data'] as $field) {
 			if ($field['alias'] === $arg1) {
 				Assert::assertEquals($arg2, $field['content']);
 				$found = true;
