@@ -193,7 +193,7 @@ class PermissionManagerTest extends TestCase {
 		$this->systemTagMapper->expects($this->once())->method('getTagIdsForObjects')->willReturn(['testFileId' => $objectTagIds]);
 		$this->appConfig->expects($this->once())->method('getAppValueArray')->willReturn($watermarkTagIds);
 
-		$result = $this->permissionManager->shouldWatermarkByNode($node, $userId, null);
+		$result = $this->permissionManager->shouldWatermarkByNode($node, $userId);
 
 		$this->assertTrue($result);
 	}
