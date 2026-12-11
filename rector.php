@@ -55,4 +55,20 @@ return RectorConfig::configure()
 	])
 	->withRules([
 		\Rector\Php82\Rector\Class_\ReadOnlyClassRector::class,
+		\Rector\TypeDeclaration\Rector\Class_\AddTestsVoidReturnTypeWhereNoReturnRector::class,
+		\Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector::class,
+		\Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstAndStrictReturnsRector::class,
+		\Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanStrictReturnsRector::class,
+		\Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictParamRector::class,
+		\Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictTypedCallRector::class,
+		\Rector\Php80\Rector\Catch_\RemoveUnusedVariableInCatchRector::class,
+		\Rector\Php74\Rector\Closure\ClosureToArrowFunctionRector::class,
+		\Rector\Php74\Rector\If_\IfToNullCoalescingAssignRector::class,
+		\Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector::class,
+		\Rector\CodingStyle\Rector\FuncCall\FunctionFirstClassCallableRector::class,
+		\Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector::class,
+		\Rector\Php70\Rector\Ternary\TernaryToNullCoalescingRector::class,
+		\Rector\Php71\Rector\TryCatch\MultiExceptionCatchRector::class,
+		\Rector\Php81\Rector\MethodCall\RemoveReflectionSetAccessibleCallsRector::class,
+		\Rector\Php80\Rector\NotIdentical\StrContainsRector::class,
 	]);
