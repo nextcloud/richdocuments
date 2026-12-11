@@ -1,0 +1,47 @@
+--- a/.github/workflows/playwright.yml
++++ b/.github/workflows/playwright.yml
+@@ -87,8 +87,8 @@
+     strategy:
+       fail-fast: false
+       matrix:
+-        shardIndex: [1, 2] # adjust to your needs
+-        shardTotal: [2]
++        shardIndex: [1]
++        shardTotal: [1]
+     outputs:
+       node-version: ${{ steps.versions.outputs.node-version }}
+       package-manager-version: ${{ steps.versions.outputs.package-manager-version }}
+@@ -129,6 +129,9 @@
+ 
+     - name: Run Playwright tests
+       run: npm run playwright -- --shard='${{ matrix.shardIndex }}/${{ matrix.shardTotal }}'
++      env:
++        # Read by stopNextcloud() when the dev server shuts down
++        NEXTCLOUD_E2E_LOG_FILE: nextcloud.log
+ 
+     - name: Upload blob report to GitHub Actions Artifacts
+       if: ${{ !cancelled() }}
+@@ -138,6 +141,14 @@
+         path: blob-report
+         retention-days: 1
+ 
++    - name: Upload Nextcloud log
++      if: failure()
++      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
++      with:
++        name: nextcloud-log-${{ matrix.shardIndex }}
++        path: nextcloud.log
++        retention-days: 5
++
+   merge-reports:
+     # Merge reports after playwright-tests, even if some shards have failed
+     if: ${{ !cancelled() }}
+@@ -178,7 +189,7 @@
+         merge-multiple: true
+ 
+     - name: Merge into HTML Report
+-      run: npx playwright merge-reports --config tests/playwright/merge.config.ts --reporter html,github ./all-blob-reports
++      run: npx playwright merge-reports --config playwright/merge.config.ts --reporter html,github ./all-blob-reports
+ 
+     - name: Upload HTML report
+       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
