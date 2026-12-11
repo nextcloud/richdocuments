@@ -320,9 +320,7 @@ class DocumentController extends Controller {
 			return $this->renderErrorPage('No path provided');
 		}
 
-		if ($userId === null) {
-			$userId = $this->userId;
-		}
+		$userId ??= $this->userId;
 
 		if ($userId !== null && $userId !== $this->userId) {
 			return $this->renderErrorPage('You are trying to open a file from another user account than the one you are currently logged in with.');
