@@ -194,7 +194,7 @@ class FederationService {
 		}
 
 		$federatedStorage = $this->getFederatedStorage($storage);
-		if ($federatedStorage === null) {
+		if (!$federatedStorage instanceof SharingExternalStorage) {
 			$this->logger->warning('COOL-Federation-Source: Unable to resolve the federated storage of file ' . $item->getId());
 			return null;
 		}
@@ -214,10 +214,10 @@ class FederationService {
 		$remote = $federatedStorage->getRemote();
 		$remoteCollabora = $this->getRemoteCollaboraURL($remote);
 		if ($remoteCollabora !== '') {
-			$shareToken = $share ? $share->getToken() : null;
+			$shareToken = $share instanceof IShare ? $share->getToken() : null;
 
-			$initiatorUid = $direct ? $direct->getUid() : $userId;
-			$wopi = $this->tokenManager->newInitiatorToken($remote, $item, $shareToken, ($direct !== null), $initiatorUid);
+			$initiatorUid = $direct instanceof Direct ? $direct->getUid() : $userId;
+			$wopi = $this->tokenManager->newInitiatorToken($remote, $item, $shareToken, ($direct instanceof Direct), $initiatorUid);
 			$initiatorServer = $this->urlGenerator->getAbsoluteURL('/');
 			$initiatorToken = $wopi->getToken();
 
@@ -225,7 +225,7 @@ class FederationService {
 			 * If the request to open a file originates from a direct token we might need to fetch the initiator user details when the initiator wopi token is accessed
 			 * as the user might origin on a 3rd instance
 			 */
-			if ($direct && !empty($direct->getInitiatorHost()) && !empty($direct->getInitiatorToken())) {
+			if ($direct instanceof Direct && !empty($direct->getInitiatorHost()) && !empty($direct->getInitiatorToken())) {
 				$this->tokenManager->extendWithInitiatorUserToken($wopi, $direct->getInitiatorHost(), $direct->getInitiatorToken());
 			}
 

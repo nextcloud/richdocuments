@@ -92,7 +92,7 @@ class PermissionManager {
 			throw new NotPermittedException('Settings are not reachable with this token type');
 		}
 
-		if ($settingsType === null) {
+		if (!$settingsType instanceof SettingsType) {
 			throw new InvalidArgumentException('Unknown settings type');
 		}
 
@@ -218,13 +218,13 @@ class PermissionManager {
 			return false;
 		}
 
-		$isUpdatable = $isFileUpdatable && (!$share || $share->getPermissions() & Constants::PERMISSION_UPDATE);
+		$isUpdatable = $isFileUpdatable && (!$share instanceof IShare || $share->getPermissions() & Constants::PERMISSION_UPDATE);
 
-		$hasShareAttributes = $share && method_exists($share, 'getAttributes') && $share->getAttributes() instanceof IAttributes;
+		$hasShareAttributes = $share instanceof IShare && method_exists($share, 'getAttributes') && $share->getAttributes() instanceof IAttributes;
 		$isDisabledDownload = $hasShareAttributes && $share->getAttributes()->getAttribute('permissions', 'download') === false;
-		$isHideDownload = $share && $share->getHideDownload();
+		$isHideDownload = $share instanceof IShare && $share->getHideDownload();
 		$isSecureView = $isDisabledDownload || $isHideDownload;
-		if ($share && $share->getShareType() === IShare::TYPE_LINK) {
+		if ($share instanceof IShare && $share->getShareType() === IShare::TYPE_LINK) {
 			if ($this->config->getAppValue(AppConfig::WATERMARK_APP_NAMESPACE, 'watermark_linkAll', 'no') === 'yes') {
 				return true;
 			}
