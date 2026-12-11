@@ -14,6 +14,7 @@ use OCA\Richdocuments\Db\Wopi;
 use OCA\Richdocuments\Helper;
 use OCA\Richdocuments\Service\FederationService;
 use OCA\Richdocuments\Service\InitialStateService;
+use OCA\Richdocuments\Service\SecureViewService;
 use OCA\Richdocuments\TemplateManager;
 use OCA\Richdocuments\TokenManager;
 use OCP\AppFramework\Controller;
@@ -63,6 +64,7 @@ class DocumentController extends Controller {
 		private FederationService $federationService,
 		private InitialStateService $initialState,
 		private IURLGenerator $urlGenerator,
+		private SecureViewService $secureViewService,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -400,7 +402,8 @@ class DocumentController extends Controller {
 			$this->tokenManager->setGuestName($wopi, $guestName);
 
 			$params = [
-				'urlSrc' => $this->tokenManager->getUrlSrc($file)
+				'urlSrc' => $this->tokenManager->getUrlSrc($file),
+				'canOpenLocally' => $this->canOpenLocally($wopi, $file),
 			];
 
 			$targetData = $this->session->get(self::SESSION_FILE_TARGET);
@@ -427,6 +430,19 @@ class DocumentController extends Controller {
 	#[NoAdminRequired]
 	public function heartbeat(): DataResponse {
 		return new DataResponse();
+	}
+
+	/**
+	 * Whether the editor may offer to hand the file over to the local desktop
+	 * client. Opening locally downloads the file, so Secure View and
+	 * hide-download rule it out the same way they rule out DisableExport.
+	 */
+	private function canOpenLocally(Wopi $wopi, File $file): bool {
+		if ($this->appConfig->getAppValue('open_local_editor', 'yes') !== 'yes') {
+			return false;
+		}
+
+		return !$wopi->getHideDownload() && !$this->secureViewService->shouldSecureNode($file);
 	}
 
 	/**

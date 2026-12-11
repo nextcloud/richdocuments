@@ -12,6 +12,7 @@ namespace OCA\Richdocuments\Controller;
 use Exception;
 use OCA\Richdocuments\AppInfo\Application;
 use OCA\Richdocuments\Helper;
+use OCA\Richdocuments\Service\SecureViewService;
 use OCA\Richdocuments\TemplateManager;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -45,6 +46,7 @@ class DocumentAPIController extends \OCP\AppFramework\OCSController {
 		private ILockManager $lockManager,
 		private ISession $session,
 		private ?string $userId,
+		private SecureViewService $secureViewService,
 	) {
 		parent::__construct(Application::APPNAME, $request);
 	}
@@ -159,6 +161,12 @@ class DocumentAPIController extends \OCP\AppFramework\OCSController {
 			$file = $this->rootFolder->getUserFolder($this->userId)->getFirstNodeById($fileId);
 			if ($file === null) {
 				return new DataResponse([], Http::STATUS_NOT_FOUND);
+			}
+
+			// Releasing the lock exists to let the desktop client take the file
+			// over, which Secure View forbids.
+			if ($this->secureViewService->shouldSecureNode($file)) {
+				return new DataResponse([], Http::STATUS_FORBIDDEN);
 			}
 
 			$this->lockManager->unlock(new LockContext(

@@ -15,6 +15,7 @@ use OCA\Richdocuments\Controller\DocumentController;
 use OCA\Richdocuments\Db\Wopi;
 use OCA\Richdocuments\Service\FederationService;
 use OCA\Richdocuments\Service\InitialStateService;
+use OCA\Richdocuments\Service\SecureViewService;
 use OCA\Richdocuments\TemplateManager;
 use OCA\Richdocuments\TokenManager;
 use OCP\AppFramework\Http;
@@ -44,6 +45,8 @@ class DocumentControllerTest extends TestCase {
 	private ISession $session;
 	private IShareManager $shareManager;
 	private InitialStateService $initialStateService;
+	private SecureViewService $secureViewService;
+	private string $openLocalEditorSetting = 'yes';
 
 	public function setUp(): void {
 		parent::setUp();
@@ -55,12 +58,19 @@ class DocumentControllerTest extends TestCase {
 		$this->session = $this->createMock(ISession::class);
 		$this->shareManager = $this->createMock(IShareManager::class);
 		$this->initialStateService = $this->createMock(InitialStateService::class);
+		$this->secureViewService = $this->createMock(SecureViewService::class);
+		$appConfig = $this->createMock(AppConfig::class);
+		$appConfig->method('getAppValue')->willReturnCallback(
+			fn (string $key, $default = null) => $key === 'open_local_editor'
+				? $this->openLocalEditorSetting
+				: $default,
+		);
 
 		$this->controller = new DocumentController(
 			'richdocuments',
 			$this->createMock(IRequest::class),
 			$this->createMock(IConfig::class),
-			$this->createMock(AppConfig::class),
+			$appConfig,
 			$this->shareManager,
 			$this->tokenManager,
 			$this->rootFolder,
@@ -71,6 +81,7 @@ class DocumentControllerTest extends TestCase {
 			$this->federationService,
 			$this->initialStateService,
 			$this->createMock(IURLGenerator::class),
+			$this->secureViewService,
 		);
 	}
 
@@ -95,11 +106,12 @@ class DocumentControllerTest extends TestCase {
 		$this->session->method('get')->willReturn(null);
 	}
 
-	private function makeWopi(string $token, int $expiry): Wopi {
+	private function makeWopi(string $token, int $expiry, bool $hideDownload = false): Wopi {
 		return Wopi::fromParams([
 			'fileid' => self::FILE_ID,
 			'token' => $token,
 			'expiry' => $expiry,
+			'hideDownload' => $hideDownload,
 		]);
 	}
 
@@ -120,6 +132,66 @@ class DocumentControllerTest extends TestCase {
 		$data = $response->getData();
 		$this->assertSame('wopi-token-abc123', $data['token']);
 		$this->assertSame($expiry, $data['token_ttl']);
+	}
+
+	/**
+	 * @test
+	 */
+	public function tokenResponseAllowsOpeningLocallyForRegularFiles(): void {
+		$this->expectTokenFor($this->makeWopi('wopi-token-abc123', 1700000000));
+		$this->secureViewService->method('shouldSecureNode')->willReturn(false);
+
+		$data = $this->controller->token(self::FILE_ID)->getData();
+
+		$this->assertTrue($data['canOpenLocally']);
+	}
+
+	/**
+	 * Opening locally hands the file to the desktop client, which downloads it.
+	 * Secure View exists to prevent exactly that, so the frontend must not offer
+	 * the handover for a watermarked file.
+	 *
+	 * @test
+	 */
+	public function tokenResponseDisallowsOpeningLocallyForSecureViewFiles(): void {
+		$this->expectTokenFor($this->makeWopi('wopi-token-abc123', 1700000000));
+		$this->secureViewService->method('shouldSecureNode')->willReturn(true);
+
+		$data = $this->controller->token(self::FILE_ID)->getData();
+
+		$this->assertFalse($data['canOpenLocally']);
+	}
+
+	/**
+	 * A share with downloads disabled sets hideDownload on the WOPI token
+	 * without necessarily triggering a watermark, and must block the handover
+	 * just the same.
+	 *
+	 * @test
+	 */
+	public function tokenResponseDisallowsOpeningLocallyWhenDownloadIsHidden(): void {
+		$this->expectTokenFor($this->makeWopi('wopi-token-abc123', 1700000000, true));
+		$this->secureViewService->method('shouldSecureNode')->willReturn(false);
+
+		$data = $this->controller->token(self::FILE_ID)->getData();
+
+		$this->assertFalse($data['canOpenLocally']);
+	}
+
+	/**
+	 * The admin can turn the handover off instance-wide, which the per-file
+	 * answer has to carry since the frontend no longer reads the setting itself.
+	 *
+	 * @test
+	 */
+	public function tokenResponseDisallowsOpeningLocallyWhenTheAdminDisabledIt(): void {
+		$this->expectTokenFor($this->makeWopi('wopi-token-abc123', 1700000000));
+		$this->secureViewService->method('shouldSecureNode')->willReturn(false);
+		$this->openLocalEditorSetting = 'no';
+
+		$data = $this->controller->token(self::FILE_ID)->getData();
+
+		$this->assertFalse($data['canOpenLocally']);
 	}
 
 	/**

@@ -149,7 +149,6 @@ class InitialStateService {
 		$this->initialState->provideInitialState('loggedInUser', $this->userId ?? false);
 		$this->setThemeOptions();
 		$this->setLogoOptions();
-		$this->initialState->provideInitialState('open_local_editor', $this->config->getAppValue(Application::APPNAME, 'open_local_editor', 'yes') === 'yes');
 
 		$this->hasProvidedOptions = true;
 	}

@@ -88,10 +88,6 @@ export default {
 			})
 		},
 
-		unlockFile() {
-			return axios.post(generateOcsUrl('apps/richdocuments/api/v1/local'), { fileId: this.fileid })
-		},
-
 		openLocally() {
 			if (this.openingLocally) {
 				axios.post(
