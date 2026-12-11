@@ -72,6 +72,15 @@ class TemplateManager {
 		'presentation' => 'pptx',
 	];
 
+	/** File extensions that can be used as templates */
+	public const SUPPORTED_TEMPLATE_EXTENSIONS = [
+		'ott', 'otg', 'otp', 'ots',
+		'odt', 'odg', 'odp', 'ods',
+		'dot', 'dotx', 'doc', 'docx',
+		'xlt', 'xltx', 'xls', 'xlsx',
+		'pot', 'potx', 'ppt', 'pptx',
+	];
+
 	public function __construct(
 		?string $userId,
 		private IConfig $config,
@@ -505,14 +514,7 @@ class TemplateManager {
 	}
 
 	public function isSupportedTemplateSource(string $extension): bool {
-		$supportedExtensions = [
-			'ott', 'otg', 'otp', 'ots',
-			'odt', 'odg', 'odp', 'ods',
-			'dotx', 'xltx', 'potx',
-			'docx', 'xlsx', 'pptx',
-			'dot', 'xlt', 'pot',
-		];
-		return in_array($extension, $supportedExtensions, true);
+		return in_array($extension, self::SUPPORTED_TEMPLATE_EXTENSIONS, true);
 	}
 
 	public function setTemplateSource(int $fileId, int $templateId): void {

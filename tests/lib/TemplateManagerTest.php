@@ -56,4 +56,34 @@ class TemplateManagerTest extends TestCase {
 
 		self::assertSame($templateDir, $manager->getUserTemplateDir());
 	}
+
+	public static function templateSourceExtensions(): array {
+		return [
+			'odt' => ['odt', true],
+			'ott' => ['ott', true],
+			'docx' => ['docx', true],
+			'dotx' => ['dotx', true],
+			'doc' => ['doc', true],
+			'xls' => ['xls', true],
+			'ppt' => ['ppt', true],
+			'pdf' => ['pdf', false],
+			'txt' => ['txt', false],
+		];
+	}
+
+	/** @dataProvider templateSourceExtensions */
+	public function testIsSupportedTemplateSource(string $extension, bool $expected): void {
+		$manager = new TemplateManager(
+			'alice',
+			$this->createMock(IConfig::class),
+			$this->createMock(IAppData::class),
+			$this->createMock(IURLGenerator::class),
+			$this->createMock(IRootFolder::class),
+			$this->createMock(IL10N::class),
+			$this->createMock(IDBConnection::class),
+			$this->createMock(LoggerInterface::class),
+		);
+
+		self::assertSame($expected, $manager->isSupportedTemplateSource($extension));
+	}
 }
