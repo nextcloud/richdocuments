@@ -116,7 +116,7 @@ class AppConfig {
 	 * Get all app settings
 	 * @return array
 	 */
-	public function getAppSettings() {
+	public function getAppSettings(): array {
 		$result = [];
 		$keys = $this->config->getAppKeys(Application::APPNAME);
 		foreach ($keys as $key) {
