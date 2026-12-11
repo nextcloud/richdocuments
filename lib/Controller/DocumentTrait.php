@@ -29,7 +29,7 @@ trait DocumentTrait {
 	/**
 	 * Setup policy headers for the response
 	 */
-	private function applyPolicies($response) {
+	private function applyPolicies($response): void {
 		$collaboraHost = $this->domainOnly($this->appConfig->getCollaboraUrlPublic());
 
 		$featurePolicy = new FeaturePolicy();

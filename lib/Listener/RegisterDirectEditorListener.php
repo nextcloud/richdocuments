@@ -24,7 +24,7 @@ final class RegisterDirectEditorListener implements IEventListener {
 	 * a hardcoded list and silently falls back to a native share sheet on an
 	 * unknown editor id; it only learned about this editor in 34.1.2.
 	 */
-	private const MIN_MOBILE_CLIENT_VERSIONS = [
+	private const array MIN_MOBILE_CLIENT_VERSIONS = [
 		IRequest::USER_AGENT_CLIENT_IOS => '34.1.2',
 		IRequest::USER_AGENT_CLIENT_ANDROID => '34',
 	];

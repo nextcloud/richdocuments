@@ -38,7 +38,7 @@ class WOPIMiddleware extends Middleware {
 	 * exempt from the file bound checks below. Any new settings endpoint has to be
 	 * listed here.
 	 */
-	private const SETTINGS_METHODS = ['getSettings', 'uploadSettingsFile', 'deleteSettingsFile'];
+	private const array SETTINGS_METHODS = ['getSettings', 'uploadSettingsFile', 'deleteSettingsFile'];
 
 	public function __construct(
 		private IConfig $config,
@@ -54,7 +54,7 @@ class WOPIMiddleware extends Middleware {
 	}
 
 	#[\Override]
-	public function beforeController($controller, $methodName) {
+	public function beforeController($controller, $methodName): void {
 		parent::beforeController($controller, $methodName);
 
 		// Check controllers that are only supposed to be called by Collabora directly

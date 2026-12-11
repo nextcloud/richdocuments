@@ -28,13 +28,13 @@ class RichDocumentsContext implements Context {
 	public $fileId;
 	public $wopiToken;
 	/** @var array List of opened file ids in order to compare opening accross instances */
-	private $fileIds = [];
+	private array $fileIds = [];
 	private array $redirectHistory = [];
 	/** @var array List of templates fetched for a given file type */
 	private $templates = [];
 
 	/** @BeforeScenario */
-	public function gatherContexts(BeforeScenarioScope $scope) {
+	public function gatherContexts(BeforeScenarioScope $scope): void {
 		$environment = $scope->getEnvironment();
 		$this->serverContext = $environment->getContext(ServerContext::class);
 		$this->filesContext = $environment->getContext(FilesContext::class);
@@ -45,7 +45,7 @@ class RichDocumentsContext implements Context {
 	/**
 	 * @When User :user opens :file
 	 */
-	public function userOpens($user, $file) {
+	public function userOpens($user, $file): void {
 		$this->serverContext->usingWebAsUser($user);
 		$davClient = $this->filesContext->getSabreClient($user);
 		$path = $this->filesContext->makeSabrePath($user, $file);
@@ -122,7 +122,7 @@ class RichDocumentsContext implements Context {
 		Assert::assertTrue(!isset($fileInfo[$hideDownloadProperty]) || $fileInfo[$hideDownloadProperty] === 'true');
 	}
 
-	public function generateTokenWithApi($user, $fileId, ?string $shareToken = null, ?string $path = null, ?string $guestName = null) {
+	public function generateTokenWithApi($user, $fileId, ?string $shareToken = null, ?string $path = null, ?string $guestName = null): void {
 		$this->serverContext->usingWebAsUser($user);
 		$this->serverContext->sendJSONRequest('POST', '/index.php/apps/richdocuments/token', [
 			'fileId' => $fileId,
@@ -146,7 +146,7 @@ class RichDocumentsContext implements Context {
 	/**
 	 * @Then a guest opens the share link
 	 */
-	public function aGuestOpensTheShareLink() {
+	public function aGuestOpensTheShareLink(): void {
 		$this->aGuestOpensTheShareLinkAs();
 	}
 
@@ -154,18 +154,18 @@ class RichDocumentsContext implements Context {
 	 * @Then a guest opens the share link as :guestName
 	 * @Then a guest opens the share link without guest name
 	 */
-	public function aGuestOpensTheShareLinkAs($guestName = null) {
+	public function aGuestOpensTheShareLinkAs($guestName = null): void {
 		$this->openTheShareLink(null, $guestName);
 	}
 
 	/**
 	 * @Then the user opens the share link
 	 */
-	public function aUserOpensTheShareLink() {
+	public function aUserOpensTheShareLink(): void {
 		$this->openTheShareLink($this->serverContext->getAuth()[0], null);
 	}
 
-	private function openTheShareLink($userId = null, $guestName = null, $fileId = null) {
+	private function openTheShareLink($userId = null, $guestName = null, $fileId = null): void {
 		if ($fileId === null) {
 			$fileId = $this->sharingContext->getLastShareData()['item_source'];
 		}
@@ -176,21 +176,21 @@ class RichDocumentsContext implements Context {
 	/**
 	 * @Given /^a guest opens the file "([^"]*)" of the shared link$/
 	 */
-	public function aGuestOpensTheFileOfTheSharedLink($file) {
+	public function aGuestOpensTheFileOfTheSharedLink($file): void {
 		$this->openTheShareLink(null, null, $this->getFileIdInLastShare($file));
 	}
 
 	/**
 	 * @Given /^a guest opens the file "([^"]*)" of the shared link as "([^"]*)"$/
 	 */
-	public function aGuestOpensTheFileOfTheSharedLinkWithGuestName($file, $guestName) {
+	public function aGuestOpensTheFileOfTheSharedLinkWithGuestName($file, $guestName): void {
 		$this->openTheShareLink(null, $guestName, $this->getFileIdInLastShare($file));
 	}
 
 	/**
 	 * @Given /^User "([^"]*)" opens the file "([^"]*)" of the shared link$/
 	 */
-	public function userOpensTheFileOfTheSharedLink($user, $file) {
+	public function userOpensTheFileOfTheSharedLink($user, $file): void {
 		$this->openTheShareLink($user, null, $this->getFileIdInLastShare($file));
 	}
 
@@ -205,7 +205,7 @@ class RichDocumentsContext implements Context {
 	/**
 	 * @Given /^user "([^"]*)" fetches the (document|spreadsheet|presentation) template list$/
 	 */
-	public function userFetchesTheTemplateList($user, $type) {
+	public function userFetchesTheTemplateList($user, $type): void {
 		$this->serverContext->sendOCSRequest('GET', '/apps/richdocuments/api/v1/templates/' . $type);
 		$this->templates = $this->serverContext->getOCSResponseData();
 	}
@@ -213,7 +213,7 @@ class RichDocumentsContext implements Context {
 	/**
 	 * @Given /^user "([^"]*)" creates a new file "([^"]*)" from a template$/
 	 */
-	public function userCreatesANewFileFromATemplate($user, $file) {
+	public function userCreatesANewFileFromATemplate($user, $file): void {
 		$template = $this->templates[0];
 		$this->serverContext->usingWebAsUser($user);
 
@@ -251,11 +251,11 @@ class RichDocumentsContext implements Context {
 	/**
 	 * @Given /^TemplateSource is set$/
 	 */
-	public function templatesourceIsSet() {
+	public function templatesourceIsSet(): void {
 		$this->wopiContext->checkfileinfoMatches('TemplateSource', '%wopi/template/' . $this->templates[0]['id'] . '\\?access_token%');
 	}
 
-	private function extractRichdocumentsFrontendContext($response) {
+	private function extractRichdocumentsFrontendContext($response): void {
 		$contents = $response->getBody()->getContents();
 		$re = '/id="initial-state-richdocuments-([A-z]+)" value="(.*)"/m';
 		preg_match_all($re, $contents, $matches, PREG_SET_ORDER, 0);
@@ -274,7 +274,7 @@ class RichDocumentsContext implements Context {
 	/**
 	 * @When /^the guest updates the display name to "([^"]*)"$/
 	 */
-	public function updateTheGuestDisplayName($displayName) {
+	public function updateTheGuestDisplayName($displayName): void {
 		$this->serverContext->sendOCSRequest('POST', 'apps/richdocuments/api/v1/wopi/guestname', [
 			'access_token' => $this->wopiContext->getWopiToken(),
 			'guestName' => $displayName,
@@ -284,7 +284,7 @@ class RichDocumentsContext implements Context {
 	/**
 	 * @Given /^as "([^"]*)" rename "([^"]*)" to "([^"]*)"$/
 	 */
-	public function renameFileTo($user, $file, $newName) {
+	public function renameFileTo($user, $file, $newName): void {
 		$this->serverContext->usingWebAsUser($user);
 		$davClient = $this->filesContext->getSabreClient($user);
 		$path = $this->filesContext->makeSabrePath($user, $file);
@@ -298,7 +298,7 @@ class RichDocumentsContext implements Context {
 	 * @When admin enables secure view
 	 */
 	public function enableSecureView(): void {
-		$this->serverContext->actAsAdmin(function () {
+		$this->serverContext->actAsAdmin(function (): void {
 			$watermarkKeysToEnable = [
 				'watermark_enabled',
 				'watermark_linkAll',

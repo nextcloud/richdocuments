@@ -24,8 +24,8 @@ use Test\TestCase;
 use Throwable;
 
 class CollaboraTemplateProviderTest extends TestCase {
-	private const DOCUMENT_MIME = 'application/vnd.oasis.opendocument.text';
-	private const USER_ID = 'alice';
+	private const string DOCUMENT_MIME = 'application/vnd.oasis.opendocument.text';
+	private const string USER_ID = 'alice';
 
 	/**
 	 * The server stores `core/templateDirectory` in whichever shape wrote it:

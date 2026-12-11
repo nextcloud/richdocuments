@@ -62,7 +62,7 @@ class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
 	}
 
 	/** @dataProvider dataAllow */
-	public function testAllow($ip, $allowList, $result) {
+	public function testAllow(string $ip, string $allowList, bool $result): void {
 		$this->request->expects($this->once())
 			->method('getRemoteAddress')
 			->willReturn($ip);
@@ -73,7 +73,7 @@ class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
 	}
 
 	/** @dataProvider dataWopiServerAddress */
-	public function testIsWopiServerAddress($ip, $allowList, $result) {
+	public function testIsWopiServerAddress(string $ip, string $allowList, bool $result): void {
 		$this->request->expects(self::any())
 			->method('getRemoteAddress')
 			->willReturn($ip);
@@ -83,7 +83,7 @@ class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
 		self::assertEquals($result, $this->middleware->isWopiServerAddress());
 	}
 
-	public static function dataWopiServerAddress() {
+	public static function dataWopiServerAddress(): array {
 		return [
 			// An unconfigured allow list proves nothing about the origin
 			['192.168.178.1', '', false],
@@ -96,14 +96,14 @@ class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
 		];
 	}
 
-	public function testIsTrustedWopiServerDefaultsToFalse() {
+	public function testIsTrustedWopiServerDefaultsToFalse(): void {
 		self::assertFalse($this->middleware->isTrustedWopiServer());
 	}
 
 	/**
 	 * Only the settings handlers are exempt from the proof validation.
 	 */
-	public function testProofIsValidatedForAUrlNamingTheSettingsPath() {
+	public function testProofIsValidatedForAUrlNamingTheSettingsPath(): void {
 		$this->request->method('getRequestUri')->willReturn('/index.php/apps/richdocuments/wopi/files/1_oc/contents?access_token=token&x=/wopi/settings');
 		$this->request->method('getParam')->willReturnMap([['access_token', null, 'token'], ['fileId', null, '1_oc']]);
 		$this->request->method('getHeader')->willReturn('');
@@ -116,7 +116,7 @@ class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
 		$this->middleware->beforeController($this->createMock(WopiController::class), 'getFile');
 	}
 
-	public function testSettingsEndpointsSkipTheFileBoundChecks() {
+	public function testSettingsEndpointsSkipTheFileBoundChecks(): void {
 		$this->discoveryService->expects(self::never())->method('hasProofKey');
 
 		$this->middleware->beforeController($this->createMock(WopiController::class), 'getSettings');
@@ -124,7 +124,7 @@ class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
 		self::assertFalse($this->middleware->isWOPIRequest());
 	}
 
-	public static function dataAllow() {
+	public static function dataAllow(): array {
 		return [
 			['192.168.178.1', '192.168.178.1', true],
 			['192.168.178.1', '192.168.178.2', false],

@@ -24,7 +24,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 class SecureViewServiceTest extends TestCase {
-	private const SECURED_FILE_ID = 42;
+	private const int SECURED_FILE_ID = 42;
 
 	private PermissionManager&MockObject $permissionManager;
 	private SecureViewService $service;

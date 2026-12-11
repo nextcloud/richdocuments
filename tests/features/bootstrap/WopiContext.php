@@ -18,14 +18,14 @@ use PHPUnit\Framework\Assert;
 
 class WopiContext implements Context {
 	/** Headers a script on the editor page cannot remove from its own fetch. */
-	private const SCRIPT_FETCH_HEADERS = [
+	private const array SCRIPT_FETCH_HEADERS = [
 		'Sec-Fetch-Site' => 'same-origin',
 		'Sec-Fetch-Mode' => 'cors',
 		'Sec-Fetch-Dest' => 'empty',
 	];
 
 	/** Headers a browser sends for a URL the user opened themselves. */
-	private const NAVIGATION_HEADERS = [
+	private const array NAVIGATION_HEADERS = [
 		'Sec-Fetch-Site' => 'none',
 		'Sec-Fetch-Mode' => 'navigate',
 		'Sec-Fetch-Dest' => 'document',
@@ -42,7 +42,7 @@ class WopiContext implements Context {
 	private $response;
 	private $currentServer;
 	private $fileId;
-	private $fileIds = [];
+	private array $fileIds = [];
 	private $wopiToken;
 	private $checkFileInfoResult;
 
@@ -51,7 +51,7 @@ class WopiContext implements Context {
 	}
 
 	/** @BeforeScenario */
-	public function gatherContexts(BeforeScenarioScope $scope) {
+	public function gatherContexts(BeforeScenarioScope $scope): void {
 		$environment = $scope->getEnvironment();
 		$this->serverContext = $environment->getContext(ServerContext::class);
 		$this->filesContext = $environment->getContext(FilesContext::class);
@@ -69,7 +69,7 @@ class WopiContext implements Context {
 		return $this->wopiToken;
 	}
 
-	public function setWopiParameters($server, $fileId, $accessToken) {
+	public function setWopiParameters($server, $fileId, $accessToken): void {
 		$this->currentServer = $server;
 		$this->fileId = $fileId;
 		$this->wopiToken = $accessToken;
@@ -79,7 +79,7 @@ class WopiContext implements Context {
 	/**
 	 * @Then Collabora fetches checkFileInfo
 	 */
-	public function collaboraFetchesCheckfileinfo() {
+	public function collaboraFetchesCheckfileinfo(): void {
 		$client = new Client();
 		$options = [];
 		$this->response = $client->get($this->getWopiEndpointBaseUrl() . 'index.php/apps/richdocuments/wopi/files/' . $this->fileId . '?access_token=' . $this->wopiToken, $options);
@@ -89,7 +89,7 @@ class WopiContext implements Context {
 	/**
 	 * @Then /^Collabora saved the file with the content of "([^"]*)"$/
 	 */
-	public function collaboraPuts($source) {
+	public function collaboraPuts($source): void {
 		$file = Utils::streamFor(fopen($source, 'r'));
 		$client = new Client();
 		$options = [
@@ -108,7 +108,7 @@ class WopiContext implements Context {
 	/**
 	 * @Then /^Create new document as guest with file name "([^"]*)"$/
 	 */
-	public function createDocumentAsGuest(string $name) {
+	public function createDocumentAsGuest(string $name): void {
 		$client = new Client();
 		$options = [
 			'body' => json_encode([
@@ -135,14 +135,14 @@ class WopiContext implements Context {
 	 * @Then /^the WOPI HTTP status code should be "([^"]*)"$/
 	 * @param int $statusCode
 	 */
-	public function theHTTPStatusCodeShouldBe($statusCode) {
+	public function theHTTPStatusCodeShouldBe($statusCode): void {
 		Assert::assertEquals($statusCode, $this->response->getStatusCode());
 	}
 
 	/**
 	 * @Given /^Collabora fetches and receives the following in the checkFileInfo response$/
 	 */
-	public function collaboraReceivesTheFollowingInTheCheckFileInfoResponse(TableNode $table) {
+	public function collaboraReceivesTheFollowingInTheCheckFileInfoResponse(TableNode $table): void {
 		$this->collaboraFetchesCheckfileinfo();
 		foreach ($table->getRows() as $row) {
 			$key = $row[0];
@@ -155,88 +155,88 @@ class WopiContext implements Context {
 	/**
 	 * @Then /^checkFileInfo "([^"]*)" is "([^"]*)"$/
 	 */
-	public function checkfileinfoIs($key, $value) {
+	public function checkfileinfoIs($key, $value): void {
 		\PHPUnit\Framework\Assert::assertEquals($value, $this->checkFileInfoResult[$key]);
 	}
 
 	/**
 	 * @Then /^checkFileInfo "([^"]*)" matches "([^"]*)"$/
 	 */
-	public function checkfileinfoMatches($key, $regex) {
+	public function checkfileinfoMatches($key, $regex): void {
 		\PHPUnit\Framework\Assert::assertRegExp($regex, $this->checkFileInfoResult[$key]);
 	}
 
 	/**
 	 * @Then /^checkFileInfo "([^"]*)" is true$/
 	 */
-	public function checkfileinfoIsTrue($key) {
+	public function checkfileinfoIsTrue($key): void {
 		\PHPUnit\Framework\Assert::assertTrue($this->checkFileInfoResult[$key]);
 	}
 
 	/**
 	 * @Then /^checkFileInfo "([^"]*)" is false$/
 	 */
-	public function checkfileinfoIsFalse($key) {
+	public function checkfileinfoIsFalse($key): void {
 		\PHPUnit\Framework\Assert::assertFalse($this->checkFileInfoResult[$key]);
 	}
 
 	/**
 	 * @Then /^checkFileInfo "([^"]*)" is not set/
 	 */
-	public function checkfileinfoIsNotSet($key) {
+	public function checkfileinfoIsNotSet($key): void {
 		\PHPUnit\Framework\Assert::assertArrayNotHasKey($key, $this->checkFileInfoResult);
 	}
 
 	/**
 	 * @Then /^checkFileInfo "([^"]*)" contains "([^"]*)"$/
 	 */
-	public function checkfileinfoContains($key, $nestedKey) {
+	public function checkfileinfoContains($key, $nestedKey): void {
 		\PHPUnit\Framework\Assert::assertArrayHasKey($nestedKey, $this->checkFileInfoResult[$key]);
 	}
 
 	/**
 	 * @Then /^checkFileInfo "([^"]*)" does not contain "([^"]*)"$/
 	 */
-	public function checkfileinfoDoesNotContain($key, $nestedKey) {
+	public function checkfileinfoDoesNotContain($key, $nestedKey): void {
 		\PHPUnit\Framework\Assert::assertArrayNotHasKey($nestedKey, $this->checkFileInfoResult[$key]);
 	}
 
 	/**
 	 * @Given /^Collabora downloads the file$/
 	 */
-	public function collaboraDownloadsTheFile() {
+	public function collaboraDownloadsTheFile(): void {
 		$this->downloadTheFile();
 	}
 
 	/**
 	 * @Given /^the browser downloads the file$/
 	 */
-	public function theBrowserDownloadsTheFile() {
+	public function theBrowserDownloadsTheFile(): void {
 		$this->downloadTheFile(self::SCRIPT_FETCH_HEADERS);
 	}
 
 	/**
 	 * @Given /^the browser downloads the file from the address bar$/
 	 */
-	public function theBrowserDownloadsTheFileFromTheAddressBar() {
+	public function theBrowserDownloadsTheFileFromTheAddressBar(): void {
 		$this->downloadTheFile(self::NAVIGATION_HEADERS);
 	}
 
 	/**
 	 * @Given /^the browser downloads a byte range of the file$/
 	 */
-	public function theBrowserDownloadsAByteRangeOfTheFile() {
+	public function theBrowserDownloadsAByteRangeOfTheFile(): void {
 		$this->downloadTheFile(array_merge(self::SCRIPT_FETCH_HEADERS, ['Range' => 'bytes=0-1023']));
 	}
 
 	/**
 	 * @Then /^no file contents were served$/
 	 */
-	public function noFileContentsWereServed() {
+	public function noFileContentsWereServed(): void {
 		Assert::assertSame([], json_decode(file_get_contents($this->downloadedFile), true), 'Expected the WOPI error payload, got a response body');
 	}
 
-	private function downloadTheFile(array $headers = []) {
+	private function downloadTheFile(array $headers = []): void {
 		$fp = fopen($this->downloadedFile, 'w');
 		$client = new Client();
 		try {
@@ -254,7 +254,7 @@ class WopiContext implements Context {
 	/**
 	 * @Then /^the file is equal to "([^"]*)"$/
 	 */
-	public function theFileIsEqual($comparison) {
+	public function theFileIsEqual($comparison): void {
 		$fp1 = fopen($this->downloadedFile, 'r');
 		$fp2 = fopen($comparison, 'r');
 		\PHPUnit\Framework\Assert::assertTrue($this->compareFiles($fp1, $fp2));
@@ -263,7 +263,7 @@ class WopiContext implements Context {
 	/**
 	 * @Then /^the file is not equal to "([^"]*)"$/
 	 */
-	public function theFileIsNotEqual($comparison) {
+	public function theFileIsNotEqual($comparison): void {
 		$fp1 = fopen($this->downloadedFile, 'r');
 		$fp2 = fopen($comparison, 'r');
 		\PHPUnit\Framework\Assert::assertFalse($this->compareFiles($fp1, $fp2));
@@ -286,7 +286,7 @@ class WopiContext implements Context {
 	/**
 	 * @Then /^Collabora downloads the file and it is equal to "([^"]*)"$/
 	 */
-	public function collaboraDownloadsTheFileAndItIsEqualTo($arg1) {
+	public function collaboraDownloadsTheFileAndItIsEqualTo($arg1): void {
 		$this->collaboraDownloadsTheFile();
 		$this->theFileIsEqual($arg1);
 	}
@@ -294,7 +294,7 @@ class WopiContext implements Context {
 	/**
 	 * @Given /^Collabora can save the file with the content of "([^"]*)"$/
 	 */
-	public function collaboraCanSaveTheFileWithTheContentOf($arg1) {
+	public function collaboraCanSaveTheFileWithTheContentOf($arg1): void {
 		$this->collaboraPuts($arg1);
 		$this->collaboraDownloadsTheFile();
 		$this->theFileIsEqual($arg1);
@@ -303,7 +303,7 @@ class WopiContext implements Context {
 	/**
 	 * @Given /^Collabora can not save the file with the content of "([^"]*)"$/
 	 */
-	public function collaboraCanNotSaveTheFileWithTheContentOf($arg1) {
+	public function collaboraCanNotSaveTheFileWithTheContentOf($arg1): void {
 		$this->collaboraPuts($arg1);
 		Assert::assertEquals(403, $this->response->getStatusCode(), 'Permission should be denied');
 		$this->collaboraDownloadsTheFile();
@@ -313,7 +313,7 @@ class WopiContext implements Context {
 	/**
 	 * @Then /^both Collabora files used the same file id$/
 	 */
-	public function bothCollaboraFilesUsedTheSameFileId() {
+	public function bothCollaboraFilesUsedTheSameFileId(): void {
 		if (count($this->fileIds) <= 1) {
 			throw new \Exception('Less than two file ids available for comparison');
 		}
@@ -325,7 +325,7 @@ class WopiContext implements Context {
 	/**
 	 * @Then /^both Collabora files used a different file id$/
 	 */
-	public function bothCollaboraFilesUsedADifferentFileId() {
+	public function bothCollaboraFilesUsedADifferentFileId(): void {
 		if (count($this->fileIds) <= 1) {
 			throw new \Exception('Less than two file ids available for comparison');
 		}
@@ -338,7 +338,7 @@ class WopiContext implements Context {
 	/**
 	 * @Given /^Collabora saves the content of "([^"]*)" as "([^"]*)"$/
 	 */
-	public function collaboraSavesTheFileAs($source, $newName) {
+	public function collaboraSavesTheFileAs($source, $newName): void {
 		$file = Utils::streamFor(fopen($source, 'r'));
 		$client = new Client();
 		$options = [
@@ -356,7 +356,7 @@ class WopiContext implements Context {
 		}
 	}
 
-	public function collaboraRenamesTo($fileId, $newName) {
+	public function collaboraRenamesTo($fileId, $newName): void {
 		$client = new Client();
 		$options = [
 			'headers' => [
@@ -376,7 +376,7 @@ class WopiContext implements Context {
 	/**
 	 * @When /^Collabora fetches checkFileInfo for version "([^"]*)"$/
 	 */
-	public function collaboraFetchesCheckFileInfoForVersion($version) {
+	public function collaboraFetchesCheckFileInfoForVersion($version): void {
 		$client = new Client();
 		// Ensure we set the version as the third underscore-separated part
 		$arr = explode('_', $this->fileId);
@@ -398,7 +398,7 @@ class WopiContext implements Context {
 	/**
 	 * @When /^I perform "(\d+)" guest checkFileInfo requests$/
 	 */
-	public function performGuestCheckFileInfoRequests($count) {
+	public function performGuestCheckFileInfoRequests($count): void {
 		$client = new Client();
 		$last = null;
 		for ($i = 0; $i < intval($count); $i++) {

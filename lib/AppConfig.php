@@ -244,7 +244,7 @@ class AppConfig {
 			}
 		}, $trustedNextcloudDomains));
 
-		return array_map(fn ($url) => $this->domainOnly($url), array_merge($trustedNextcloudDomains, $trustedCollaboraDomains));
+		return array_map(fn ($url): string => $this->domainOnly($url), array_merge($trustedNextcloudDomains, $trustedCollaboraDomains));
 	}
 
 	public function isPreviewGenerationEnabled(): bool {

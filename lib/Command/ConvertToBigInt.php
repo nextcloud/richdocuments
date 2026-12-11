@@ -24,7 +24,7 @@ class ConvertToBigInt extends Command {
 		parent::__construct();
 	}
 
-	protected function configure() {
+	protected function configure(): void {
 		$this
 			->setName('richdocuments:convert-bigint')
 			->setDescription('Convert the ID columns of the richdocuments tables to BigInt');

@@ -20,7 +20,7 @@ class ProofKeyService {
 	// Offset between the .NET epoch (01-01-0001 00:00:00 UTC)
 	// and the Unix epoch (01-01-1970 00:00:00 UTC)
 	// in 100-nanosecond intervals
-	private const EPOCH_OFFSET = 621355968000000000;
+	private const int EPOCH_OFFSET = 621355968000000000;
 
 	public function __construct(
 		private DiscoveryService $discoveryService,

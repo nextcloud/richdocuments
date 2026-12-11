@@ -116,7 +116,7 @@ class SettingsService {
 
 		$files = $categoryFolder->getDirectoryListing();
 
-		return array_map(function (ISimpleFile $file) use ($type, $category, $token) {
+		return array_map(function (ISimpleFile $file) use ($type, $category, $token): array {
 			return [
 				'stamp' => $file->getETag(),
 				'uri' => $this->generateFileUri($type, $category, $file->getName(), $token),
@@ -173,7 +173,7 @@ class SettingsService {
 		$this->templateManager->setUserId($userId);
 		$templates = array_filter(
 			$type === 'systemconfig' ? $this->templateManager->getSystem('presentation') : $this->templateManager->getUser('presentation'),
-			function ($template) {
+			function ($template): bool {
 				return in_array(
 					$template->getMimeType(),
 					self::SUPPORTED_PRESENTATION_MIMES,
@@ -280,7 +280,7 @@ class SettingsService {
 	 *
 	 * @param string $type
 	 */
-	private function refreshFolderEtag($type) {
+	private function refreshFolderEtag($type): void {
 		$folder = $this->getTypeFolder($type);
 		$folder->getStorage()->getCache()->update($folder->getId(), [ 'etag' => uniqid() ]);
 	}

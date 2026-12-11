@@ -31,7 +31,7 @@ class AppConfigTest extends TestCase {
 		$this->appConfig = new AppConfig($this->config, $this->appConfig, $this->appManager, $this->gsConfig);
 	}
 
-	public function testGetAppValueArrayWithValues() {
+	public function testGetAppValueArrayWithValues(): void {
 		$this->config->expects($this->once())
 			->method('getAppValue')
 			->with('files', 'watermark_allGroupsList', '')
@@ -42,7 +42,7 @@ class AppConfigTest extends TestCase {
 		$this->assertSame(['1', '2', '3'], $result);
 	}
 
-	public function testGetAppValueArrayWithSingleValue() {
+	public function testGetAppValueArrayWithSingleValue(): void {
 		$this->config->expects($this->once())
 			->method('getAppValue')
 			->with('files', 'watermark_allTagsList', '')
@@ -53,7 +53,7 @@ class AppConfigTest extends TestCase {
 		$this->assertSame(['1'], $result);
 	}
 
-	public function testGetAppValueArrayWithNoneValue() {
+	public function testGetAppValueArrayWithNoneValue(): void {
 		$this->config->expects($this->once())
 			->method('getAppValue')
 			->with('files', 'watermark_allTagsList', '')
@@ -64,7 +64,7 @@ class AppConfigTest extends TestCase {
 		$this->assertSame([], $result);
 	}
 
-	public function testGetAppValueArrayWithUnsetKey() {
+	public function testGetAppValueArrayWithUnsetKey(): void {
 		$this->config->expects($this->once())
 			->method('getAppValue')
 			->willReturnCallback(fn ($app, $key, $default) => $default);

@@ -50,7 +50,7 @@ class RegisterTemplateFileCreatorListener implements IEventListener {
 		$ooxml = $this->config->getAppValue(Application::APPNAME, 'doc_format', 'ooxml') === 'ooxml';
 		$appPath = $this->appManager->getAppPath('richdocuments');
 
-		$templateManager->registerTemplateFileCreator(function () use ($ooxml, $appPath) {
+		$templateManager->registerTemplateFileCreator(function () use ($ooxml, $appPath): TemplateFileCreator {
 			$odtType = new TemplateFileCreator('richdocuments', $this->l10n->t('Document'), ($ooxml ? '.docx' : '.odt'));
 			if ($ooxml) {
 				$odtType->addMimetype('application/msword');
@@ -64,7 +64,7 @@ class RegisterTemplateFileCreatorListener implements IEventListener {
 			$odtType->setOrder(-30);
 			return $odtType;
 		});
-		$templateManager->registerTemplateFileCreator(function () use ($ooxml, $appPath) {
+		$templateManager->registerTemplateFileCreator(function () use ($ooxml, $appPath): TemplateFileCreator {
 			$odsType = new TemplateFileCreator('richdocuments', $this->l10n->t('Spreadsheet'), ($ooxml ? '.xlsx' : '.ods'));
 			if ($ooxml) {
 				$odsType->addMimetype('application/vnd.ms-excel');
@@ -78,7 +78,7 @@ class RegisterTemplateFileCreatorListener implements IEventListener {
 			$odsType->setOrder(-20);
 			return $odsType;
 		});
-		$templateManager->registerTemplateFileCreator(function () use ($ooxml, $appPath) {
+		$templateManager->registerTemplateFileCreator(function () use ($ooxml, $appPath): TemplateFileCreator {
 			$odpType = new TemplateFileCreator('richdocuments', $this->l10n->t('Presentation'), ($ooxml ? '.pptx' : '.odp'));
 			if ($ooxml) {
 				$odpType->addMimetype('application/vnd.ms-powerpoint');
@@ -93,7 +93,7 @@ class RegisterTemplateFileCreatorListener implements IEventListener {
 			return $odpType;
 		});
 
-		$templateManager->registerTemplateFileCreator(function () use ($appPath) {
+		$templateManager->registerTemplateFileCreator(function () use ($appPath): TemplateFileCreator {
 			$odgType = new TemplateFileCreator('richdocuments', $this->l10n->t('Diagram'), '.odg');
 			$odgType->addMimetype('application/vnd.oasis.opendocument.graphics');
 			$odgType->addMimetype('application/vnd.oasis.opendocument.graphics-template');

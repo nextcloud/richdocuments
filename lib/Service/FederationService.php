@@ -124,7 +124,7 @@ class FederationService {
 			// This regular expression ensures that wildcards for trusted domains
 			// are parsed properly in order to match subdomains:
 			// *.example.com => /^[-\.a-zA-Z0-9]*\.example\.com$/i
-			$regex = '/^' . implode('[-\.a-zA-Z0-9]*', array_map(fn ($v) => preg_quote($v, '/'), explode('*', $trusted))) . '$/i';
+			$regex = '/^' . implode('[-\.a-zA-Z0-9]*', array_map(fn (string $v): string => preg_quote($v, '/'), explode('*', $trusted))) . '$/i';
 
 			if (preg_match($regex, $domain) || preg_match($regex, $domainWithPort)) {
 				return true;

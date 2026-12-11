@@ -228,7 +228,7 @@ class SettingsControllerTest extends TestCase {
 		$this->settingsService->method('getSettingsFile')->willThrowException($exception);
 		$this->logger->expects($this->once())
 			->method('error')
-			->with($this->anything(), $this->callback(fn (array $context) => ($context['exception'] ?? null) === $exception));
+			->with($this->anything(), $this->callback(fn (array $context): bool => ($context['exception'] ?? null) === $exception));
 
 		$response = $this->makeController()->getSettingsFile('systemconfig', 'token', 'wordbook', 'shared.dic');
 
@@ -242,7 +242,7 @@ class SettingsControllerTest extends TestCase {
 		$this->logger->expects($this->never())->method('error');
 		$this->logger->expects($this->once())
 			->method('debug')
-			->with($this->anything(), $this->callback(fn (array $context) => ($context['exception'] ?? null) === $exception));
+			->with($this->anything(), $this->callback(fn (array $context): bool => ($context['exception'] ?? null) === $exception));
 
 		$response = $this->makeController()->getSettingsFile('systemconfig', 'token', 'wordbook', 'missing.dic');
 
@@ -255,7 +255,7 @@ class SettingsControllerTest extends TestCase {
 		$this->logger->expects($this->never())->method('error');
 		$this->logger->expects($this->once())
 			->method('debug')
-			->with($this->anything(), $this->callback(fn (array $context) => ($context['exception'] ?? null) === $exception));
+			->with($this->anything(), $this->callback(fn (array $context): bool => ($context['exception'] ?? null) === $exception));
 
 		$response = $this->makeController()->getSettingsFile('systemconfig', 'token', 'wordbook', 'shared.dic');
 
@@ -310,7 +310,7 @@ class SettingsControllerTest extends TestCase {
 
 		$urlGenerator = $this->createMock(IURLGenerator::class);
 		$urlGenerator->method('linkTo')->willReturn('/apps/richdocumentscode/');
-		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(fn (string $url) => 'https://cloud.example' . $url);
+		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(fn (string $url): string => 'https://cloud.example' . $url);
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isEnabledForUser')->willReturn(true);
 		$capabilities = $this->createMock(Capabilities::class);

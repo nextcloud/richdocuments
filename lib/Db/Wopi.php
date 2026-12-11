@@ -172,7 +172,7 @@ class Wopi extends Entity implements \JsonSerializable {
 
 	#[\Override]
 	#[\ReturnTypeWillChange]
-	public function jsonSerialize() {
+	public function jsonSerialize(): array {
 		$properties = get_object_vars($this);
 		$reflection = new \ReflectionClass($this);
 		$json = [];

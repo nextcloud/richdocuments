@@ -23,7 +23,7 @@ use Psr\Log\LoggerInterface;
 class ConversionProvider implements IConversionProvider {
 	private IL10N $l10n;
 
-	private const MIME_TYPES = [
+	private const array MIME_TYPES = [
 		'documents' => [
 			'doc' => 'application/msword',
 			'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',

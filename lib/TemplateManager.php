@@ -94,7 +94,7 @@ class TemplateManager {
 		$this->userId = $userId;
 	}
 
-	private function ensureAppDataFolders() {
+	private function ensureAppDataFolders(): void {
 		/*
 		 * Init the appdata folder
 		 * We need an actual folder for the fileid and previews.
@@ -158,7 +158,7 @@ class TemplateManager {
 	 * @param File[] $templates
 	 * @return File[]
 	 */
-	private function filterTemplates($templates, $type = null) {
+	private function filterTemplates($templates, $type = null): array {
 		return array_filter($templates, function (Node $templateFile) use ($type) {
 			if (!($templateFile instanceof File)) {
 				return false;
@@ -299,7 +299,7 @@ class TemplateManager {
 		$system = $this->getSystem();
 		$user = $this->getUser();
 
-		return array_values(array_filter(array_merge($user, $system), function (File $template) use ($type) {
+		return array_values(array_filter(array_merge($user, $system), function (File $template) use ($type): bool {
 			foreach (self::$tplTypes[$type] as $mime) {
 				if ($template->getMimeType() === $mime) {
 					return true;

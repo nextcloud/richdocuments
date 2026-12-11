@@ -45,7 +45,7 @@ use Psr\Log\LoggerInterface;
 
 class SettingsController extends Controller {
 	/** Settings file URLs are generated with a settings token and carry no document context. */
-	private const SETTINGS_TOKEN_TYPES = [Wopi::TOKEN_TYPE_SETTING_AUTH];
+	private const array SETTINGS_TOKEN_TYPES = [Wopi::TOKEN_TYPE_SETTING_AUTH];
 
 	// TODO adapt overview generation if we add more font mimetypes
 	public const FONT_MIME_TYPES = [
@@ -370,7 +370,7 @@ class SettingsController extends Controller {
 	public function getJsonFontList() {
 		$files = $this->fontService->getFontFiles();
 		$etags = array_map(
-			static fn (ISimpleFile $f) => $f->getETag(),
+			static fn (ISimpleFile $f): string => $f->getETag(),
 			$files
 		);
 		$etag = md5(implode(',', $etags));

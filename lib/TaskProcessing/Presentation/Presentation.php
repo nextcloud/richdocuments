@@ -9,10 +9,9 @@ namespace OCA\Richdocuments\TaskProcessing\Presentation;
 
 class Presentation {
 	/** @var list<ISlide> $slides */
-	private $slides = [];
+	private array $slides = [];
 
-	/** @var string $style */
-	private $style = 'security';
+	private string $style = 'security';
 
 	public function __construct() {
 	}
@@ -44,7 +43,7 @@ class Presentation {
 	 */
 	public function getSlideCommands(): array {
 		$slideCommands = array_map(
-			function (ISlide $slide) {
+			function (ISlide $slide): array {
 				return $slide->getSlideCommands();
 			},
 			$this->getSlides(),

@@ -341,7 +341,7 @@ class OCSController extends \OCP\AppFramework\OCSController {
 		}
 	}
 
-	private function mb_pathinfo($filepath) {
+	private function mb_pathinfo($filepath): array {
 		$result = [];
 		preg_match('%^(.*?)[\\\\/]*(([^/\\\\]*?)(\.([^\.\\\\/]+?)|))[\\\\/\.]*$%im', ltrim('/' . $filepath), $matches);
 		if ($matches[1]) {

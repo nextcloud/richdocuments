@@ -25,7 +25,7 @@ class Version2060Date20200302131958 extends SimpleMigrationStep {
 	}
 
 	#[\Override]
-	public function preSchemaChange(IOutput $output, Closure $schemaClosure, array $options) {
+	public function preSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		/** @var ISchemaWrapper $schema */
 		$schema = $schemaClosure();
 

@@ -82,7 +82,7 @@ class WopiController extends Controller {
 	 * The settings iframe runs inside an editor session, so its document token is accepted next to
 	 * a settings token.
 	 */
-	private const SETTINGS_TOKEN_TYPES = [Wopi::TOKEN_TYPE_SETTING_AUTH, Wopi::TOKEN_TYPE_USER];
+	private const array SETTINGS_TOKEN_TYPES = [Wopi::TOKEN_TYPE_SETTING_AUTH, Wopi::TOKEN_TYPE_USER];
 
 	public function __construct(
 		$appName,
@@ -334,7 +334,7 @@ class WopiController extends Controller {
 		return new JSONResponse($response);
 	}
 
-	private function setFederationFileInfo(Wopi $wopi, $response) {
+	private function setFederationFileInfo(Wopi $wopi, array $response) {
 		$response['UserId'] = 'Guest-' . \OCP\Server::get(\OCP\Security\ISecureRandom::class)->generate(8);
 
 		if ($wopi->getTokenType() === Wopi::TOKEN_TYPE_REMOTE_USER) {
@@ -952,7 +952,7 @@ class WopiController extends Controller {
 	 * @throws LockedException
 	 * @throws GenericFileException
 	 */
-	private function retryOperation(callable $operation) {
+	private function retryOperation(callable $operation): void {
 		for ($i = 0; $i < 5; $i++) {
 			try {
 				if ($operation() !== false) {
@@ -1001,7 +1001,7 @@ class WopiController extends Controller {
 
 		// Workaround to always open files with edit permissions if multiple occurrences of
 		// the same file id are in the user home, ideally we should also track the path of the file when opening
-		usort($files, fn (Node $a, Node $b) => ($b->getPermissions() & Constants::PERMISSION_UPDATE) <=> ($a->getPermissions() & Constants::PERMISSION_UPDATE));
+		usort($files, fn (Node $a, Node $b): int => ($b->getPermissions() & Constants::PERMISSION_UPDATE) <=> ($a->getPermissions() & Constants::PERMISSION_UPDATE));
 
 		return array_shift($files);
 	}

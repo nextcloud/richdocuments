@@ -59,7 +59,7 @@ class ConnectivityServiceTest extends TestCase {
 		$service = $this->makeService(true, '{"status":"Ok"}', $client);
 		$client->expects($this->once())->method('post')->with(
 			'https://collabora.example/hosting/wopiAccessCheck',
-			$this->callback(fn (array $options) => json_decode($options['body'], true)['callbackUrl'] === 'https://nextcloud.example/index.php/apps/richdocuments/settings/access-check'),
+			$this->callback(fn (array $options): bool => json_decode($options['body'], true)['callbackUrl'] === 'https://nextcloud.example/index.php/apps/richdocuments/settings/access-check'),
 		);
 
 		$service->testWopiAccess();

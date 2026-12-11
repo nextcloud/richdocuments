@@ -18,7 +18,7 @@ use OCP\IConfig;
 use OCP\IURLGenerator;
 
 class FontService {
-	private const INVALIDATE_FONT_LIST_CACHE_AFTER_SECONDS = 3600;
+	private const int INVALIDATE_FONT_LIST_CACHE_AFTER_SECONDS = 3600;
 	/**
 	 * @var \OCP\ICache
 	 */
@@ -76,7 +76,7 @@ class FontService {
 		if ($cachedNames === null) {
 			$files = $this->getFontFiles();
 			$cachedNames = array_map(
-				static fn (ISimpleFile $f) => $f->getName(),
+				static fn (ISimpleFile $f): string => $f->getName(),
 				$files
 			);
 			$this->cache->set($cacheKey, $cachedNames, self::INVALIDATE_FONT_LIST_CACHE_AFTER_SECONDS);
@@ -91,7 +91,7 @@ class FontService {
 	public function getFontList(array $fontFiles): array {
 		$url = $this->url;
 		$list = array_map(
-			static fn (ISimpleFile $f) => [
+			static fn (ISimpleFile $f): array => [
 				'uri' => $url->linkToRouteAbsolute(Application::APPNAME . '.settings.getFontFile', ['name' => $f->getName()]),
 				'stamp' => $f->getETag(),
 			],

@@ -19,7 +19,7 @@ class InstallDefaultFonts extends Command {
 		parent::__construct();
 	}
 
-	protected function configure() {
+	protected function configure(): void {
 		$this
 			->setName('richdocuments:install-fonts')
 			->setDescription('Install default fonts');

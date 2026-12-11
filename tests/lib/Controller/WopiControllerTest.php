@@ -48,8 +48,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 class WopiControllerTest extends TestCase {
-	private const UPLOAD_RESULT = ['stamp' => 'etag', 'uri' => 'https://localhost/file'];
-	private const DOCUMENT_MIMETYPE = 'application/vnd.oasis.opendocument.text';
+	private const array UPLOAD_RESULT = ['stamp' => 'etag', 'uri' => 'https://localhost/file'];
+	private const string DOCUMENT_MIMETYPE = 'application/vnd.oasis.opendocument.text';
 
 	private WopiMapper $wopiMapper;
 	private IGroupManager $groupManager;
@@ -432,7 +432,7 @@ class WopiControllerTest extends TestCase {
 		$this->settingsService->expects($this->once())
 			->method('uploadFile')
 			->with(
-				$this->callback(fn (SettingsUrl $url) => $url->getSettingsType() === SettingsType::UserConfig),
+				$this->callback(fn (SettingsUrl $url): bool => $url->getSettingsType() === SettingsType::UserConfig),
 				$this->anything(),
 				'alice',
 			)

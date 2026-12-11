@@ -147,7 +147,7 @@ class DirectViewController extends Controller {
 		}
 	}
 
-	private function renderErrorPage($message) {
+	private function renderErrorPage(string $message): TemplateResponse {
 		$params = [
 			'errors' => [['error' => $message]]
 		];

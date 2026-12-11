@@ -13,7 +13,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
 class Cleanup extends TimedJob {
-	private const EXPIRY_GRACE_PERIOD_SECONDS = 60;
+	private const int EXPIRY_GRACE_PERIOD_SECONDS = 60;
 
 	public function __construct(
 		ITimeFactory $time,
@@ -25,7 +25,7 @@ class Cleanup extends TimedJob {
 	}
 
 	#[\Override]
-	protected function run($argument) {
+	protected function run($argument): void {
 		// Expire template mappings for file creation
 		$query = $this->db->getQueryBuilder();
 		$query->delete('richdocuments_template')
@@ -36,7 +36,7 @@ class Cleanup extends TimedJob {
 		$this->cleanUpWopiTokens();
 	}
 
-	private function cleanUpWopiTokens() {
+	private function cleanUpWopiTokens(): void {
 		$query = $this->db->getQueryBuilder();
 		$query->delete('richdocuments_wopi')
 			->where($query->expr()->lt('expiry', $query->createNamedParameter(time() - self::EXPIRY_GRACE_PERIOD_SECONDS, IQueryBuilder::PARAM_INT)));
