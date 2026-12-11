@@ -921,7 +921,7 @@ class WopiController extends Controller {
 	}
 
 	private function getLock(Wopi $wopi): JSONResponse {
-		$locks = $this->lockManager->getLocks($wopi->getFileid());
+		$this->lockManager->getLocks($wopi->getFileid());
 		return new JSONResponse();
 	}
 
