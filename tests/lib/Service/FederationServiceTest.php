@@ -76,7 +76,6 @@ class FederationServiceTest extends TestCase {
 		// instead of being set manually in the constructor to make testing easier
 		$reflection = new \ReflectionClass($this->federationService);
 		$reflectionProperty = $reflection->getProperty('trustedServers');
-		$reflectionProperty->setAccessible(true);
 		$reflectionProperty->setValue($this->federationService, $trustedServers);
 
 		$this->assertEquals(self::COLLABORA_ADDRESS, $this->federationService->getRemoteCollaboraURL(self::NEXTCLOUD_ADDRESS));
