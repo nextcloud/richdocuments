@@ -243,7 +243,7 @@ class TemplateManager {
 	/**
 	 * @return array
 	 */
-	public function getSystemFormatted($type = null) {
+	public function getSystemFormatted($type = null): array {
 		$empty = $this->getEmpty($type);
 		$system = $this->getSystem($type);
 
