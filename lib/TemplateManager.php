@@ -149,7 +149,7 @@ class TemplateManager {
 	 * @param File[] $templates
 	 * @return File[]
 	 */
-	private function filterTemplates($templates, $type = null) {
+	private function filterTemplates($templates, $type = null): array {
 		return array_filter($templates, function (Node $templateFile) use ($type) {
 			if (!($templateFile instanceof File)) {
 				return false;
