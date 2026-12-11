@@ -33,8 +33,6 @@ class WopiContext implements Context {
 
 	/** @var ServerContext */
 	private $serverContext;
-	/** @var FilesContext */
-	private $filesContext;
 	/** @var SharingContext */
 	private $sharingContext;
 
@@ -54,7 +52,7 @@ class WopiContext implements Context {
 	public function gatherContexts(BeforeScenarioScope $scope): void {
 		$environment = $scope->getEnvironment();
 		$this->serverContext = $environment->getContext(ServerContext::class);
-		$this->filesContext = $environment->getContext(FilesContext::class);
+		$environment->getContext(FilesContext::class);
 		$this->sharingContext = $environment->getContext(SharingContext::class);
 	}
 
