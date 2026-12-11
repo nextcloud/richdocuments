@@ -25,9 +25,8 @@ final class ParserTest extends TestCase {
 		parent::setUp();
 
 		$this->discoveryService = $this->createMock(DiscoveryService::class);
-		$logger = $this->createMock(LoggerInterface::class);
 
-		$this->parser = new Parser($this->discoveryService, $logger);
+		$this->parser = new Parser($this->discoveryService, $this->createMock(LoggerInterface::class));
 	}
 
 	public function testGetUrlSrcValue(): void {

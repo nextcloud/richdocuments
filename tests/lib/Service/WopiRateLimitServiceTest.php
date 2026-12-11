@@ -56,8 +56,7 @@ final class WopiRateLimitServiceTest extends TestCase {
 		$wopi = $this->createWopiMock();
 		$this->request->method('getRemoteAddress')->willReturn('127.0.0.1');
 
-		$exception = $this->createMock(IRateLimitExceededException::class);
-		$this->limiter->method('registerAnonRequest')->willThrowException($exception);
+		$this->limiter->method('registerAnonRequest')->willThrowException($this->createMock(IRateLimitExceededException::class));
 
 		$this->expectException(IRateLimitExceededException::class);
 		$this->service->registerRequest($wopi, 'checkFileInfo');
