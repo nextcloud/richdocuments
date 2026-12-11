@@ -104,6 +104,22 @@ class AdminTest extends TestCase {
 		self::assertArrayNotHasKey('watermark_linkTagsList', $settings);
 	}
 
+	public function testGetFormDetectsSnapInstallation(): void {
+		$this->appConfig->method('getAppSettings')->willReturn([]);
+		$this->existingTags([]);
+
+		putenv('SNAP=/snap/nextcloud/current');
+		putenv('SNAP_NAME=nextcloud');
+		try {
+			self::assertTrue($this->admin->getForm()->getParams()['settings']['is_snap']);
+		} finally {
+			putenv('SNAP');
+			putenv('SNAP_NAME');
+		}
+
+		self::assertFalse($this->admin->getForm()->getParams()['settings']['is_snap']);
+	}
+
 	public function testGetFormKeepsTagListsIndexedSequentially(): void {
 		$this->appConfig->method('getAppSettings')->willReturn([
 			'watermark_allTagsList' => [1, 2, 3],
