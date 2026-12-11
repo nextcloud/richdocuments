@@ -14,7 +14,7 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use Psr\Log\LoggerInterface;
 
-class FileTargetService {
+readonly class FileTargetService {
 
 	public function __construct(
 		private RemoteService $remoteService,

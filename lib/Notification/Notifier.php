@@ -22,7 +22,7 @@ use OCP\Notification\INotification;
 use OCP\Notification\INotifier;
 use OCP\Notification\UnknownNotificationException;
 
-class Notifier implements INotifier {
+readonly class Notifier implements INotifier {
 	public const TYPE_MENTIONED = 'mentioned';
 	public const SUBJECT_MENTIONED_SOURCE_USER = 'sourceUser';
 	public const SUBJECT_MENTIONED_TARGET_USER = 'targetUser';

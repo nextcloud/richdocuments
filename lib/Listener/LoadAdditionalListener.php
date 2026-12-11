@@ -15,7 +15,7 @@ use OCP\EventDispatcher\IEventListener;
 use OCP\Util;
 
 /** @template-implements IEventListener<LoadAdditionalScriptsEvent> */
-class LoadAdditionalListener implements IEventListener {
+readonly class LoadAdditionalListener implements IEventListener {
 	public function __construct(
 		private PermissionManager $permissionManager,
 		private ?string $userId,

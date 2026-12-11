@@ -37,17 +37,17 @@ class DirectViewController extends Controller {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private ShareManager $shareManager,
-		private IRootFolder $rootFolder,
-		private TokenManager $tokenManager,
-		private DirectMapper $directMapper,
-		private UserScopeService $userScopeService,
-		private InitialStateService $initialState,
-		private IConfig $config,
+		private readonly ShareManager $shareManager,
+		private readonly IRootFolder $rootFolder,
+		private readonly TokenManager $tokenManager,
+		private readonly DirectMapper $directMapper,
+		private readonly UserScopeService $userScopeService,
+		private readonly InitialStateService $initialState,
+		private readonly IConfig $config,
 		private AppConfig $appConfig,
-		private FederationService $federationService,
-		private DirectEditingViewService $viewService,
-		private LoggerInterface $logger,
+		private readonly FederationService $federationService,
+		private readonly DirectEditingViewService $viewService,
+		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct($appName, $request);
 	}

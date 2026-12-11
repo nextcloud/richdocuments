@@ -24,13 +24,13 @@ class CapabilitiesService extends CachedRequestService {
 	private ?array $capabilities = null;
 
 	public function __construct(
-		private IClientService $clientService,
-		private ICacheFactory $cacheFactory,
-		private IAppDataFactory $appDataFactory,
-		private IAppConfig $appConfig,
-		private LoggerInterface $logger,
-		private IConfig $config,
-		private IAppManager $appManager,
+		private readonly IClientService $clientService,
+		private readonly ICacheFactory $cacheFactory,
+		private readonly IAppDataFactory $appDataFactory,
+		private readonly IAppConfig $appConfig,
+		private readonly LoggerInterface $logger,
+		private readonly IConfig $config,
+		private readonly IAppManager $appManager,
 	) {
 		parent::__construct(
 			$this->clientService,

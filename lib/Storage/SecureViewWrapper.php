@@ -22,14 +22,14 @@ use OCP\Server;
 use Psr\Log\LoggerInterface;
 
 class SecureViewWrapper extends Wrapper {
-	private PermissionManager $permissionManager;
-	private WOPIMiddleware $wopiMiddleware;
-	private IRootFolder $rootFolder;
-	private IUserSession $userSession;
-	private SecureViewService $secureViewService;
-	private IRequest $request;
+	private readonly PermissionManager $permissionManager;
+	private readonly WOPIMiddleware $wopiMiddleware;
+	private readonly IRootFolder $rootFolder;
+	private readonly IUserSession $userSession;
+	private readonly SecureViewService $secureViewService;
+	private readonly IRequest $request;
 
-	private string $mountPoint;
+	private readonly string $mountPoint;
 
 	public function __construct(array $parameters) {
 		parent::__construct($parameters);

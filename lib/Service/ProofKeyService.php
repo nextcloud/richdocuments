@@ -23,7 +23,7 @@ class ProofKeyService {
 	private const int EPOCH_OFFSET = 621355968000000000;
 
 	public function __construct(
-		private DiscoveryService $discoveryService,
+		private readonly DiscoveryService $discoveryService,
 	) {
 	}
 

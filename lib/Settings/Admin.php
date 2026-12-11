@@ -20,7 +20,7 @@ use OCP\Settings\ISettings;
 use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
 
-class Admin implements ISettings {
+readonly class Admin implements ISettings {
 	public function __construct(
 		private IConfig $config,
 		private AppConfig $appConfig,

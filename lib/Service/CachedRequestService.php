@@ -24,12 +24,12 @@ use Psr\Log\LoggerInterface;
 
 abstract class CachedRequestService {
 	public function __construct(
-		private IClientService $clientService,
-		private ICacheFactory $cacheFactory,
-		private IAppDataFactory $appDataFactory,
-		private IAppConfig $appConfig,
-		private LoggerInterface $logger,
-		private string $cacheKey,
+		private readonly IClientService $clientService,
+		private readonly ICacheFactory $cacheFactory,
+		private readonly IAppDataFactory $appDataFactory,
+		private readonly IAppConfig $appConfig,
+		private readonly LoggerInterface $logger,
+		private readonly string $cacheKey,
 	) {
 	}
 

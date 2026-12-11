@@ -83,13 +83,13 @@ class TemplateManager {
 
 	public function __construct(
 		?string $userId,
-		private IConfig $config,
-		private IAppData $appData,
-		private IURLGenerator $urlGenerator,
-		private IRootFolder $rootFolder,
-		private IL10N $l,
-		private IDBConnection $db,
-		private LoggerInterface $logger,
+		private readonly IConfig $config,
+		private readonly IAppData $appData,
+		private readonly IURLGenerator $urlGenerator,
+		private readonly IRootFolder $rootFolder,
+		private readonly IL10N $l,
+		private readonly IDBConnection $db,
+		private readonly LoggerInterface $logger,
 	) {
 		$this->userId = $userId;
 	}

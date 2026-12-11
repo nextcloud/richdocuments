@@ -20,7 +20,7 @@ use OCP\IConfig;
 use OCP\IL10N;
 
 /** @template-implements IEventListener<Event|RegisterTemplateCreatorEvent> */
-class RegisterTemplateFileCreatorListener implements IEventListener {
+readonly class RegisterTemplateFileCreatorListener implements IEventListener {
 	public function __construct(
 		private IL10N $l10n,
 		private IConfig $config,

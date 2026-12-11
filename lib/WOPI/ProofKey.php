@@ -9,11 +9,11 @@ declare(strict_types=1);
 
 namespace OCA\Richdocuments\WOPI;
 
-class ProofKey {
+readonly class ProofKey {
 	public function __construct(
-		private readonly ?string $exponent,
-		private readonly ?string $modulus,
-		private readonly ?string $value,
+		private ?string $exponent,
+		private ?string $modulus,
+		private ?string $value,
 	) {
 	}
 

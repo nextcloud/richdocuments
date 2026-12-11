@@ -92,12 +92,12 @@ class Capabilities implements ICapability {
 	private ?array $capabilities = null;
 
 	public function __construct(
-		private AppConfig $config,
-		private CapabilitiesService $capabilitiesService,
-		private PermissionManager $permissionManager,
-		private IAppManager $appManager,
-		private ?string $userId,
-		private IURLGenerator $urlGenerator,
+		private readonly AppConfig $config,
+		private readonly CapabilitiesService $capabilitiesService,
+		private readonly PermissionManager $permissionManager,
+		private readonly IAppManager $appManager,
+		private readonly ?string $userId,
+		private readonly IURLGenerator $urlGenerator,
 	) {
 	}
 

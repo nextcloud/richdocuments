@@ -14,7 +14,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class UpdateEmptyTemplates extends Command {
 	public function __construct(
-		private TemplateManager $templateManager,
+		private readonly TemplateManager $templateManager,
 	) {
 		parent::__construct();
 	}

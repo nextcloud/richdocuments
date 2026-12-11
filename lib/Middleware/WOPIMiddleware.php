@@ -41,13 +41,13 @@ class WOPIMiddleware extends Middleware {
 	private const array SETTINGS_METHODS = ['getSettings', 'uploadSettingsFile', 'deleteSettingsFile'];
 
 	public function __construct(
-		private IConfig $config,
-		private IURLGenerator $urlGenerator,
-		private IRequest $request,
-		private DiscoveryService $discoveryService,
-		private WopiMapper $wopiMapper,
-		private LoggerInterface $logger,
-		private ProofKeyService $proofKeyService,
+		private readonly IConfig $config,
+		private readonly IURLGenerator $urlGenerator,
+		private readonly IRequest $request,
+		private readonly DiscoveryService $discoveryService,
+		private readonly WopiMapper $wopiMapper,
+		private readonly LoggerInterface $logger,
+		private readonly ProofKeyService $proofKeyService,
 		private bool $isWOPIRequest = false,
 		private bool $isTrustedWopiServer = false,
 	) {

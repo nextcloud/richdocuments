@@ -17,7 +17,7 @@ use OCP\TaskProcessing\ISynchronousProvider;
 use OCP\TaskProcessing\ShapeDescriptor;
 use OCP\TaskProcessing\ShapeEnumValue;
 
-class TextToSpreadsheetProvider implements ISynchronousProvider {
+readonly class TextToSpreadsheetProvider implements ISynchronousProvider {
 	public const DEFAULT_TARGET_FORMAT = 'xlsx';
 
 	public function __construct(

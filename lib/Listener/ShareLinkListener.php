@@ -19,7 +19,7 @@ use OCP\Share\IShare;
 use OCP\Util;
 
 /** @template-implements IEventListener<Event|ShareLinkAccessedEvent> */
-class ShareLinkListener implements \OCP\EventDispatcher\IEventListener {
+readonly class ShareLinkListener implements \OCP\EventDispatcher\IEventListener {
 	public function __construct(
 		private PermissionManager $permissionManager,
 		private InitialStateService $initialStateService,

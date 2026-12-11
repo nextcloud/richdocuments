@@ -19,7 +19,7 @@ use Symfony\Component\Console\Question\ConfirmationQuestion;
 
 class ConvertToBigInt extends Command {
 	public function __construct(
-		private Connection $connection,
+		private readonly Connection $connection,
 	) {
 		parent::__construct();
 	}

@@ -20,7 +20,7 @@ use OCP\IL10N;
 use OCP\L10N\IFactory;
 use Psr\Log\LoggerInterface;
 
-class ConversionProvider implements IConversionProvider {
+readonly class ConversionProvider implements IConversionProvider {
 	private IL10N $l10n;
 
 	private const array MIME_TYPES = [

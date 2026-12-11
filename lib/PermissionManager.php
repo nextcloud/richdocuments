@@ -25,12 +25,12 @@ use OCP\SystemTag\ISystemTagObjectMapper;
 
 class PermissionManager {
 	public function __construct(
-		private AppConfig $appConfig,
-		private IConfig $config,
-		private IGroupManager $groupManager,
-		private IUserManager $userManager,
-		private IUserSession $userSession,
-		private ISystemTagObjectMapper $systemTagObjectMapper,
+		private readonly AppConfig $appConfig,
+		private readonly IConfig $config,
+		private readonly IGroupManager $groupManager,
+		private readonly IUserManager $userManager,
+		private readonly IUserSession $userSession,
+		private readonly ISystemTagObjectMapper $systemTagObjectMapper,
 	) {
 	}
 

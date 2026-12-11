@@ -20,8 +20,8 @@ class AssetMapper extends QBMapper {
 
 	public function __construct(
 		IDBConnection $db,
-		private ISecureRandom $random,
-		private ITimeFactory $time,
+		private readonly ISecureRandom $random,
+		private readonly ITimeFactory $time,
 	) {
 		parent::__construct($db, 'richdocuments_assets', Asset::class);
 	}

@@ -17,7 +17,7 @@ use OCP\IRequest;
 use OCP\Security\CSP\AddContentSecurityPolicyEvent;
 
 /** @template-implements IEventListener<Event|AddContentSecurityPolicyEvent> */
-class AddContentSecurityPolicyListener implements IEventListener {
+readonly class AddContentSecurityPolicyListener implements IEventListener {
 	public function __construct(
 		private IRequest $request,
 		private AppConfig $config,

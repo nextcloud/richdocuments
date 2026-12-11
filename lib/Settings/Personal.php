@@ -15,7 +15,7 @@ use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IConfig;
 use OCP\Settings\ISettings;
 
-class Personal implements ISettings {
+readonly class Personal implements ISettings {
 	public function __construct(
 		private IConfig $config,
 		private AppConfig $appConfig,

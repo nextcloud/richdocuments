@@ -18,7 +18,7 @@ use OCP\Files\Template\ITemplateManager;
 use OCP\Files\Template\Template;
 use OCP\IURLGenerator;
 
-class CollaboraTemplateProvider implements ICustomTemplateProvider {
+readonly class CollaboraTemplateProvider implements ICustomTemplateProvider {
 	public function __construct(
 		private TemplateManager $templateManager,
 		private IURLGenerator $urlGenerator,

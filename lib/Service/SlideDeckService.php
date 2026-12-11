@@ -24,7 +24,7 @@ use OCP\TaskProcessing\Task;
 use OCP\TaskProcessing\TaskTypes\TextToText;
 use RuntimeException;
 
-class SlideDeckService {
+readonly class SlideDeckService {
 	public const PROMPT = <<<EOF
 Draft a presentation with slides based on the following JSON.
 Replace the title, subtitle, and content with your own.

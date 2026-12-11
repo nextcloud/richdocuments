@@ -11,7 +11,7 @@ use OCA\Richdocuments\Service\CapabilitiesService;
 use OCP\IURLGenerator;
 use OCP\Settings\IIconSection;
 
-class Section implements IIconSection {
+readonly class Section implements IIconSection {
 	public function __construct(
 		private IURLGenerator $url,
 		private CapabilitiesService $capabilitites,

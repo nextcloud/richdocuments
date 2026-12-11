@@ -17,7 +17,7 @@ use OCP\Files\NotFoundException;
 use OCP\IUserSession;
 
 /** @template-implements IEventListener<Event|BeforeDirectFileDownloadEvent> */
-class BeforeDirectFileDownloadListener implements IEventListener {
+readonly class BeforeDirectFileDownloadListener implements IEventListener {
 	public function __construct(
 		private IUserSession $userSession,
 		private IRootFolder $rootFolder,

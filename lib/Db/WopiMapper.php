@@ -21,10 +21,10 @@ use Psr\Log\LoggerInterface;
 class WopiMapper extends QBMapper {
 	public function __construct(
 		IDBConnection $db,
-		private ISecureRandom $random,
-		private LoggerInterface $logger,
-		private ITimeFactory $timeFactory,
-		private AppConfig $appConfig,
+		private readonly ISecureRandom $random,
+		private readonly LoggerInterface $logger,
+		private readonly ITimeFactory $timeFactory,
+		private readonly AppConfig $appConfig,
 	) {
 		parent::__construct($db, 'richdocuments_wopi', Wopi::class);
 	}

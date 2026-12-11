@@ -17,7 +17,7 @@ class Cleanup extends TimedJob {
 
 	public function __construct(
 		ITimeFactory $time,
-		private IDBConnection $db,
+		private readonly IDBConnection $db,
 	) {
 		parent::__construct($time);
 

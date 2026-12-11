@@ -36,15 +36,15 @@ class SettingsService {
 	private $cache;
 
 	public function __construct(
-		private IAppData $appData,
+		private readonly IAppData $appData,
 		ICacheFactory $cacheFactory,
-		private IURLGenerator $urlGenerator,
-		private IConfig $config,
-		private CapabilitiesService $capabilitiesService,
-		private WopiMapper $wopiMapper,
-		private IGroupManager $groupManager,
-		private IRootFolder $rootFolder,
-		private TemplateManager $templateManager,
+		private readonly IURLGenerator $urlGenerator,
+		private readonly IConfig $config,
+		private readonly CapabilitiesService $capabilitiesService,
+		private readonly WopiMapper $wopiMapper,
+		private readonly IGroupManager $groupManager,
+		private readonly IRootFolder $rootFolder,
+		private readonly TemplateManager $templateManager,
 	) {
 		// Create a distributed cache for caching file lists
 		$this->cache = $cacheFactory->createDistributed(Application::APPNAME);

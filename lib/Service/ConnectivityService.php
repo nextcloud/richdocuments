@@ -18,13 +18,13 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class ConnectivityService {
 	public function __construct(
-		private AppConfig $appConfig,
-		private DiscoveryService $discoveryService,
-		private CapabilitiesService $capabilitiesService,
-		private IClientService $clientService,
-		private IURLGenerator $urlGenerator,
-		private Parser $parser,
-		private IL10N $l10n,
+		private readonly AppConfig $appConfig,
+		private readonly DiscoveryService $discoveryService,
+		private readonly CapabilitiesService $capabilitiesService,
+		private readonly IClientService $clientService,
+		private readonly IURLGenerator $urlGenerator,
+		private readonly Parser $parser,
+		private readonly IL10N $l10n,
 	) {
 	}
 

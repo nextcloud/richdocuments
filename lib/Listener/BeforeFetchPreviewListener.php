@@ -21,7 +21,7 @@ use OCP\Share\Exceptions\ShareNotFound;
 use OCP\Share\IManager;
 
 /** @template-implements IEventListener<Event|BeforePreviewFetchedEvent> */
-class BeforeFetchPreviewListener implements IEventListener {
+readonly class BeforeFetchPreviewListener implements IEventListener {
 	public function __construct(
 		private PermissionManager $permissionManager,
 		private IUserSession $userSession,

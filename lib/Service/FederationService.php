@@ -40,13 +40,13 @@ class FederationService {
 
 	public function __construct(
 		ICacheFactory $cacheFactory,
-		private IClientService $clientService,
-		private LoggerInterface $logger,
-		private TokenManager $tokenManager,
-		private AppConfig $appConfig,
-		private IRequest $request,
-		private IURLGenerator $urlGenerator,
-		private ITrustedDomainHelper $trustedDomainHelper,
+		private readonly IClientService $clientService,
+		private readonly LoggerInterface $logger,
+		private readonly TokenManager $tokenManager,
+		private readonly AppConfig $appConfig,
+		private readonly IRequest $request,
+		private readonly IURLGenerator $urlGenerator,
+		private readonly ITrustedDomainHelper $trustedDomainHelper,
 	) {
 		$this->cache = $cacheFactory->createDistributed('richdocuments_remote/');
 		try {

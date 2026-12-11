@@ -16,7 +16,7 @@ use OCP\IRequest;
 use OCP\Security\FeaturePolicy\AddFeaturePolicyEvent;
 
 /** @template-implements IEventListener<Event|AddFeaturePolicyEvent> */
-class AddFeaturePolicyListener implements IEventListener {
+readonly class AddFeaturePolicyListener implements IEventListener {
 	public function __construct(
 		private IRequest $request,
 		private AppConfig $config,

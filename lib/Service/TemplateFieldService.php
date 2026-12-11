@@ -22,7 +22,7 @@ use OCP\ICacheFactory;
 use OCP\ITempManager;
 use Psr\Log\LoggerInterface;
 
-class TemplateFieldService {
+readonly class TemplateFieldService {
 	public function __construct(
 		private IClientService $clientService,
 		private CapabilitiesService $capabilitiesService,

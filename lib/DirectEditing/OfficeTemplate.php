@@ -14,9 +14,9 @@ use OCP\DirectEditing\ATemplate;
 class OfficeTemplate extends ATemplate {
 
 	public function __construct(
-		private string $id,
-		private string $title,
-		private string $preview,
+		private readonly string $id,
+		private readonly string $title,
+		private readonly string $preview,
 	) {
 	}
 

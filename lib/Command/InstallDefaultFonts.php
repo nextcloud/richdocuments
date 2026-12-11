@@ -14,7 +14,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class InstallDefaultFonts extends Command {
 	public function __construct(
-		private FontService $fontService,
+		private readonly FontService $fontService,
 	) {
 		parent::__construct();
 	}

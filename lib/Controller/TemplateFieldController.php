@@ -24,9 +24,9 @@ class TemplateFieldController extends OCSController {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private TemplateFieldService $templateFieldService,
-		private IRootFolder $rootFolder,
-		private IUserSession $userSession,
+		private readonly TemplateFieldService $templateFieldService,
+		private readonly IRootFolder $rootFolder,
+		private readonly IUserSession $userSession,
 	) {
 		parent::__construct($appName, $request);
 	}

@@ -26,12 +26,12 @@ class MentionController extends Controller {
 	public function __construct(
 		$appName,
 		IRequest $request,
-		private IRootFolder $rootFolder,
-		private IManager $manager,
-		private ITimeFactory $timeFactory,
-		private IUserManager $userManager,
-		private ISearch $collaboratorSearch,
-		private ?string $userId,
+		private readonly IRootFolder $rootFolder,
+		private readonly IManager $manager,
+		private readonly ITimeFactory $timeFactory,
+		private readonly IUserManager $userManager,
+		private readonly ISearch $collaboratorSearch,
+		private readonly ?string $userId,
 	) {
 		parent::__construct($appName, $request);
 	}

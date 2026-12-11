@@ -12,8 +12,8 @@ use OCP\Files\Node;
 
 class DocumentOpenedEvent extends \OCP\EventDispatcher\Event {
 	public function __construct(
-		private ?string $userId,
-		private Node $node,
+		private readonly ?string $userId,
+		private readonly Node $node,
 	) {
 	}
 

@@ -15,7 +15,7 @@ use OCP\TaskProcessing\EShapeType;
 use OCP\TaskProcessing\ITaskType;
 use OCP\TaskProcessing\ShapeDescriptor;
 
-class TextToSpreadsheetTaskType implements ITaskType {
+readonly class TextToSpreadsheetTaskType implements ITaskType {
 	public const ID = Application::APPNAME . ':text_to_spreadsheet_document';
 
 	public function __construct(

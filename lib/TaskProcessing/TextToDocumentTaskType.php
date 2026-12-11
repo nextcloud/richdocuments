@@ -15,7 +15,7 @@ use OCP\TaskProcessing\EShapeType;
 use OCP\TaskProcessing\ITaskType;
 use OCP\TaskProcessing\ShapeDescriptor;
 
-class TextToDocumentTaskType implements ITaskType {
+readonly class TextToDocumentTaskType implements ITaskType {
 	public const ID = Application::APPNAME . ':text_to_text_document';
 
 	public function __construct(

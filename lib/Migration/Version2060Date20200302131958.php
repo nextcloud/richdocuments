@@ -20,7 +20,7 @@ use OCP\Migration\SimpleMigrationStep;
 class Version2060Date20200302131958 extends SimpleMigrationStep {
 
 	public function __construct(
-		private IDBConnection $connection,
+		private readonly IDBConnection $connection,
 	) {
 	}
 

@@ -9,7 +9,7 @@ namespace OCA\Richdocuments\TaskProcessing\Presentation\Slides;
 
 use OCA\Richdocuments\TaskProcessing\Presentation\ISlide;
 
-class TitleContentSlide implements ISlide {
+readonly class TitleContentSlide implements ISlide {
 	private int $position;
 	private string $title;
 	private string|array $content;

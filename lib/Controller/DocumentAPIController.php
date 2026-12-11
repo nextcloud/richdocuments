@@ -37,14 +37,14 @@ use Throwable;
 class DocumentAPIController extends \OCP\AppFramework\OCSController {
 	public function __construct(
 		IRequest $request,
-		private IRootFolder $rootFolder,
-		private IManager $shareManager,
-		private TemplateManager $templateManager,
-		private IL10N $l10n,
-		private LoggerInterface $logger,
-		private ILockManager $lockManager,
-		private ISession $session,
-		private ?string $userId,
+		private readonly IRootFolder $rootFolder,
+		private readonly IManager $shareManager,
+		private readonly TemplateManager $templateManager,
+		private readonly IL10N $l10n,
+		private readonly LoggerInterface $logger,
+		private readonly ILockManager $lockManager,
+		private readonly ISession $session,
+		private readonly ?string $userId,
 	) {
 		parent::__construct(Application::APPNAME, $request);
 	}

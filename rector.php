@@ -52,4 +52,7 @@ return RectorConfig::configure()
 	->withTypeCoverageLevel(0)
 	->withSets([
 		// NextcloudSets::NEXTCLOUD_30,
+	])
+	->withRules([
+		\Rector\Php82\Rector\Class_\ReadOnlyClassRector::class,
 	]);
