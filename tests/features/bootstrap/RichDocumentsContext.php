@@ -166,9 +166,7 @@ class RichDocumentsContext implements Context {
 	}
 
 	private function openTheShareLink($userId = null, $guestName = null, $fileId = null): void {
-		if ($fileId === null) {
-			$fileId = $this->sharingContext->getLastShareData()['item_source'];
-		}
+		$fileId ??= $this->sharingContext->getLastShareData()['item_source'];
 		$shareToken = $this->sharingContext->getLastShareData()['token'];
 		$this->generateTokenWithApi($userId, $fileId, shareToken: $shareToken, guestName: $guestName);
 	}

@@ -104,9 +104,7 @@ class AssetsController extends Controller {
 			}
 
 			$node = $this->rootFolder->getFirstNodeById($fileId);
-			if (is_null($node)) {
-				$node = $this->rootFolder->getFirstNodeByIdInPath($fileId, '/' . $this->rootFolder->getAppDataDirectoryName() . '/');
-			}
+			$node ??= $this->rootFolder->getFirstNodeByIdInPath($fileId, '/' . $this->rootFolder->getAppDataDirectoryName() . '/');
 
 			if (!($node instanceof File)) {
 				return new JSONResponse([], Http::STATUS_NOT_FOUND);
@@ -157,9 +155,7 @@ class AssetsController extends Controller {
 
 		if ($fromTask) {
 			$node = $this->rootFolder->getFirstNodeById($asset->getFileid());
-			if (is_null($node)) {
-				$node = $this->rootFolder->getFirstNodeByIdInPath($asset->getFileid(), '/' . $this->rootFolder->getAppDataDirectoryName() . '/');
-			}
+			$node ??= $this->rootFolder->getFirstNodeByIdInPath($asset->getFileid(), '/' . $this->rootFolder->getAppDataDirectoryName() . '/');
 		} else {
 			$userFolder = $this->rootFolder->getUserFolder($asset->getUid());
 			$node = $userFolder->getFirstNodeById($asset->getFileid());
