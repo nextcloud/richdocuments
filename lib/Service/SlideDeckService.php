@@ -68,11 +68,11 @@ Here is the presentation text:
 EOF;
 
 	public function __construct(
-		private IManager $taskProcessingManager,
-		private TemplateManager $templateManager,
-		private RemoteService $remoteService,
-		private IConfig $config,
-		private IL10N $l10n,
+		private readonly IManager $taskProcessingManager,
+		private readonly TemplateManager $templateManager,
+		private readonly RemoteService $remoteService,
+		private readonly IConfig $config,
+		private readonly IL10N $l10n,
 	) {
 	}
 

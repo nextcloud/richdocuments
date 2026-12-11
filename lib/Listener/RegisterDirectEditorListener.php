@@ -30,8 +30,8 @@ final class RegisterDirectEditorListener implements IEventListener {
 	];
 
 	public function __construct(
-		private OfficeDirectEditor $editor,
-		private IRequest $request,
+		private readonly OfficeDirectEditor $editor,
+		private readonly IRequest $request,
 	) {
 	}
 

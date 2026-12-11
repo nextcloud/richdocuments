@@ -18,9 +18,9 @@ use OCP\IRequest;
 /** @template-implements IEventListener<BeforeTemplateRenderedEvent|Event> */
 class BeforeTemplateRenderedListener implements IEventListener {
 	public function __construct(
-		private CapabilitiesService $capabilitiesService,
-		private InitialStateService $initialStateService,
-		private IRequest $request,
+		private readonly CapabilitiesService $capabilitiesService,
+		private readonly InitialStateService $initialStateService,
+		private readonly IRequest $request,
 	) {
 	}
 

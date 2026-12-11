@@ -24,15 +24,15 @@ use Psr\Log\LoggerInterface;
 class OfficeDirectEditor implements IEditor {
 
 	public function __construct(
-		private CapabilitiesService $capabilitiesService,
-		private Capabilities $capabilities,
-		private CreateDocument $createDocument,
-		private CreateSpreadsheet $createSpreadsheet,
-		private CreatePresentation $createPresentation,
-		private CreateDrawing $createDrawing,
-		private DirectEditingViewService $viewService,
-		private UserScopeService $userScopeService,
-		private LoggerInterface $logger,
+		private readonly CapabilitiesService $capabilitiesService,
+		private readonly Capabilities $capabilities,
+		private readonly CreateDocument $createDocument,
+		private readonly CreateSpreadsheet $createSpreadsheet,
+		private readonly CreatePresentation $createPresentation,
+		private readonly CreateDrawing $createDrawing,
+		private readonly DirectEditingViewService $viewService,
+		private readonly UserScopeService $userScopeService,
+		private readonly LoggerInterface $logger,
 	) {
 	}
 

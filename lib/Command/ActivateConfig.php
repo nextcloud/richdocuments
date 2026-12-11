@@ -17,9 +17,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class ActivateConfig extends Command {
 	public function __construct(
-		private AppConfig $appConfig,
-		private ConnectivityService $connectivityService,
-		private CapabilitiesService $capabilitiesService,
+		private readonly AppConfig $appConfig,
+		private readonly ConnectivityService $connectivityService,
+		private readonly CapabilitiesService $capabilitiesService,
 	) {
 		parent::__construct();
 	}

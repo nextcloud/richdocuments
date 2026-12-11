@@ -16,10 +16,10 @@ use Psr\Log\LoggerInterface;
 
 class RemoteService {
 	public function __construct(
-		private AppConfig $appConfig,
-		private IClientService $clientService,
-		private CapabilitiesService $capabilitiesService,
-		private LoggerInterface $logger,
+		private readonly AppConfig $appConfig,
+		private readonly IClientService $clientService,
+		private readonly CapabilitiesService $capabilitiesService,
+		private readonly LoggerInterface $logger,
 	) {
 	}
 

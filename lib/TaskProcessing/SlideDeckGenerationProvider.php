@@ -17,8 +17,8 @@ use OCP\TaskProcessing\ISynchronousWatermarkingProvider;
 class SlideDeckGenerationProvider implements ISynchronousWatermarkingProvider {
 
 	public function __construct(
-		private SlideDeckService $slideDeckService,
-		private IL10N $l10n,
+		private readonly SlideDeckService $slideDeckService,
+		private readonly IL10N $l10n,
 	) {
 	}
 

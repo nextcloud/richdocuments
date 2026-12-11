@@ -28,13 +28,13 @@ class FederationController extends OCSController {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private IConfig $config,
-		private LoggerInterface $logger,
-		private WopiMapper $wopiMapper,
-		private IUserManager $userManager,
-		private IURLGenerator $urlGenerator,
-		private IClientService $clientService,
-		private FederationService $federationService,
+		private readonly IConfig $config,
+		private readonly LoggerInterface $logger,
+		private readonly WopiMapper $wopiMapper,
+		private readonly IUserManager $userManager,
+		private readonly IURLGenerator $urlGenerator,
+		private readonly IClientService $clientService,
+		private readonly FederationService $federationService,
 	) {
 		parent::__construct($appName, $request);
 	}

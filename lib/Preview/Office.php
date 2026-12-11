@@ -18,12 +18,12 @@ use OCP\Preview\IProviderV2;
 use Psr\Log\LoggerInterface;
 
 abstract class Office implements IProviderV2 {
-	private array $capabilities;
+	private readonly array $capabilities;
 
 	public function __construct(
-		private RemoteService $remoteService,
-		private LoggerInterface $logger,
-		private AppConfig $appConfig,
+		private readonly RemoteService $remoteService,
+		private readonly LoggerInterface $logger,
+		private readonly AppConfig $appConfig,
 		Capabilities $capabilities,
 	) {
 		$this->capabilities = $capabilities->getCapabilities()['richdocuments'] ?? [];

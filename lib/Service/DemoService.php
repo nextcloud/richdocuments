@@ -12,8 +12,8 @@ use OCP\ICache;
 
 class DemoService {
 	public function __construct(
-		private ICache $cache,
-		private IClientService $clientService,
+		private readonly ICache $cache,
+		private readonly IClientService $clientService,
 	) {
 	}
 

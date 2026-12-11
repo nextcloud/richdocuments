@@ -17,7 +17,7 @@ class SettingsUrl {
 	private string $type;
 	private string $category;
 	private string $fileName;
-	private string $rawUrl;
+	private readonly string $rawUrl;
 
 	public function __construct(string $url) {
 		$this->rawUrl = $url;

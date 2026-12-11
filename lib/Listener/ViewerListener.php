@@ -23,10 +23,10 @@ use OCP\Util;
 /** @template-implements IEventListener<Event|BeforeTemplateRenderedEvent> */
 class ViewerListener implements IEventListener {
 	public function __construct(
-		private PermissionManager $permissionManager,
-		private InitialStateService $initialStateService,
-		private IEventDispatcher $eventDispatcher,
-		private ?string $userId,
+		private readonly PermissionManager $permissionManager,
+		private readonly InitialStateService $initialStateService,
+		private readonly IEventDispatcher $eventDispatcher,
+		private readonly ?string $userId,
 	) {
 	}
 

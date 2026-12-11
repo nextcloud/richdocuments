@@ -23,11 +23,11 @@ use OCP\Share\IManager;
 /** @template-implements IEventListener<Event|BeforePreviewFetchedEvent> */
 class BeforeFetchPreviewListener implements IEventListener {
 	public function __construct(
-		private PermissionManager $permissionManager,
-		private IUserSession $userSession,
-		private IRequest $request,
-		private IManager $shareManager,
-		private Helper $helper,
+		private readonly PermissionManager $permissionManager,
+		private readonly IUserSession $userSession,
+		private readonly IRequest $request,
+		private readonly IManager $shareManager,
+		private readonly Helper $helper,
 	) {
 	}
 

@@ -33,16 +33,16 @@ class DirectEditingViewService {
 	use DocumentTrait;
 
 	public function __construct(
-		private IRootFolder $rootFolder,
-		private TokenManager $tokenManager,
-		private TemplateManager $templateManager,
-		private FederationService $federationService,
-		private InitialStateService $initialState,
-		private Capabilities $capabilities,
-		private IConfig $config,
+		private readonly IRootFolder $rootFolder,
+		private readonly TokenManager $tokenManager,
+		private readonly TemplateManager $templateManager,
+		private readonly FederationService $federationService,
+		private readonly InitialStateService $initialState,
+		private readonly Capabilities $capabilities,
+		private readonly IConfig $config,
 		private AppConfig $appConfig,
-		private IEventDispatcher $eventDispatcher,
-		private LoggerInterface $logger,
+		private readonly IEventDispatcher $eventDispatcher,
+		private readonly LoggerInterface $logger,
 	) {
 	}
 

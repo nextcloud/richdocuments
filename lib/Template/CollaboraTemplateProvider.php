@@ -20,11 +20,11 @@ use OCP\IURLGenerator;
 
 class CollaboraTemplateProvider implements ICustomTemplateProvider {
 	public function __construct(
-		private TemplateManager $templateManager,
-		private IURLGenerator $urlGenerator,
-		private ITemplateManager $coreTemplateManager,
-		private IRootFolder $rootFolder,
-		private ?string $userId,
+		private readonly TemplateManager $templateManager,
+		private readonly IURLGenerator $urlGenerator,
+		private readonly ITemplateManager $coreTemplateManager,
+		private readonly IRootFolder $rootFolder,
+		private readonly ?string $userId,
 	) {
 	}
 

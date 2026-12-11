@@ -17,12 +17,12 @@ use OCP\Settings\ISettings;
 
 class Personal implements ISettings {
 	public function __construct(
-		private IConfig $config,
-		private AppConfig $appConfig,
-		private CapabilitiesService $capabilitiesService,
-		private InitialStateService $initialState,
-		private TokenManager $tokenManager,
-		private ?string $userId,
+		private readonly IConfig $config,
+		private readonly AppConfig $appConfig,
+		private readonly CapabilitiesService $capabilitiesService,
+		private readonly InitialStateService $initialState,
+		private readonly TokenManager $tokenManager,
+		private readonly ?string $userId,
 	) {
 	}
 

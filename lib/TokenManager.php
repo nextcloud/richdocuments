@@ -29,17 +29,17 @@ use Psr\Log\LoggerInterface;
 
 class TokenManager {
 	public function __construct(
-		private IRootFolder $rootFolder,
-		private IManager $shareManager,
-		private IURLGenerator $urlGenerator,
-		private Parser $wopiParser,
-		private ?string $userId,
-		private WopiMapper $wopiMapper,
-		private IL10N $trans,
-		private Helper $helper,
-		private PermissionManager $permissionManager,
-		private IEventDispatcher $eventDispatcher,
-		private LoggerInterface $logger,
+		private readonly IRootFolder $rootFolder,
+		private readonly IManager $shareManager,
+		private readonly IURLGenerator $urlGenerator,
+		private readonly Parser $wopiParser,
+		private readonly ?string $userId,
+		private readonly WopiMapper $wopiMapper,
+		private readonly IL10N $trans,
+		private readonly Helper $helper,
+		private readonly PermissionManager $permissionManager,
+		private readonly IEventDispatcher $eventDispatcher,
+		private readonly LoggerInterface $logger,
 	) {
 	}
 

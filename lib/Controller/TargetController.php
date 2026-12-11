@@ -24,9 +24,9 @@ class TargetController extends \OCP\AppFramework\OCSController {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private FileTargetService $fileTargetService,
-		private IRootFolder $rootFolder,
-		private ?string $userId,
+		private readonly FileTargetService $fileTargetService,
+		private readonly IRootFolder $rootFolder,
+		private readonly ?string $userId,
 	) {
 		parent::__construct($appName, $request);
 	}

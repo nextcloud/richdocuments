@@ -18,8 +18,8 @@ use OCP\Security\FeaturePolicy\AddFeaturePolicyEvent;
 /** @template-implements IEventListener<Event|AddFeaturePolicyEvent> */
 class AddFeaturePolicyListener implements IEventListener {
 	public function __construct(
-		private IRequest $request,
-		private AppConfig $config,
+		private readonly IRequest $request,
+		private readonly AppConfig $config,
 	) {
 	}
 

@@ -22,11 +22,11 @@ use OCP\IL10N;
 /** @template-implements IEventListener<Event|RegisterTemplateCreatorEvent> */
 class RegisterTemplateFileCreatorListener implements IEventListener {
 	public function __construct(
-		private IL10N $l10n,
-		private IConfig $config,
-		private IAppManager $appManager,
-		private CapabilitiesService $capabilitiesService,
-		private PermissionManager $permissionManager,
+		private readonly IL10N $l10n,
+		private readonly IConfig $config,
+		private readonly IAppManager $appManager,
+		private readonly CapabilitiesService $capabilitiesService,
+		private readonly PermissionManager $permissionManager,
 	) {
 	}
 

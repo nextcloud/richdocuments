@@ -17,8 +17,8 @@ use OCP\Files\NotFoundException;
 /** @template-implements IEventListener<OverwritePublicSharePropertiesEvent|Event> */
 class OverwritePublicSharePropertiesListener implements IEventListener {
 	public function __construct(
-		private PermissionManager $permissionManager,
-		private ?string $userId,
+		private readonly PermissionManager $permissionManager,
+		private readonly ?string $userId,
 	) {
 	}
 

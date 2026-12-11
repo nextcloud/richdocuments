@@ -19,9 +19,9 @@ use OCP\IUserSession;
 /** @template-implements IEventListener<Event|BeforeDirectFileDownloadEvent> */
 class BeforeDirectFileDownloadListener implements IEventListener {
 	public function __construct(
-		private IUserSession $userSession,
-		private IRootFolder $rootFolder,
-		private SecureViewService $secureViewService,
+		private readonly IUserSession $userSession,
+		private readonly IRootFolder $rootFolder,
+		private readonly SecureViewService $secureViewService,
 	) {
 	}
 

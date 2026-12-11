@@ -13,8 +13,8 @@ use Psr\Log\LoggerInterface;
 
 class Parser {
 	public function __construct(
-		private DiscoveryService $discoveryService,
-		private LoggerInterface $logger,
+		private readonly DiscoveryService $discoveryService,
+		private readonly LoggerInterface $logger,
 	) {
 	}
 

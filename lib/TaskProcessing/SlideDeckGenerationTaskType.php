@@ -19,7 +19,7 @@ class SlideDeckGenerationTaskType implements ITaskType {
 	public const ID = Application::APPNAME . ':slide_deck_generation';
 
 	public function __construct(
-		private IL10N $l,
+		private readonly IL10N $l,
 	) {
 	}
 

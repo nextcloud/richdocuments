@@ -10,9 +10,9 @@ namespace OCA\Richdocuments\TaskProcessing\Presentation\Slides;
 use OCA\Richdocuments\TaskProcessing\Presentation\ISlide;
 
 class TitleContentSlide implements ISlide {
-	private int $position;
-	private string $title;
-	private string|array $content;
+	private readonly int $position;
+	private readonly string $title;
+	private readonly string|array $content;
 
 	public function __construct(
 		int $position,

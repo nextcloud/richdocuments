@@ -37,9 +37,9 @@ Here is the CSV spreadsheet description:
 EOF;
 
 	public function __construct(
-		private IManager $taskProcessingManager,
-		private RemoteService $remoteService,
-		private IL10N $l10n,
+		private readonly IManager $taskProcessingManager,
+		private readonly RemoteService $remoteService,
+		private readonly IL10N $l10n,
 	) {
 	}
 

@@ -28,7 +28,7 @@ class LanguageService {
 	];
 
 	public function __construct(
-		private IFactory $l10nFactory,
+		private readonly IFactory $l10nFactory,
 	) {
 	}
 

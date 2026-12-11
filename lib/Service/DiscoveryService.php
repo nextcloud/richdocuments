@@ -41,12 +41,12 @@ use SimpleXMLElement;
 
 class DiscoveryService extends CachedRequestService {
 	public function __construct(
-		private IClientService $clientService,
-		private ICacheFactory $cacheFactory,
-		private IAppDataFactory $appDataFactory,
-		private IAppConfig $appConfig,
-		private LoggerInterface $logger,
-		private IConfig $config,
+		private readonly IClientService $clientService,
+		private readonly ICacheFactory $cacheFactory,
+		private readonly IAppDataFactory $appDataFactory,
+		private readonly IAppConfig $appConfig,
+		private readonly LoggerInterface $logger,
+		private readonly IConfig $config,
 	) {
 		parent::__construct(
 			$this->clientService,

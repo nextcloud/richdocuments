@@ -15,8 +15,8 @@ use OCP\Security\RateLimiting\IRateLimitExceededException;
 
 class WopiRateLimitService {
 	public function __construct(
-		private ILimiter $limiter,
-		private IRequest $request,
+		private readonly ILimiter $limiter,
+		private readonly IRequest $request,
 	) {
 	}
 

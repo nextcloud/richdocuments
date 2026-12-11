@@ -28,10 +28,10 @@ class Notifier implements INotifier {
 	public const SUBJECT_MENTIONED_TARGET_USER = 'targetUser';
 
 	public function __construct(
-		private IFactory $factory,
-		private IUserManager $userManager,
-		private IURLGenerator $urlGenerator,
-		private IRootFolder $rootFolder,
+		private readonly IFactory $factory,
+		private readonly IUserManager $userManager,
+		private readonly IURLGenerator $urlGenerator,
+		private readonly IRootFolder $rootFolder,
 	) {
 	}
 

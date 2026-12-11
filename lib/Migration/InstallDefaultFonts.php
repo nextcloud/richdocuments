@@ -14,8 +14,8 @@ use OCP\Migration\IRepairStep;
 
 class InstallDefaultFonts implements IRepairStep {
 	public function __construct(
-		private IConfig $config,
-		private FontService $fontService,
+		private readonly IConfig $config,
+		private readonly FontService $fontService,
 	) {
 	}
 

@@ -22,14 +22,14 @@ class InitialStateService {
 	private bool $hasProvidedOptions = false;
 
 	public function __construct(
-		private IInitialState $initialState,
-		private AppConfig $appConfig,
-		private ImageManager $imageManager,
-		private TemplateManager $templateManager,
-		private CapabilitiesService $capabilitiesService,
-		private IConfig $config,
-		private LanguageService $languageService,
-		private ?string $userId,
+		private readonly IInitialState $initialState,
+		private readonly AppConfig $appConfig,
+		private readonly ImageManager $imageManager,
+		private readonly TemplateManager $templateManager,
+		private readonly CapabilitiesService $capabilitiesService,
+		private readonly IConfig $config,
+		private readonly LanguageService $languageService,
+		private readonly ?string $userId,
 	) {
 	}
 

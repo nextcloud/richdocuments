@@ -21,8 +21,8 @@ class TextToDocumentProvider implements ISynchronousWatermarkingProvider {
 	public const DEFAULT_TARGET_FORMAT = 'docx';
 
 	public function __construct(
-		private DocumentGenerationService $documentGenerationService,
-		private IL10N $l,
+		private readonly DocumentGenerationService $documentGenerationService,
+		private readonly IL10N $l,
 	) {
 	}
 

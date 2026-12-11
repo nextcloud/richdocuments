@@ -23,14 +23,14 @@ use Psr\Log\LoggerInterface;
 class OfficeTargetReferenceProvider extends ADiscoverableReferenceProvider {
 
 	public function __construct(
-		private FileTargetService $fileTargetService,
-		private IURLGenerator $urlGenerator,
-		private IL10N $l10n,
-		private IPreview $previewManager,
-		private IMimeTypeDetector $mimeTypeDetector,
-		private IRootFolder $rootFolder,
-		private LoggerInterface $logger,
-		private ?string $userId,
+		private readonly FileTargetService $fileTargetService,
+		private readonly IURLGenerator $urlGenerator,
+		private readonly IL10N $l10n,
+		private readonly IPreview $previewManager,
+		private readonly IMimeTypeDetector $mimeTypeDetector,
+		private readonly IRootFolder $rootFolder,
+		private readonly LoggerInterface $logger,
+		private readonly ?string $userId,
 	) {
 	}
 

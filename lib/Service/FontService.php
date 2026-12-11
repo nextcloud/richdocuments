@@ -25,10 +25,10 @@ class FontService {
 	private $cache;
 
 	public function __construct(
-		private IAppData $appData,
+		private readonly IAppData $appData,
 		ICacheFactory $cacheFactory,
-		private IURLGenerator $url,
-		private IConfig $config,
+		private readonly IURLGenerator $url,
+		private readonly IConfig $config,
 	) {
 		$this->cache = $cacheFactory->createDistributed(Application::APPNAME);
 	}

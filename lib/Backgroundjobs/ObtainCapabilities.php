@@ -17,10 +17,10 @@ use Psr\Log\LoggerInterface;
 class ObtainCapabilities extends TimedJob {
 	public function __construct(
 		ITimeFactory $time,
-		private LoggerInterface $logger,
-		private CapabilitiesService $capabilitiesService,
-		private DiscoveryService $discoveryService,
-		private AppConfig $appConfig,
+		private readonly LoggerInterface $logger,
+		private readonly CapabilitiesService $capabilitiesService,
+		private readonly DiscoveryService $discoveryService,
+		private readonly AppConfig $appConfig,
 	) {
 		parent::__construct($time);
 

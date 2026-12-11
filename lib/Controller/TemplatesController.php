@@ -35,11 +35,11 @@ class TemplatesController extends Controller {
 	public function __construct(
 		$appName,
 		IRequest $request,
-		private IL10N $l10n,
-		private TemplateManager $manager,
-		private IPreview $preview,
-		private IMimeTypeDetector $mimeTypeDetector,
-		private LoggerInterface $logger,
+		private readonly IL10N $l10n,
+		private readonly TemplateManager $manager,
+		private readonly IPreview $preview,
+		private readonly IMimeTypeDetector $mimeTypeDetector,
+		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct($appName, $request);
 

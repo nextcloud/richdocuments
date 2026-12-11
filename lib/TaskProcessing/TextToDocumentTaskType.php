@@ -19,7 +19,7 @@ class TextToDocumentTaskType implements ITaskType {
 	public const ID = Application::APPNAME . ':text_to_text_document';
 
 	public function __construct(
-		private IL10N $l,
+		private readonly IL10N $l,
 	) {
 	}
 

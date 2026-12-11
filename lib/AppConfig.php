@@ -64,10 +64,10 @@ class AppConfig {
 	];
 
 	public function __construct(
-		private IConfig $config,
-		private IAppConfig $appConfig,
-		private IAppManager $appManager,
-		private GlobalScaleConfig $globalScaleConfig,
+		private readonly IConfig $config,
+		private readonly IAppConfig $appConfig,
+		private readonly IAppManager $appManager,
+		private readonly GlobalScaleConfig $globalScaleConfig,
 	) {
 	}
 

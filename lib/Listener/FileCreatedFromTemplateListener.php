@@ -22,10 +22,10 @@ use Psr\Log\LoggerInterface;
 class FileCreatedFromTemplateListener implements IEventListener {
 
 	public function __construct(
-		private TemplateManager $templateManager,
-		private TemplateFieldService $templateFieldService,
-		private CapabilitiesService $capabilitiesService,
-		private LoggerInterface $logger,
+		private readonly TemplateManager $templateManager,
+		private readonly TemplateFieldService $templateFieldService,
+		private readonly CapabilitiesService $capabilitiesService,
+		private readonly LoggerInterface $logger,
 	) {
 	}
 

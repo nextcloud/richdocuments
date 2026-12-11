@@ -15,9 +15,9 @@ use OCP\IUserSession;
 
 class UserScopeService {
 	public function __construct(
-		private IUserSession $userSession,
-		private IUserManager $userManager,
-		private IActivityManager $activityManager,
+		private readonly IUserSession $userSession,
+		private readonly IUserManager $userManager,
+		private readonly IActivityManager $activityManager,
 	) {
 	}
 

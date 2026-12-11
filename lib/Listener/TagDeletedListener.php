@@ -18,7 +18,7 @@ use OCP\SystemTag\Events\TagDeletedEvent;
 final class TagDeletedListener implements IEventListener {
 
 	public function __construct(
-		private AppConfig $appConfig,
+		private readonly AppConfig $appConfig,
 	) {
 	}
 

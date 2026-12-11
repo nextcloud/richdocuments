@@ -21,8 +21,8 @@ use OCP\Util;
 /** @template-implements IEventListener<Event|ShareLinkAccessedEvent> */
 class ShareLinkListener implements \OCP\EventDispatcher\IEventListener {
 	public function __construct(
-		private PermissionManager $permissionManager,
-		private InitialStateService $initialStateService,
+		private readonly PermissionManager $permissionManager,
+		private readonly InitialStateService $initialStateService,
 	) {
 	}
 

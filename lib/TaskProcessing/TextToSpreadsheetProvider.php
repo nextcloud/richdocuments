@@ -21,8 +21,8 @@ class TextToSpreadsheetProvider implements ISynchronousProvider {
 	public const DEFAULT_TARGET_FORMAT = 'xlsx';
 
 	public function __construct(
-		private DocumentGenerationService $documentGenerationService,
-		private IL10N $l,
+		private readonly DocumentGenerationService $documentGenerationService,
+		private readonly IL10N $l,
 	) {
 	}
 

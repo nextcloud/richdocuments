@@ -20,9 +20,9 @@ class TaskProcessingManager {
 	];
 
 	public function __construct(
-		private IManager $taskProcessing,
-		private IAppManager $appManager,
-		private IUserSession $userSession,
+		private readonly IManager $taskProcessing,
+		private readonly IAppManager $appManager,
+		private readonly IUserSession $userSession,
 	) {
 	}
 
