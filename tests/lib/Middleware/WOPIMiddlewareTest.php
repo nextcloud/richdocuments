@@ -62,7 +62,7 @@ class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
 	}
 
 	/** @dataProvider dataAllow */
-	public function testAllow($ip, $allowList, $result): void {
+	public function testAllow(string $ip, string $allowList, bool $result): void {
 		$this->request->expects($this->once())
 			->method('getRemoteAddress')
 			->willReturn($ip);
@@ -73,7 +73,7 @@ class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
 	}
 
 	/** @dataProvider dataWopiServerAddress */
-	public function testIsWopiServerAddress($ip, $allowList, $result): void {
+	public function testIsWopiServerAddress(string $ip, string $allowList, bool $result): void {
 		$this->request->expects(self::any())
 			->method('getRemoteAddress')
 			->willReturn($ip);
