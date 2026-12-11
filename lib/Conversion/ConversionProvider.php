@@ -158,7 +158,7 @@ readonly class ConversionProvider implements IConversionProvider {
 				);
 			} catch (NotFoundException $e) {
 				$this->logger->warning('Could not determine Secure View status for conversion target', ['exception' => $e]);
-				throw new \Exception($this->l10n->t('Conversion is unavailable for this file.'));
+				throw new \Exception($this->l10n->t('Conversion is unavailable for this file.'), $e->getCode(), $e);
 			}
 			if ($secured) {
 				throw new \Exception($this->l10n->t(
