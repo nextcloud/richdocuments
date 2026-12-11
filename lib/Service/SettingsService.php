@@ -131,23 +131,19 @@ class SettingsService {
 	 */
 
 	public function generateIframeToken(string $type, string $userId): array {
-		try {
-			if ($type === 'admin' && !$this->groupManager->isAdmin($userId)) {
-				throw new NotPermittedException('Permission denied');
-			}
-
-			$serverHost = $this->urlGenerator->getAbsoluteURL('/');
-			$version = $this->capabilitiesService->getProductVersion();
-
-			$wopi = $this->wopiMapper->generateUserSettingsToken(-1, $userId, $version, $serverHost);
-
-			return [
-				'token' => $wopi->getToken(),
-				'token_ttl' => $wopi->getExpiry(),
-			];
-		} catch (NotPermittedException $e) {
-			throw $e;
+		if ($type === 'admin' && !$this->groupManager->isAdmin($userId)) {
+			throw new NotPermittedException('Permission denied');
 		}
+
+		$serverHost = $this->urlGenerator->getAbsoluteURL('/');
+		$version = $this->capabilitiesService->getProductVersion();
+
+		$wopi = $this->wopiMapper->generateUserSettingsToken(-1, $userId, $version, $serverHost);
+
+		return [
+			'token' => $wopi->getToken(),
+			'token_ttl' => $wopi->getExpiry(),
+		];
 	}
 
 	/**
