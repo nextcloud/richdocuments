@@ -214,11 +214,6 @@ class DirectContext implements Context {
 		$this->serverContext->sendOCSRequest('POST', 'apps/richdocuments/api/v1/document', [ 'fileId' => $fileId ]);
 	}
 
-	/**
-	 * @param null $filePath
-	 * @param null $password
-	 * @param null $host
-	 */
 	private function requestPublicDirectEditingLink($user, $token, $filePath = null, $password = null, $host = null): void {
 		// ServerContext currently does not support sending anonymous ocs requests
 		$options = $user ? [] : [ 'auth' => null ];
