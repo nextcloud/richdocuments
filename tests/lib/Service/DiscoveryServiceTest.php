@@ -19,33 +19,26 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 final class DiscoveryServiceTest extends TestCase {
-	private IClientService $clientService;
-	private ICacheFactory $cacheFactory;
-	private IAppDataFactory $appDataFactory;
-	private IAppConfig $appConfig;
-	private LoggerInterface $logger;
-	private IConfig $config;
-
 	private DiscoveryService $discoveryService;
 
 	public function setUp(): void {
 		parent::setUp();
 
-		$this->clientService = $this->createStub(IClientService::class);
-		$this->cacheFactory = $this->createStub(ICacheFactory::class);
-		$this->appDataFactory = $this->createStub(IAppDataFactory::class);
-		$this->appConfig = $this->createStub(IAppConfig::class);
-		$this->logger = $this->createStub(LoggerInterface::class);
-		$this->config = $this->createStub(IConfig::class);
+		$clientService = $this->createStub(IClientService::class);
+		$cacheFactory = $this->createStub(ICacheFactory::class);
+		$appDataFactory = $this->createStub(IAppDataFactory::class);
+		$appConfig = $this->createStub(IAppConfig::class);
+		$logger = $this->createStub(LoggerInterface::class);
+		$config = $this->createStub(IConfig::class);
 
 		$this->discoveryService = $this->getMockBuilder(DiscoveryService::class)
 			->setConstructorArgs([
-				$this->clientService,
-				$this->cacheFactory,
-				$this->appDataFactory,
-				$this->appConfig,
-				$this->logger,
-				$this->config
+				$clientService,
+				$cacheFactory,
+				$appDataFactory,
+				$appConfig,
+				$logger,
+				$config
 			])
 			->onlyMethods(['get'])
 			->getMock();

@@ -41,7 +41,6 @@ final class CachedRequestServiceTest extends TestCase {
 	private ICacheFactory&MockObject $cacheFactory;
 	private ICache&MockObject $cache;
 	private IAppDataFactory&MockObject $appDataFactory;
-	private IAppData&MockObject $appData;
 	private ISimpleFolder&MockObject $folder;
 	private ISimpleFile&MockObject $file;
 	private IAppConfig&MockObject $appConfig;
@@ -54,15 +53,15 @@ final class CachedRequestServiceTest extends TestCase {
 		$this->cacheFactory = $this->createMock(ICacheFactory::class);
 		$this->cache = $this->createMock(ICache::class);
 		$this->appDataFactory = $this->createMock(IAppDataFactory::class);
-		$this->appData = $this->createMock(IAppData::class);
+		$appData = $this->createMock(IAppData::class);
 		$this->folder = $this->createMock(ISimpleFolder::class);
 		$this->file = $this->createMock(ISimpleFile::class);
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->cacheFactory->method('createDistributed')->willReturn($this->cache);
-		$this->appDataFactory->method('get')->willReturn($this->appData);
-		$this->appData->method('getFolder')->willReturn($this->folder);
+		$this->appDataFactory->method('get')->willReturn($appData);
+		$appData->method('getFolder')->willReturn($this->folder);
 
 		$this->service = new TestCachedRequestService(
 			$this->clientService,

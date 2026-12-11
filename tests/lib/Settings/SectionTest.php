@@ -16,18 +16,17 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 final class SectionTest extends TestCase {
-	private IURLGenerator&MockObject $urlGenerator;
 	private CapabilitiesService&MockObject $capabilitiesService;
 	private Section $section;
 
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->urlGenerator = $this->createMock(IURLGenerator::class);
+		$urlGenerator = $this->createMock(IURLGenerator::class);
 		$this->capabilitiesService = $this->createMock(CapabilitiesService::class);
 
 		$this->section = new Section(
-			$this->urlGenerator,
+			$urlGenerator,
 			$this->capabilitiesService,
 		);
 	}

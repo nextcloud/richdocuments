@@ -21,29 +21,26 @@ use Psr\Log\LoggerInterface;
 
 final class RemoteServiceTest extends TestCase {
 	private AppConfig&MockObject $appConfig;
-	private IClientService&MockObject $clientService;
 	private IClient&MockObject $client;
-	private CapabilitiesService&MockObject $capabilitiesService;
-	private LoggerInterface&MockObject $logger;
 	private RemoteService $service;
 
 	protected function setUp(): void {
 		parent::setUp();
 
 		$this->appConfig = $this->createMock(AppConfig::class);
-		$this->clientService = $this->createMock(IClientService::class);
+		$clientService = $this->createMock(IClientService::class);
 		$this->client = $this->createMock(IClient::class);
-		$this->capabilitiesService = $this->createMock(CapabilitiesService::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$capabilitiesService = $this->createMock(CapabilitiesService::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
-		$this->clientService->method('newClient')
+		$clientService->method('newClient')
 			->willReturn($this->client);
 
 		$this->service = new RemoteService(
 			$this->appConfig,
-			$this->clientService,
-			$this->capabilitiesService,
-			$this->logger,
+			$clientService,
+			$capabilitiesService,
+			$logger,
 		);
 	}
 
