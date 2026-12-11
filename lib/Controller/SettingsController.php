@@ -354,7 +354,7 @@ class SettingsController extends Controller {
 			try {
 				$this->config->setUserValue($this->userId, 'richdocuments', 'documentSigningCert', $documentSigningCertInput);
 				$changedCredentials[] = 'documentSigningCert';
-			} catch (PreConditionNotMetException $e) {
+			} catch (PreConditionNotMetException) {
 				$message = $this->l10n->t('Error when saving');
 				$status = 'error';
 			}
@@ -363,7 +363,7 @@ class SettingsController extends Controller {
 			try {
 				$this->config->setUserValue($this->userId, 'richdocuments', 'documentSigningKey', $documentSigningKeyInput);
 				$changedCredentials[] = 'documentSigningKey';
-			} catch (PreConditionNotMetException $e) {
+			} catch (PreConditionNotMetException) {
 				$message = $this->l10n->t('Error when saving');
 				$status = 'error';
 			}
@@ -372,7 +372,7 @@ class SettingsController extends Controller {
 			try {
 				$this->config->setUserValue($this->userId, 'richdocuments', 'documentSigningCa', $documentSigningCaInput);
 				$changedCredentials[] = 'documentSigningCa';
-			} catch (PreConditionNotMetException $e) {
+			} catch (PreConditionNotMetException) {
 				$message = $this->l10n->t('Error when saving');
 				$status = 'error';
 			}
@@ -497,7 +497,7 @@ class SettingsController extends Controller {
 		try {
 			$response = $this->settingsService->generateIframeToken($type, $this->userId);
 			return new DataResponse($response);
-		} catch (\Exception $e) {
+		} catch (\Exception) {
 			return new DataResponse([
 				'message' => 'Settings token not generated.'
 			], Http::STATUS_INTERNAL_SERVER_ERROR);
