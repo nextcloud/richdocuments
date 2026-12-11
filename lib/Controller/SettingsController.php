@@ -251,7 +251,7 @@ class SettingsController extends Controller {
 		$watermarkSettings = $settings['watermark'];
 		foreach ($watermarkSettings as $key => $value) {
 			$fullKey = 'watermark_' . $key;
-			if (in_array($fullKey, $supportedOptions) !== true) {
+			if (!in_array($fullKey, $supportedOptions)) {
 				return new JSONResponse([
 					'status' => 'error',
 					'data' => ['message' => $this->l10n->t('Invalid config key') . ' ' . $fullKey]
