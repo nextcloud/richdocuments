@@ -5,6 +5,6 @@
 
 // Used by the Playwright workflow to merge the blob reports of all shards
 export default {
-	testDir: 'tests/playwright/e2e',
+	testDir: 'playwright/e2e',
 	reporter: [['html', { open: 'never' }]],
 }

@@ -6,7 +6,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
-	testDir: './tests/playwright/e2e',
+	testDir: './playwright/e2e',
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 1 : 0,
 	// All tests share one Nextcloud and one Collabora

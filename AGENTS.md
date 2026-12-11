@@ -20,7 +20,7 @@ PHPUnit (`composer run test:unit`) and the Cypress e2e suite need a full server 
 
 ## Playwright e2e tests
 
-The e2e tests are moving from Cypress to Playwright one spec at a time. Playwright specs live in `tests/playwright/e2e/`; when migrating a test, delete its Cypress counterpart.
+The e2e tests are moving from Cypress to Playwright one spec at a time. Playwright specs live in `playwright/e2e/`; when migrating a test, delete its Cypress counterpart.
 
 ```sh
 npx playwright install chromium   # once
