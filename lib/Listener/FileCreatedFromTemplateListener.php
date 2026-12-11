@@ -19,13 +19,13 @@ use OCP\Files\Template\FileCreatedFromTemplateEvent;
 use Psr\Log\LoggerInterface;
 
 /** @template-implements IEventListener<Event|FileCreatedFromTemplateEvent> */
-class FileCreatedFromTemplateListener implements IEventListener {
+readonly class FileCreatedFromTemplateListener implements IEventListener {
 
 	public function __construct(
-		private readonly TemplateManager $templateManager,
-		private readonly TemplateFieldService $templateFieldService,
-		private readonly CapabilitiesService $capabilitiesService,
-		private readonly LoggerInterface $logger,
+		private TemplateManager $templateManager,
+		private TemplateFieldService $templateFieldService,
+		private CapabilitiesService $capabilitiesService,
+		private LoggerInterface $logger,
 	) {
 	}
 

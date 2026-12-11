@@ -14,11 +14,11 @@ use OCA\Richdocuments\Service\SlideDeckService;
 use OCP\IL10N;
 use OCP\TaskProcessing\ISynchronousWatermarkingProvider;
 
-class SlideDeckGenerationProvider implements ISynchronousWatermarkingProvider {
+readonly class SlideDeckGenerationProvider implements ISynchronousWatermarkingProvider {
 
 	public function __construct(
-		private readonly SlideDeckService $slideDeckService,
-		private readonly IL10N $l10n,
+		private SlideDeckService $slideDeckService,
+		private IL10N $l10n,
 	) {
 	}
 

@@ -17,12 +17,12 @@ use OCP\TaskProcessing\ISynchronousWatermarkingProvider;
 use OCP\TaskProcessing\ShapeDescriptor;
 use OCP\TaskProcessing\ShapeEnumValue;
 
-class TextToDocumentProvider implements ISynchronousWatermarkingProvider {
+readonly class TextToDocumentProvider implements ISynchronousWatermarkingProvider {
 	public const DEFAULT_TARGET_FORMAT = 'docx';
 
 	public function __construct(
-		private readonly DocumentGenerationService $documentGenerationService,
-		private readonly IL10N $l,
+		private DocumentGenerationService $documentGenerationService,
+		private IL10N $l,
 	) {
 	}
 

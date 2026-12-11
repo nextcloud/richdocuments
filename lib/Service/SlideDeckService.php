@@ -24,7 +24,7 @@ use OCP\TaskProcessing\Task;
 use OCP\TaskProcessing\TaskTypes\TextToText;
 use RuntimeException;
 
-class SlideDeckService {
+readonly class SlideDeckService {
 	public const PROMPT = <<<EOF
 Draft a presentation with slides based on the following JSON.
 Replace the title, subtitle, and content with your own.
@@ -68,11 +68,11 @@ Here is the presentation text:
 EOF;
 
 	public function __construct(
-		private readonly IManager $taskProcessingManager,
-		private readonly TemplateManager $templateManager,
-		private readonly RemoteService $remoteService,
-		private readonly IConfig $config,
-		private readonly IL10N $l10n,
+		private IManager $taskProcessingManager,
+		private TemplateManager $templateManager,
+		private RemoteService $remoteService,
+		private IConfig $config,
+		private IL10N $l10n,
 	) {
 	}
 

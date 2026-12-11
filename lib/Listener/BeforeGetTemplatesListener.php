@@ -13,9 +13,9 @@ use OCP\EventDispatcher\IEventListener;
 use OCP\Files\Template\BeforeGetTemplatesEvent;
 
 /** @template-implements IEventListener<BeforeGetTemplatesEvent|Event> */
-class BeforeGetTemplatesListener implements IEventListener {
+readonly class BeforeGetTemplatesListener implements IEventListener {
 	public function __construct(
-		private readonly TemplateFieldService $templateFieldService,
+		private TemplateFieldService $templateFieldService,
 	) {
 	}
 

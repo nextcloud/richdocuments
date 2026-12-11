@@ -16,7 +16,7 @@ use OCP\EventDispatcher\IEventListener;
 use OCP\IRequest;
 
 /** @template-implements IEventListener<Event|RegisterDirectEditorEvent> */
-final class RegisterDirectEditorListener implements IEventListener {
+final readonly class RegisterDirectEditorListener implements IEventListener {
 
 	/**
 	 * Minimum mobile client version per platform that can drive the
@@ -30,8 +30,8 @@ final class RegisterDirectEditorListener implements IEventListener {
 	];
 
 	public function __construct(
-		private readonly OfficeDirectEditor $editor,
-		private readonly IRequest $request,
+		private OfficeDirectEditor $editor,
+		private IRequest $request,
 	) {
 	}
 

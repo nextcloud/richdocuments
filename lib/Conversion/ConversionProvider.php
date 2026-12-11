@@ -20,8 +20,8 @@ use OCP\IL10N;
 use OCP\L10N\IFactory;
 use Psr\Log\LoggerInterface;
 
-class ConversionProvider implements IConversionProvider {
-	private readonly IL10N $l10n;
+readonly class ConversionProvider implements IConversionProvider {
+	private IL10N $l10n;
 
 	private const MIME_TYPES = [
 		'documents' => [
@@ -53,11 +53,11 @@ class ConversionProvider implements IConversionProvider {
 	];
 
 	public function __construct(
-		private readonly RemoteService $remoteService,
-		private readonly LoggerInterface $logger,
+		private RemoteService $remoteService,
+		private LoggerInterface $logger,
 		IFactory $l10nFactory,
-		private readonly SecureViewService $secureViewService,
-		private readonly LanguageService $languageService,
+		private SecureViewService $secureViewService,
+		private LanguageService $languageService,
 	) {
 		$this->l10n = $l10nFactory->get('richdocuments');
 	}

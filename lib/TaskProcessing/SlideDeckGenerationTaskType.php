@@ -15,11 +15,11 @@ use OCP\TaskProcessing\EShapeType;
 use OCP\TaskProcessing\ITaskType;
 use OCP\TaskProcessing\ShapeDescriptor;
 
-class SlideDeckGenerationTaskType implements ITaskType {
+readonly class SlideDeckGenerationTaskType implements ITaskType {
 	public const ID = Application::APPNAME . ':slide_deck_generation';
 
 	public function __construct(
-		private readonly IL10N $l,
+		private IL10N $l,
 	) {
 	}
 

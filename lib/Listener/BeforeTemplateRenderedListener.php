@@ -16,11 +16,11 @@ use OCP\EventDispatcher\IEventListener;
 use OCP\IRequest;
 
 /** @template-implements IEventListener<BeforeTemplateRenderedEvent|Event> */
-class BeforeTemplateRenderedListener implements IEventListener {
+readonly class BeforeTemplateRenderedListener implements IEventListener {
 	public function __construct(
-		private readonly CapabilitiesService $capabilitiesService,
-		private readonly InitialStateService $initialStateService,
-		private readonly IRequest $request,
+		private CapabilitiesService $capabilitiesService,
+		private InitialStateService $initialStateService,
+		private IRequest $request,
 	) {
 	}
 

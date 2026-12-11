@@ -21,7 +21,7 @@ use OCP\TaskProcessing\Task;
 use OCP\TaskProcessing\TaskTypes\TextToText;
 use RuntimeException;
 
-class DocumentGenerationService {
+readonly class DocumentGenerationService {
 	public const TEXT_PROMPT = <<<EOF
 Generate a markdown document with titles, paragraphs, bullet points and tables if needed.
 Write the document in the same language as the description.
@@ -37,9 +37,9 @@ Here is the CSV spreadsheet description:
 EOF;
 
 	public function __construct(
-		private readonly IManager $taskProcessingManager,
-		private readonly RemoteService $remoteService,
-		private readonly IL10N $l10n,
+		private IManager $taskProcessingManager,
+		private RemoteService $remoteService,
+		private IL10N $l10n,
 	) {
 	}
 

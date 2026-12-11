@@ -20,17 +20,17 @@ use OCP\Settings\ISettings;
 use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
 
-class Admin implements ISettings {
+readonly class Admin implements ISettings {
 	public function __construct(
-		private readonly IConfig $config,
-		private readonly AppConfig $appConfig,
-		private readonly TemplateManager $manager,
-		private readonly CapabilitiesService $capabilitiesService,
-		private readonly DemoService $demoService,
-		private readonly FontService $fontService,
-		private readonly InitialStateService $initialStateService,
-		private readonly TokenManager $tokenManager,
-		private readonly ISystemTagManager $systemTagManager,
+		private IConfig $config,
+		private AppConfig $appConfig,
+		private TemplateManager $manager,
+		private CapabilitiesService $capabilitiesService,
+		private DemoService $demoService,
+		private FontService $fontService,
+		private InitialStateService $initialStateService,
+		private TokenManager $tokenManager,
+		private ISystemTagManager $systemTagManager,
 	) {
 	}
 

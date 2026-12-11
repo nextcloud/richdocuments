@@ -20,13 +20,13 @@ use OCP\IConfig;
 use OCP\IL10N;
 
 /** @template-implements IEventListener<Event|RegisterTemplateCreatorEvent> */
-class RegisterTemplateFileCreatorListener implements IEventListener {
+readonly class RegisterTemplateFileCreatorListener implements IEventListener {
 	public function __construct(
-		private readonly IL10N $l10n,
-		private readonly IConfig $config,
-		private readonly IAppManager $appManager,
-		private readonly CapabilitiesService $capabilitiesService,
-		private readonly PermissionManager $permissionManager,
+		private IL10N $l10n,
+		private IConfig $config,
+		private IAppManager $appManager,
+		private CapabilitiesService $capabilitiesService,
+		private PermissionManager $permissionManager,
 	) {
 	}
 

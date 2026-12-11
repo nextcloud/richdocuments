@@ -22,18 +22,18 @@ use OCP\ICacheFactory;
 use OCP\ITempManager;
 use Psr\Log\LoggerInterface;
 
-class TemplateFieldService {
+readonly class TemplateFieldService {
 	public function __construct(
-		private readonly IClientService $clientService,
-		private readonly CapabilitiesService $capabilitiesService,
-		private readonly AppConfig $appConfig,
-		private readonly IRootFolder $rootFolder,
-		private readonly LoggerInterface $logger,
-		private readonly ICacheFactory $cacheFactory,
-		private readonly RemoteService $remoteService,
-		private readonly ITempManager $tempManager,
-		private readonly PdfService $pdfService,
-		private readonly ?string $userId,
+		private IClientService $clientService,
+		private CapabilitiesService $capabilitiesService,
+		private AppConfig $appConfig,
+		private IRootFolder $rootFolder,
+		private LoggerInterface $logger,
+		private ICacheFactory $cacheFactory,
+		private RemoteService $remoteService,
+		private ITempManager $tempManager,
+		private PdfService $pdfService,
+		private ?string $userId,
 	) {
 	}
 

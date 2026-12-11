@@ -14,16 +14,16 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use Psr\Log\LoggerInterface;
 
-class FileTargetService {
+readonly class FileTargetService {
 
 	public function __construct(
-		private readonly RemoteService $remoteService,
-		private readonly ICacheFactory $cacheFactory,
-		private readonly IRootFolder $rootFolder,
-		private readonly LoggerInterface $logger,
-		private readonly IL10N $l10n,
-		private readonly IURLGenerator $urlGenerator,
-		private readonly ?string $userId,
+		private RemoteService $remoteService,
+		private ICacheFactory $cacheFactory,
+		private IRootFolder $rootFolder,
+		private LoggerInterface $logger,
+		private IL10N $l10n,
+		private IURLGenerator $urlGenerator,
+		private ?string $userId,
 	) {
 	}
 

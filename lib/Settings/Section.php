@@ -11,10 +11,10 @@ use OCA\Richdocuments\Service\CapabilitiesService;
 use OCP\IURLGenerator;
 use OCP\Settings\IIconSection;
 
-class Section implements IIconSection {
+readonly class Section implements IIconSection {
 	public function __construct(
-		private readonly IURLGenerator $url,
-		private readonly CapabilitiesService $capabilitites,
+		private IURLGenerator $url,
+		private CapabilitiesService $capabilitites,
 	) {
 	}
 
