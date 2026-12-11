@@ -748,8 +748,7 @@ class WopiController extends Controller {
 				return $this->refreshLock($wopi, $wopiLock);
 			case 'GET_LOCK':
 				return $this->getLock($wopi, $wopiLock);
-			case 'RENAME_FILE':
-				break; //FIXME: Move to function
+			case 'RENAME_FILE': //FIXME: Move to function
 			default:
 				break; //FIXME: Move to function and add error for unsupported method
 		}
