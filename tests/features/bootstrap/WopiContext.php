@@ -42,7 +42,7 @@ class WopiContext implements Context {
 	private $response;
 	private $currentServer;
 	private $fileId;
-	private $fileIds = [];
+	private array $fileIds = [];
 	private $wopiToken;
 	private $checkFileInfoResult;
 

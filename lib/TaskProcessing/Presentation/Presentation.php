@@ -9,10 +9,9 @@ namespace OCA\Richdocuments\TaskProcessing\Presentation;
 
 class Presentation {
 	/** @var list<ISlide> $slides */
-	private $slides = [];
+	private array $slides = [];
 
-	/** @var string $style */
-	private $style = 'security';
+	private string $style = 'security';
 
 	public function __construct() {
 	}

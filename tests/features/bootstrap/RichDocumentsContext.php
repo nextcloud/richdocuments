@@ -28,7 +28,7 @@ class RichDocumentsContext implements Context {
 	public $fileId;
 	public $wopiToken;
 	/** @var array List of opened file ids in order to compare opening accross instances */
-	private $fileIds = [];
+	private array $fileIds = [];
 	private array $redirectHistory = [];
 	/** @var array List of templates fetched for a given file type */
 	private $templates = [];

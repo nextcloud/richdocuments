@@ -13,6 +13,7 @@ use Behat\Hook\BeforeScenario;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
+use GuzzleHttp\Client;
 use JuliusHaertl\NextcloudBehat\Context\ServerContext;
 use PHPUnit\Framework\Assert;
 
@@ -26,8 +27,7 @@ class SettingsContext implements Context {
 	/** @var WopiContext */
 	private $wopiContext;
 
-	/** @var GuzzleHttp\Client */
-	private $http;
+	private ?Client $http = null;
 
 	/** @var Psr\Http\Message\ResponseInterface */
 	private $httpResponse;
