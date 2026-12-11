@@ -86,7 +86,7 @@ class CapabilitiesServiceTest extends TestCase {
 		$cache->method('get')->willReturnCallback(function () use (&$stored) {
 			return $stored;
 		});
-		$cache->method('set')->willReturnCallback(function (string $key, $value) use (&$stored) {
+		$cache->method('set')->willReturnCallback(function (string $key, $value) use (&$stored): bool {
 			$stored = $value;
 			return true;
 		});

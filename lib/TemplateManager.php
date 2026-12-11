@@ -290,7 +290,7 @@ class TemplateManager {
 		$system = $this->getSystem();
 		$user = $this->getUser();
 
-		return array_values(array_filter(array_merge($user, $system), function (File $template) use ($type) {
+		return array_values(array_filter(array_merge($user, $system), function (File $template) use ($type): bool {
 			foreach (self::$tplTypes[$type] as $mime) {
 				if ($template->getMimeType() === $mime) {
 					return true;

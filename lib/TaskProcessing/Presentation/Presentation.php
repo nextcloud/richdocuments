@@ -44,7 +44,7 @@ class Presentation {
 	 */
 	public function getSlideCommands(): array {
 		$slideCommands = array_map(
-			function (ISlide $slide) {
+			function (ISlide $slide): array {
 				return $slide->getSlideCommands();
 			},
 			$this->getSlides(),
