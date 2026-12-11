@@ -187,7 +187,7 @@ class TemplateManager {
 		return $this->flipTypes()[$mime] ?? null;
 	}
 
-	public function getEmpty($type = null) {
+	public function getEmpty($type = null): array {
 		$folder = $this->getEmptyTemplateDir();
 
 		$templateFiles = $folder->getDirectoryListing();
@@ -230,7 +230,7 @@ class TemplateManager {
 	 *
 	 * @return File[]
 	 */
-	public function getSystem($type = null) {
+	public function getSystem($type = null): array {
 		if ($this->userId === null && $this->config->getAppValue(Application::APPNAME, 'template_public', 'yes') !== 'yes') {
 			return [];
 		}
@@ -276,7 +276,7 @@ class TemplateManager {
 	/**
 	 * @return array
 	 */
-	public function getUserFormatted($type) {
+	public function getUserFormatted($type): array {
 		if ($this->userId === null) {
 			return [];
 		}
@@ -291,7 +291,7 @@ class TemplateManager {
 	 *
 	 * @return File[]
 	 */
-	public function getAll($type = 'document') {
+	public function getAll($type = 'document'): array {
 		if (!array_key_exists($type, self::$tplTypes)) {
 			return [];
 		}
@@ -309,7 +309,7 @@ class TemplateManager {
 		}));
 	}
 
-	public function getAllFormatted($type) {
+	public function getAllFormatted($type): array {
 		if (!array_key_exists($type, self::$tplTypes)) {
 			return [];
 		}
@@ -327,7 +327,7 @@ class TemplateManager {
 	 * @param string $templateFile
 	 * @return array
 	 */
-	public function add($templateName, $templateFile) {
+	public function add($templateName, $templateFile): array {
 		$folder = $this->getSystemTemplateDir();
 
 		try {
