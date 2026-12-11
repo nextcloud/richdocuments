@@ -370,7 +370,7 @@ class SettingsController extends Controller {
 	public function getJsonFontList() {
 		$files = $this->fontService->getFontFiles();
 		$etags = array_map(
-			static fn (ISimpleFile $f) => $f->getETag(),
+			static fn (ISimpleFile $f): string => $f->getETag(),
 			$files
 		);
 		$etag = md5(implode(',', $etags));

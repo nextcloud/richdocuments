@@ -432,7 +432,7 @@ class WopiControllerTest extends TestCase {
 		$this->settingsService->expects($this->once())
 			->method('uploadFile')
 			->with(
-				$this->callback(fn (SettingsUrl $url) => $url->getSettingsType() === SettingsType::UserConfig),
+				$this->callback(fn (SettingsUrl $url): bool => $url->getSettingsType() === SettingsType::UserConfig),
 				$this->anything(),
 				'alice',
 			)
