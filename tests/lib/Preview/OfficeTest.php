@@ -15,12 +15,13 @@ use OCA\Richdocuments\Preview\Office;
 use OCA\Richdocuments\Service\RemoteService;
 use OCP\Files\File;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 final class OfficeTest extends TestCase {
 	private RemoteService&MockObject $remoteService;
-	private LoggerInterface&MockObject $logger;
+	private LoggerInterface&Stub $logger;
 	private AppConfig&MockObject $appConfig;
 	private Capabilities&MockObject $capabilities;
 	private Office $provider;
@@ -29,7 +30,7 @@ final class OfficeTest extends TestCase {
 		parent::setUp();
 
 		$this->remoteService = $this->createMock(RemoteService::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->logger = $this->createStub(LoggerInterface::class);
 		$this->appConfig = $this->createMock(AppConfig::class);
 		$this->capabilities = $this->createMock(Capabilities::class);
 		$this->capabilities->method('getCapabilities')->willReturn(['richdocuments' => []]);
