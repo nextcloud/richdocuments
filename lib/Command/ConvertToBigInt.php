@@ -30,7 +30,7 @@ class ConvertToBigInt extends Command {
 			->setDescription('Convert the ID columns of the richdocuments tables to BigInt');
 	}
 
-	protected function getColumnsByTable() {
+	protected function getColumnsByTable(): array {
 		return [
 			'richdocuments_wopi' => ['id', 'fileid', 'template_id', 'template_destination', 'expiry'],
 			'richdocuments_direct' => ['id', 'fileid', 'template_id', 'template_destination', 'timestamp'],
