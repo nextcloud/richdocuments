@@ -129,7 +129,7 @@ class SecureViewWrapper extends Wrapper {
 	}
 
 	private function checkSourceAndTarget(string $source, string $target, ?IStorage $sourceStorage = null): void {
-		if ($this->secureViewService->shouldSecure($source, $sourceStorage ?? $this, $sourceStorage !== null)
+		if ($this->secureViewService->shouldSecure($source, $sourceStorage ?? $this, $sourceStorage instanceof IStorage)
 			&& !$this->secureViewService->shouldSecure($target, $this)
 		) {
 			throw new ForbiddenException('Download blocked due the secure view policy. The source requires secure view that the target cannot offer.', false);

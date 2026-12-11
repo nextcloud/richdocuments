@@ -123,12 +123,7 @@ class CapabilitiesService extends CachedRequestService {
 		if ($this->appManager->isEnabledForUser('officeonline')) {
 			return true;
 		}
-
-		if ($this->appManager->isEnabledForUser('onlyoffice')) {
-			return true;
-		}
-
-		return false;
+		return (bool) $this->appManager->isEnabledForUser('onlyoffice');
 	}
 
 	public function getCapabilitiesEndpoint(): ?string {

@@ -76,7 +76,7 @@ abstract class AbstractOfficeCreator extends ACreateFromTemplate {
 	#[\Override]
 	public function create(File $file, ?string $creatorId = null, ?string $templateId = null): void {
 		$templateFile = null;
-		if ($templateId !== null && $templateId !== '' && $templateId !== 'empty' && ctype_digit($templateId)) {
+		if (!in_array($templateId, [null, '', 'empty'], true) && ctype_digit($templateId)) {
 			try {
 				$templateFile = $this->templateManager->get((int)$templateId);
 			} catch (\Throwable) {

@@ -70,7 +70,7 @@ class SettingsController extends Controller {
 		private readonly FontService $fontService,
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
-		private readonly IURLGenerator $urlGenerator,
+		IURLGenerator $urlGenerator,
 		private readonly WopiMapper $wopiMapper,
 		private readonly PermissionManager $permissionManager,
 		private readonly ?string $userId,
