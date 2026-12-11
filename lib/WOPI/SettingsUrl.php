@@ -60,8 +60,6 @@ class SettingsUrl {
 
 	/**
 	 * Get the setting type from the URL.
-	 *
-	 * @return string
 	 */
 	public function getType(): string {
 		return $this->type;
@@ -69,8 +67,6 @@ class SettingsUrl {
 
 	/**
 	 * Get the setting category from the URL.
-	 *
-	 * @return string
 	 */
 	public function getCategory(): string {
 		return $this->category;
@@ -78,8 +74,6 @@ class SettingsUrl {
 
 	/**
 	 * Get the original filename from the URL.
-	 *
-	 * @return string
 	 */
 	public function getFileName(): string {
 		return $this->fileName;
@@ -87,8 +81,6 @@ class SettingsUrl {
 
 	/**
 	 * Get the raw URL.
-	 *
-	 * @return string
 	 */
 	public function getRawUrl(): string {
 		return $this->rawUrl;
@@ -96,8 +88,6 @@ class SettingsUrl {
 
 	/**
 	 * The setting type this URL addresses, or null when it names no supported type.
-	 *
-	 * @return SettingsType|null
 	 */
 	public function getSettingsType(): ?SettingsType {
 		return SettingsType::tryFrom($this->getType());

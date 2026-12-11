@@ -39,9 +39,6 @@ class TextToDocumentTaskType implements ITaskType {
 		return $this->l->t('Generate an Office text document from a prompt');
 	}
 
-	/**
-	 * @return string
-	 */
 	#[\Override]
 	public function getId(): string {
 		return self::ID;

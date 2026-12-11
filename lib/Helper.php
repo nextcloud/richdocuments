@@ -27,7 +27,6 @@ class Helper {
 	}
 
 	/**
-	 * @param string $fileId
 	 * @return array
 	 * @throws \Exception
 	 */

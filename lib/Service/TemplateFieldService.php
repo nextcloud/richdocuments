@@ -38,7 +38,6 @@ class TemplateFieldService {
 	}
 
 	/**
-	 * @param Node|int $file
 	 * @return Field[]
 	 * @throws NotFoundException
 	 */
@@ -118,7 +117,6 @@ class TemplateFieldService {
 	}
 
 	/**
-	 * @param Node|int $file
 	 * @param array<string, array{content: string}> $fields
 	 * @return string|resource
 	 */

@@ -950,7 +950,6 @@ class WopiController extends Controller {
 	/**
 	 * Retry operation if a LockedException occurred
 	 * Other exceptions will still be thrown
-	 * @param callable $operation
 	 * @throws LockedException
 	 * @throws GenericFileException
 	 */
@@ -971,7 +970,6 @@ class WopiController extends Controller {
 	}
 
 	/**
-	 * @param Wopi $wopi
 	 * @return File|Folder|Node|null
 	 * @throws NotFoundException
 	 * @throws ShareNotFound

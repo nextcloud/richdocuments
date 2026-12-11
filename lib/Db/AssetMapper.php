@@ -27,8 +27,6 @@ class AssetMapper extends QBMapper {
 	}
 
 	/**
-	 * @param $uid
-	 * @param $fileid
 	 * @return Asset
 	 */
 	public function newAsset($uid, $fileid) {

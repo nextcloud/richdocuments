@@ -215,8 +215,6 @@ class DirectContext implements Context {
 	}
 
 	/**
-	 * @param $user
-	 * @param $token
 	 * @param null $filePath
 	 * @param null $password
 	 * @param null $host

@@ -61,8 +61,6 @@ class UserScopeService {
 	 *
 	 * This is required for versioning/activity as the legacy filesystem hooks
 	 * are not emitted if filesystem operations are executed though \OCP\Files\Node\File
-	 *
-	 * @param string $owner
 	 */
 	public function setFilesystemScope(string $owner): void {
 		OC_Util::tearDownFS();

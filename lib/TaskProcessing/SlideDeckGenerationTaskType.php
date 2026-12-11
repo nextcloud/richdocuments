@@ -39,9 +39,6 @@ class SlideDeckGenerationTaskType implements ITaskType {
 		return $this->l->t('Generate a slide deck from a presentation script');
 	}
 
-	/**
-	 * @return string
-	 */
 	#[\Override]
 	public function getId(): string {
 		return self::ID;
