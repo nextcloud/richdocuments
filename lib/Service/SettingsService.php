@@ -30,8 +30,6 @@ use OCP\IURLGenerator;
  * and "user-specific" files stored via IAppData.
  */
 class SettingsService {
-	private const INVALIDATE_FILE_LIST_CACHE_AFTER_SECONDS = 3600;
-
 	/**
 	 * @var \OCP\ICache
 	 */
