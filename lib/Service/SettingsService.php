@@ -116,12 +116,10 @@ class SettingsService {
 
 		$files = $categoryFolder->getDirectoryListing();
 
-		return array_map(function (ISimpleFile $file) use ($type, $category, $token): array {
-			return [
-				'stamp' => $file->getETag(),
-				'uri' => $this->generateFileUri($type, $category, $file->getName(), $token),
-			];
-		}, $files);
+		return array_map(fn (ISimpleFile $file): array => [
+			'stamp' => $file->getETag(),
+			'uri' => $this->generateFileUri($type, $category, $file->getName(), $token),
+		], $files);
 	}
 
 	/**
@@ -173,13 +171,11 @@ class SettingsService {
 		$this->templateManager->setUserId($userId);
 		$templates = array_filter(
 			$type === 'systemconfig' ? $this->templateManager->getSystem('presentation') : $this->templateManager->getUser('presentation'),
-			function ($template): bool {
-				return in_array(
-					$template->getMimeType(),
-					self::SUPPORTED_PRESENTATION_MIMES,
-					true
-				);
-			}
+			fn ($template): bool => in_array(
+				$template->getMimeType(),
+				self::SUPPORTED_PRESENTATION_MIMES,
+				true
+			)
 		);
 
 		$result = [];
