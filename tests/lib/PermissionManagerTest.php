@@ -10,6 +10,8 @@ namespace Tests\Richdocuments;
 use OCA\Richdocuments\AppConfig;
 use OCA\Richdocuments\Capabilities;
 use OCA\Richdocuments\PermissionManager;
+use OCP\Constants;
+use OCP\Files\Cache\ICacheEntry;
 use OCP\Files\Node;
 use OCP\IConfig;
 use OCP\IGroupManager;
@@ -163,7 +165,7 @@ class PermissionManagerTest extends TestCase {
 		$this->systemTagMapper->expects($this->once())->method('getTagIdsForObjects')->willReturn(['testFileId' => $objectTagIds]);
 		$this->appConfig->expects($this->once())->method('getAppValueArray')->willReturn($watermarkTagIds);
 
-		$result = $this->permissionManager->shouldWatermark($node, $userId, $share);
+		$result = $this->permissionManager->shouldWatermarkByNode($node, $userId, $share);
 
 		$this->assertTrue($result);
 	}
@@ -191,7 +193,7 @@ class PermissionManagerTest extends TestCase {
 		$this->systemTagMapper->expects($this->once())->method('getTagIdsForObjects')->willReturn(['testFileId' => $objectTagIds]);
 		$this->appConfig->expects($this->once())->method('getAppValueArray')->willReturn($watermarkTagIds);
 
-		$result = $this->permissionManager->shouldWatermark($node, $userId, null);
+		$result = $this->permissionManager->shouldWatermarkByNode($node, $userId, null);
 
 		$this->assertTrue($result);
 	}
@@ -215,16 +217,86 @@ class PermissionManagerTest extends TestCase {
 				[AppConfig::WATERMARK_APP_NAMESPACE, 'watermark_linkTags', 'no', 'no'],
 				[AppConfig::WATERMARK_APP_NAMESPACE, 'watermark_shareTalkPublic', 'no', 'yes'],
 			]);
-		$result = $this->permissionManager->shouldWatermark($node, $userId, $share);
+		$result = $this->permissionManager->shouldWatermarkByNode($node, $userId, $share);
 
 		$this->assertTrue($result);
+	}
+
+	public function testShouldWatermarkCacheEntry(): void {
+		$cacheEntry = $this->createCacheEntryMock();
+		$share = $this->createShareMock(IShare::TYPE_ROOM);
+		$userId = null;
+
+		$this->appConfig->expects($this->any())
+			->method('getMimeTypes')
+			->willReturn(Capabilities::MIMETYPES);
+
+		$this->config
+			->method('getAppValue')
+			->willReturnMap([
+				[AppConfig::WATERMARK_APP_NAMESPACE, 'watermark_enabled', 'no', 'yes'],
+				[AppConfig::WATERMARK_APP_NAMESPACE, 'watermark_linkAll', 'no', 'no'],
+				[AppConfig::WATERMARK_APP_NAMESPACE, 'watermark_linkRead', 'no', 'no'],
+				[AppConfig::WATERMARK_APP_NAMESPACE, 'watermark_linkSecure', 'no', 'no'],
+				[AppConfig::WATERMARK_APP_NAMESPACE, 'watermark_linkTags', 'no', 'no'],
+				[AppConfig::WATERMARK_APP_NAMESPACE, 'watermark_shareTalkPublic', 'no', 'yes'],
+			]);
+		$result = $this->permissionManager->shouldWatermarkByCacheEntry($cacheEntry, $userId, $share);
+
+		$this->assertTrue($result);
+	}
+
+	public static function dataShouldWatermarkOptionShareAll(): array {
+		return [
+			'owner opens own file' => ['alice', 'alice', false],
+			'other user opens shared file' => ['alice', 'bob', true],
+			'public access' => ['alice', null, true],
+			'no owner' => [null, 'bob', true],
+		];
+	}
+
+	/** @dataProvider dataShouldWatermarkOptionShareAll */
+	public function testShouldWatermarkOptionShareAll(?string $ownerId, ?string $userId, bool $expected): void {
+		$owner = null;
+		if ($ownerId !== null) {
+			$owner = $this->createMock(IUser::class);
+			$owner->method('getUID')->willReturn($ownerId);
+		}
+		$node = $this->createMock(Node::class);
+		$node->method('getMimetype')->willReturn('application/vnd.oasis.opendocument.spreadsheet');
+		$node->method('getId')->willReturn(42);
+		$node->method('isUpdateable')->willReturn(true);
+		$node->method('getOwner')->willReturn($owner);
+
+		$this->appConfig->method('getMimeTypes')->willReturn(Capabilities::MIMETYPES);
+		$this->config
+			->method('getAppValue')
+			->willReturnCallback(fn (string $app, string $key, string $default) => match ($key) {
+				'watermark_enabled', 'watermark_shareAll' => 'yes',
+				default => 'no',
+			});
+		$this->systemTagMapper->expects($this->never())->method('getTagIdsForObjects');
+		$this->groupManager->expects($this->never())->method('isInGroup');
+
+		$this->assertSame($expected, $this->permissionManager->shouldWatermarkByNode($node, $userId));
+		$this->assertSame($expected, $this->permissionManager->shouldWatermarkByCacheEntry(
+			$this->createCacheEntryMock(Constants::PERMISSION_ALL), $userId, null, $ownerId
+		));
 	}
 
 	private function createNodeMock(): Node {
 		$node = $this->createMock(Node::class);
 		$node->expects($this->any())->method('getMimetype')->willReturn('application/vnd.oasis.opendocument.spreadsheet');
-		$node->expects($this->any())->method('getId')->willReturn('testFileId');
+		$node->expects($this->any())->method('getId')->willReturn(42);
 		$node->expects($this->any())->method('isUpdateable')->willReturn(false);
+		return $node;
+	}
+
+	private function createCacheEntryMock(int $permissions = Constants::PERMISSION_READ): ICacheEntry {
+		$node = $this->createMock(ICacheEntry::class);
+		$node->expects($this->any())->method('getMimetype')->willReturn('application/vnd.oasis.opendocument.spreadsheet');
+		$node->expects($this->any())->method('getId')->willReturn(42);
+		$node->expects($this->any())->method('getPermissions')->willReturn($permissions);
 		return $node;
 	}
 

@@ -164,6 +164,7 @@ class WopiControllerTest extends TestCase {
 	 */
 	private function givenReadableFile(bool $watermarked = false): void {
 		$file = $this->createMock(File::class);
+		$file->method('getId')->willReturn(1);
 		$file->method('getSize')->willReturn(1024);
 		$file->method('fopen')->willReturnCallback(function () {
 			$this->fileOpenCount++;
