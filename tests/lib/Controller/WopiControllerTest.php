@@ -47,7 +47,7 @@ use OCP\SystemTag\ISystemTagObjectMapper;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class WopiControllerTest extends TestCase {
+final class WopiControllerTest extends TestCase {
 	private const array UPLOAD_RESULT = ['stamp' => 'etag', 'uri' => 'https://localhost/file'];
 	private const string DOCUMENT_MIMETYPE = 'application/vnd.oasis.opendocument.text';
 
@@ -432,7 +432,10 @@ class WopiControllerTest extends TestCase {
 		$this->settingsService->expects($this->once())
 			->method('uploadFile')
 			->with(
-				$this->callback(fn (SettingsUrl $url): bool => $url->getSettingsType() === SettingsType::UserConfig),
+				$this->callback(function (SettingsUrl $url): bool {
+					$this->assertSame(SettingsType::UserConfig, $url->getSettingsType());
+					return true;
+				}),
 				$this->anything(),
 				'alice',
 			)
@@ -543,10 +546,8 @@ class WopiControllerTest extends TestCase {
 	/**
 	 * The access token is handed to the browser too, so under secure view it must not
 	 * serve contents to the token holder's own browser.
-	 *
-	 * @test
 	 */
-	public function getFileRefusesSecureViewForABrowserRequest(): void {
+	public function testGetFileRefusesSecureViewForABrowserRequest(): void {
 		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice', hideDownload: true);
 		$this->givenReadableFile();
 		$this->givenBrowserRequest();
@@ -556,10 +557,8 @@ class WopiControllerTest extends TestCase {
 
 	/**
 	 * The range branch reads the document through a separate code path.
-	 *
-	 * @test
 	 */
-	public function getFileRefusesSecureViewForABrowserRangeRequest(): void {
+	public function testGetFileRefusesSecureViewForABrowserRangeRequest(): void {
 		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice', hideDownload: true);
 		$this->givenReadableFile();
 		$this->givenBrowserRequest(range: 'bytes=0-1023');
@@ -570,10 +569,8 @@ class WopiControllerTest extends TestCase {
 	/**
 	 * Secure view is reached through the token or through the watermark configuration,
 	 * and both have to be answered the same way.
-	 *
-	 * @test
 	 */
-	public function getFileRefusesAWatermarkedFileForABrowserRequest(): void {
+	public function testGetFileRefusesAWatermarkedFileForABrowserRequest(): void {
 		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice');
 		$this->givenReadableFile(watermarked: true);
 		$this->givenBrowserRequest();
@@ -583,10 +580,8 @@ class WopiControllerTest extends TestCase {
 
 	/**
 	 * A public link visitor holds nothing but the token.
-	 *
-	 * @test
 	 */
-	public function getFileRefusesSecureViewForAnUnauthenticatedVisitor(): void {
+	public function testGetFileRefusesSecureViewForAnUnauthenticatedVisitor(): void {
 		$this->givenToken(Wopi::TOKEN_TYPE_GUEST, null, hideDownload: true);
 		$this->givenReadableFile();
 		$this->givenBrowserRequest();
@@ -597,10 +592,8 @@ class WopiControllerTest extends TestCase {
 	/**
 	 * Stock CODE publishes no proof key and configures no allow list, so no request can
 	 * be trusted and only the header shape is left to go by.
-	 *
-	 * @test
 	 */
-	public function getFileServesSecureViewToTheEditorWhenNoRequestCanBeTrusted(): void {
+	public function testGetFileServesSecureViewToTheEditorWhenNoRequestCanBeTrusted(): void {
 		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice', hideDownload: true);
 		$this->givenReadableFile();
 		$this->wopiMiddleware->method('isTrustedWopiServer')->willReturn(false);
@@ -610,10 +603,8 @@ class WopiControllerTest extends TestCase {
 
 	/**
 	 * A proven Collabora request is served whatever headers it carries.
-	 *
-	 * @test
 	 */
-	public function getFileServesSecureViewToAVerifiedWopiServer(): void {
+	public function testGetFileServesSecureViewToAVerifiedWopiServer(): void {
 		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice', hideDownload: true);
 		$this->givenReadableFile();
 		$this->givenBrowserRequest();
@@ -625,10 +616,8 @@ class WopiControllerTest extends TestCase {
 	/**
 	 * A file that is not in secure view carries no download restriction, so the browser
 	 * of the token holder may read it.
-	 *
-	 * @test
 	 */
-	public function getFileServesAFileThatIsNotInSecureView(): void {
+	public function testGetFileServesAFileThatIsNotInSecureView(): void {
 		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice');
 		$this->givenReadableFile();
 		$this->givenBrowserRequest();

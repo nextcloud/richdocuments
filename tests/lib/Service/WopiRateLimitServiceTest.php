@@ -16,7 +16,7 @@ use OCP\Security\RateLimiting\IRateLimitExceededException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-class WopiRateLimitServiceTest extends TestCase {
+final class WopiRateLimitServiceTest extends TestCase {
 	private ILimiter&MockObject $limiter;
 	private IRequest&MockObject $request;
 	private WopiRateLimitService $service;
@@ -56,8 +56,7 @@ class WopiRateLimitServiceTest extends TestCase {
 		$wopi = $this->createWopiMock();
 		$this->request->method('getRemoteAddress')->willReturn('127.0.0.1');
 
-		$exception = $this->createMock(IRateLimitExceededException::class);
-		$this->limiter->method('registerAnonRequest')->willThrowException($exception);
+		$this->limiter->method('registerAnonRequest')->willThrowException($this->createMock(IRateLimitExceededException::class));
 
 		$this->expectException(IRateLimitExceededException::class);
 		$this->service->registerRequest($wopi, 'checkFileInfo');

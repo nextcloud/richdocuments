@@ -20,7 +20,7 @@ use OCP\IConfig;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 
-class RegisterTemplateFileCreatorListenerTest extends TestCase {
+final class RegisterTemplateFileCreatorListenerTest extends TestCase {
 	private $l10n;
 	private $config;
 	private $appManager;
@@ -46,9 +46,8 @@ class RegisterTemplateFileCreatorListenerTest extends TestCase {
 			$this->capabilitiesService,
 			$this->permissionManager
 		);
-		$event = $this->createMock(Event::class);
 		$this->templateManager->expects($this->never())->method('registerTemplateFileCreator');
-		$listener->handle($event);
+		$listener->handle($this->createStub(Event::class));
 	}
 
 	public function testHandleDoesNotRegisterIfPermissionOrCapabilitiesMissing(): void {

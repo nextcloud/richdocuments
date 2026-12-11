@@ -16,21 +16,20 @@ use OCP\L10N\IFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-class LanguageServiceTest extends TestCase {
-	private IFactory&MockObject $l10nFactory;
+final class LanguageServiceTest extends TestCase {
 	private IL10N&MockObject $l10n;
 	private LanguageService $service;
 
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->l10nFactory = $this->createMock(IFactory::class);
+		$l10nFactory = $this->createMock(IFactory::class);
 		$this->l10n = $this->createMock(IL10N::class);
-		$this->l10nFactory->method('get')
+		$l10nFactory->method('get')
 			->with(Application::APPNAME)
 			->willReturn($this->l10n);
 
-		$this->service = new LanguageService($this->l10nFactory);
+		$this->service = new LanguageService($l10nFactory);
 	}
 
 	public static function languageProvider(): array {

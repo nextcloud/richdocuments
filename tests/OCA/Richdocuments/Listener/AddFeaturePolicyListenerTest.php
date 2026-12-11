@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SPDX-FileCopyrightText: 2023 Nextcloud GmbH and Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -9,11 +11,12 @@ namespace OCA\Richdocuments\Listener;
 
 use OC\Security\FeaturePolicy\FeaturePolicyManager;
 use OCA\Richdocuments\AppConfig;
+use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 
-class AddFeaturePolicyListenerTest extends TestCase {
+final class AddFeaturePolicyListenerTest extends TestCase {
 	private AddFeaturePolicyListener $featurePolicyListener;
 
 	public function setUp(): void {
@@ -52,7 +55,7 @@ class AddFeaturePolicyListenerTest extends TestCase {
 		$eventDispatcher = $this->createMock(IEventDispatcher::class);
 		$eventDispatcher->expects(self::once())
 			->method('dispatchTyped')
-			->willReturnCallback(function ($event): void {
+			->willReturnCallback(function (Event $event): void {
 				$this->featurePolicyListener->handle($event);
 			});
 		$manager = new FeaturePolicyManager($eventDispatcher);

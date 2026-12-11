@@ -22,7 +22,7 @@ use OCP\SetupCheck\SetupResult;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class CollaboraUpdateTest extends TestCase {
+final class CollaboraUpdateTest extends TestCase {
 	public static function dataRun(): array {
 		return [
 			'not configured' => [null, true, '{"coolwsd_version":"25.04.2"}', SetupResult::SUCCESS],

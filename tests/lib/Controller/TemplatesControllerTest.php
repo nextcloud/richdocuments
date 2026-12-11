@@ -20,7 +20,7 @@ use OCP\Util;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class TemplatesControllerTest extends TestCase {
+final class TemplatesControllerTest extends TestCase {
 	private IRequest $request;
 	private IL10N $l10n;
 	private TemplateManager $manager;

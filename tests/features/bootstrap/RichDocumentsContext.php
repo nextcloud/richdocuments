@@ -103,8 +103,8 @@ class RichDocumentsContext implements Context {
 		if ($isVisible) {
 			Assert::assertTrue(!isset($fileInfo[$hideDownloadProperty]) || $fileInfo[$hideDownloadProperty] === 'false');
 		} else {
-			Assert::assertTrue(isset($fileInfo[$hideDownloadProperty]), 'property is not set');
-			Assert::assertTrue($fileInfo[$hideDownloadProperty] === 'true', 'property is not true');
+			Assert::assertArrayHasKey($hideDownloadProperty, $fileInfo, 'property is not set');
+			Assert::assertSame('true', $fileInfo[$hideDownloadProperty], 'property is not true');
 			Assert::assertTrue(isset($fileInfo[$hideDownloadProperty]) && $fileInfo[$hideDownloadProperty] === 'true');
 		}
 	}

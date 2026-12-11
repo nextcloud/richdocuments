@@ -21,7 +21,7 @@ use OCP\Security\ITrustedDomainHelper;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class FederationServiceTest extends TestCase {
+final class FederationServiceTest extends TestCase {
 	public const NEXTCLOUD_ADDRESS = 'https://nextcloud.local';
 	public const COLLABORA_ADDRESS = 'https://collabora.local';
 
@@ -50,10 +50,9 @@ class FederationServiceTest extends TestCase {
 	}
 
 	/**
-	 * @test
 	 * @testdox returns own instance's Collabora URL
 	 */
-	public function getRemoteCollaboraURLFromOwnInstance(): void {
+	public function testGetRemoteCollaboraURLFromOwnInstance(): void {
 		// Ensure that trusted domains can be used for federated editing
 		$this->appConfig->method('isTrustedDomainAllowedForFederation')
 			->willReturn(true);

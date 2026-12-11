@@ -23,7 +23,7 @@ use Sabre\DAV\Exception\Forbidden;
 use Sabre\DAV\Server;
 use Sabre\DAV\Tree;
 
-class SecureViewPluginTest extends TestCase {
+final class SecureViewPluginTest extends TestCase {
 	private SecureViewService&MockObject $secureViewService;
 	private Server $server;
 	private FileNode $source;

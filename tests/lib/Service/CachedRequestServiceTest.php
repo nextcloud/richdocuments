@@ -24,6 +24,7 @@ use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\Lock\LockedException;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -36,33 +37,32 @@ class TestCachedRequestService extends CachedRequestService {
 	}
 }
 
-class CachedRequestServiceTest extends TestCase {
-	private IClientService&MockObject $clientService;
+final class CachedRequestServiceTest extends TestCase {
+	private IClientService&Stub $clientService;
 	private ICacheFactory&MockObject $cacheFactory;
 	private ICache&MockObject $cache;
 	private IAppDataFactory&MockObject $appDataFactory;
-	private IAppData&MockObject $appData;
 	private ISimpleFolder&MockObject $folder;
 	private ISimpleFile&MockObject $file;
-	private IAppConfig&MockObject $appConfig;
+	private IAppConfig&Stub $appConfig;
 	private LoggerInterface&MockObject $logger;
 	private TestCachedRequestService $service;
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->clientService = $this->createMock(IClientService::class);
+		$this->clientService = $this->createStub(IClientService::class);
 		$this->cacheFactory = $this->createMock(ICacheFactory::class);
 		$this->cache = $this->createMock(ICache::class);
 		$this->appDataFactory = $this->createMock(IAppDataFactory::class);
-		$this->appData = $this->createMock(IAppData::class);
+		$appData = $this->createMock(IAppData::class);
 		$this->folder = $this->createMock(ISimpleFolder::class);
 		$this->file = $this->createMock(ISimpleFile::class);
-		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->appConfig = $this->createStub(IAppConfig::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->cacheFactory->method('createDistributed')->willReturn($this->cache);
-		$this->appDataFactory->method('get')->willReturn($this->appData);
-		$this->appData->method('getFolder')->willReturn($this->folder);
+		$this->appDataFactory->method('get')->willReturn($appData);
+		$appData->method('getFolder')->willReturn($this->folder);
 
 		$this->service = new TestCachedRequestService(
 			$this->clientService,

@@ -28,39 +28,28 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class CapabilitiesServiceTest extends TestCase {
-	private IClientService&MockObject $clientService;
-	private ICacheFactory&MockObject $cacheFactory;
+final class CapabilitiesServiceTest extends TestCase {
 	private ICache&MockObject $cache;
-	private IAppDataFactory&MockObject $appDataFactory;
-	private IAppConfig&MockObject $appConfig;
-	private LoggerInterface&MockObject $logger;
 	private IConfig&MockObject $config;
-	private IAppManager&MockObject $appManager;
 	private CapabilitiesService $service;
 
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->clientService = $this->createMock(IClientService::class);
-		$this->cacheFactory = $this->createMock(ICacheFactory::class);
+		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$this->cache = $this->createMock(ICache::class);
-		$this->appDataFactory = $this->createMock(IAppDataFactory::class);
-		$this->appConfig = $this->createMock(IAppConfig::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->config = $this->createMock(IConfig::class);
-		$this->appManager = $this->createMock(IAppManager::class);
 
-		$this->cacheFactory->method('createDistributed')->willReturn($this->cache);
+		$cacheFactory->method('createDistributed')->willReturn($this->cache);
 
 		$this->service = new CapabilitiesService(
-			$this->clientService,
-			$this->cacheFactory,
-			$this->appDataFactory,
-			$this->appConfig,
-			$this->logger,
+			$this->createMock(IClientService::class),
+			$cacheFactory,
+			$this->createMock(IAppDataFactory::class),
+			$this->createMock(IAppConfig::class),
+			$this->createMock(LoggerInterface::class),
 			$this->config,
-			$this->appManager,
+			$this->createMock(IAppManager::class),
 		);
 	}
 

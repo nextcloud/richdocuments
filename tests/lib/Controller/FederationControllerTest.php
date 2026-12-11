@@ -26,7 +26,7 @@ use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class FederationControllerTest extends TestCase {
+final class FederationControllerTest extends TestCase {
 	private FederationController $controller;
 	private WopiMapper $wopiMapper;
 	private IUserManager $userManager;
@@ -77,10 +77,7 @@ class FederationControllerTest extends TestCase {
 		$this->controller->remoteWopiToken('some-token');
 	}
 
-	/**
-	 * @test
-	 */
-	public function remoteWopiTokenThrowsForbiddenForUntrustedServer(): void {
+	public function testRemoteWopiTokenThrowsForbiddenForUntrustedServer(): void {
 		$wopi = $this->makeGuestWopi('http://evil.example.com/', 'dummy');
 		$this->wopiMapper->method('getWopiForToken')->willReturn($wopi);
 		$this->federationService->method('isTrustedRemote')->with('http://evil.example.com/')->willReturn(false);
@@ -90,10 +87,7 @@ class FederationControllerTest extends TestCase {
 		$this->controller->remoteWopiToken('some-token');
 	}
 
-	/**
-	 * @test
-	 */
-	public function remoteWopiTokenMakesHttpPostForTrustedServer(): void {
+	public function testRemoteWopiTokenMakesHttpPostForTrustedServer(): void {
 		$wopi = $this->makeGuestWopi('http://trusted.example.com/', 'real-token');
 		$this->wopiMapper->method('getWopiForToken')->willReturn($wopi);
 		$this->federationService->method('isTrustedRemote')->with('http://trusted.example.com/')->willReturn(true);
@@ -147,10 +141,7 @@ class FederationControllerTest extends TestCase {
 		$this->assertFalse($data['hideDownload']);
 	}
 
-	/**
-	 * @test
-	 */
-	public function initiatorUserReturnsTheUserDetailsOfTheInitiator(): void {
+	public function testInitiatorUserReturnsTheUserDetailsOfTheInitiator(): void {
 		$wopi = Wopi::fromParams([
 			'tokenType' => Wopi::TOKEN_TYPE_INITIATOR,
 			'editorUid' => 'user1',
@@ -183,10 +174,7 @@ class FederationControllerTest extends TestCase {
 		$this->assertSame('http://localhost/avatar/user1/64', $data['avatar']);
 	}
 
-	/**
-	 * @test
-	 */
-	public function initiatorUserReturnsGuestDetailsForATokenWithoutAUser(): void {
+	public function testInitiatorUserReturnsGuestDetailsForATokenWithoutAUser(): void {
 		$wopi = Wopi::fromParams([
 			'tokenType' => Wopi::TOKEN_TYPE_INITIATOR,
 			'editorUid' => null,
@@ -207,10 +195,7 @@ class FederationControllerTest extends TestCase {
 		$this->assertNull($data['avatar']);
 	}
 
-	/**
-	 * @test
-	 */
-	public function initiatorUserReturnsAnEmptyDisplayNameForAnUnnamedGuest(): void {
+	public function testInitiatorUserReturnsAnEmptyDisplayNameForAnUnnamedGuest(): void {
 		$wopi = Wopi::fromParams([
 			'tokenType' => Wopi::TOKEN_TYPE_INITIATOR,
 			'editorUid' => null,

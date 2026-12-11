@@ -15,19 +15,17 @@ use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-class SectionTest extends TestCase {
-	private IURLGenerator&MockObject $urlGenerator;
+final class SectionTest extends TestCase {
 	private CapabilitiesService&MockObject $capabilitiesService;
 	private Section $section;
 
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->urlGenerator = $this->createMock(IURLGenerator::class);
 		$this->capabilitiesService = $this->createMock(CapabilitiesService::class);
 
 		$this->section = new Section(
-			$this->urlGenerator,
+			$this->createMock(IURLGenerator::class),
 			$this->capabilitiesService,
 		);
 	}

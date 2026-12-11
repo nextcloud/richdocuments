@@ -29,7 +29,7 @@ use OCP\Share\IShare;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class OCSControllerTest extends TestCase {
+final class OCSControllerTest extends TestCase {
 	private OCSController $controller;
 	private FederationService $federationService;
 	private IShareManager $shareManager;
@@ -73,10 +73,7 @@ class OCSControllerTest extends TestCase {
 		return $share;
 	}
 
-	/**
-	 * @test
-	 */
-	public function createPublicFromInitiatorBlocksUntrustedServer(): void {
+	public function testCreatePublicFromInitiatorBlocksUntrustedServer(): void {
 		$this->shareManager->method('getShareByToken')->willReturn($this->makeShare());
 		$this->federationService->method('isTrustedRemote')->with('http://evil.example.com/')->willReturn(false);
 		$this->directMapper->expects($this->never())->method('newDirect');
@@ -90,10 +87,7 @@ class OCSControllerTest extends TestCase {
 		$this->assertEquals(Http::STATUS_FORBIDDEN, $response->getStatus());
 	}
 
-	/**
-	 * @test
-	 */
-	public function createPublicFromInitiatorAllowsTrustedServer(): void {
+	public function testCreatePublicFromInitiatorAllowsTrustedServer(): void {
 		$this->shareManager->method('getShareByToken')->willReturn($this->makeShare());
 		$this->federationService->method('isTrustedRemote')->with('http://trusted.example.com/')->willReturn(true);
 
