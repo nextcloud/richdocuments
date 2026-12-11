@@ -439,7 +439,7 @@ class TemplateManager {
 		];
 	}
 
-	public function isTemplate($fileId) {
+	public function isTemplate($fileId): bool {
 		$empty = $this->getEmpty();
 		$system = $this->getSystem();
 		$user = $this->getUser();
@@ -466,7 +466,7 @@ class TemplateManager {
 		];
 	}
 
-	public function isValidTemplateMime($mime, $type = null) {
+	public function isValidTemplateMime($mime, $type = null): bool {
 		if ($type === null) {
 			$allMimes = array_merge(self::$tplTypes['document'], self::$tplTypes['spreadsheet'], self::$tplTypes['presentation'], self::$tplTypes['drawing']);
 			if (!in_array($mime, $allMimes)) {
