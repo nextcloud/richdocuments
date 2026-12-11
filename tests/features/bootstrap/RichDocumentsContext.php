@@ -162,7 +162,7 @@ class RichDocumentsContext implements Context {
 	 * @Then the user opens the share link
 	 */
 	public function aUserOpensTheShareLink(): void {
-		$this->openTheShareLink($this->serverContext->getAuth()[0], null);
+		$this->openTheShareLink($this->serverContext->getAuth()[0]);
 	}
 
 	private function openTheShareLink($userId = null, $guestName = null, $fileId = null): void {
