@@ -184,7 +184,7 @@ class WopiController extends Controller {
 		$canWriteThroughLock = true;
 		try {
 			$locks = $this->lockManager->getLocks($wopi->getFileid());
-			$canWriteThroughLock = count($locks) > 0 && $locks[0]->getType() === ILock::TYPE_USER && $locks[0]->getOwner() !== $wopi->getEditorUid() ? false : true;
+			$canWriteThroughLock = !(count($locks) > 0 && $locks[0]->getType() === ILock::TYPE_USER && $locks[0]->getOwner() !== $wopi->getEditorUid());
 		} catch (NoLockProviderException|PreConditionNotMetException) {
 		}
 
@@ -893,7 +893,7 @@ class WopiController extends Controller {
 			return new JSONResponse();
 		} catch (NoLockProviderException|PreConditionNotMetException) {
 			$locks = $this->lockManager->getLocks($wopi->getFileid());
-			$canWriteThroughLock = count($locks) > 0 && $locks[0]->getType() === ILock::TYPE_USER && $locks[0]->getOwner() !== $wopi->getEditorUid() ? false : true;
+			$canWriteThroughLock = !(count($locks) > 0 && $locks[0]->getType() === ILock::TYPE_USER && $locks[0]->getOwner() !== $wopi->getEditorUid());
 			if ($canWriteThroughLock) {
 				return new JSONResponse();
 			}
