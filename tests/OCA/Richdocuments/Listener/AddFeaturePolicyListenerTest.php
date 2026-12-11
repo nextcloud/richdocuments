@@ -11,6 +11,7 @@ namespace OCA\Richdocuments\Listener;
 
 use OC\Security\FeaturePolicy\FeaturePolicyManager;
 use OCA\Richdocuments\AppConfig;
+use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
@@ -54,7 +55,7 @@ final class AddFeaturePolicyListenerTest extends TestCase {
 		$eventDispatcher = $this->createMock(IEventDispatcher::class);
 		$eventDispatcher->expects(self::once())
 			->method('dispatchTyped')
-			->willReturnCallback(function ($event): void {
+			->willReturnCallback(function (Event $event): void {
 				$this->featurePolicyListener->handle($event);
 			});
 		$manager = new FeaturePolicyManager($eventDispatcher);
