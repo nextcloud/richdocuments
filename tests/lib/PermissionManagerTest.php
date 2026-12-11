@@ -34,8 +34,7 @@ class PermissionManagerTest extends TestCase {
 	private $userManager;
 	/** @var IUserSession|MockObject */
 	private $userSession;
-	/** @var PermissionManager */
-	private $permissionManager;
+	private PermissionManager $permissionManager;
 	/** @var ISystemTagObjectMapper */
 	private $systemTagMapper;
 
