@@ -266,7 +266,7 @@ class DocumentController extends Controller {
 
 				$permissions = $share->getPermissions();
 				if (!$remoteWopi->getCanwrite()) {
-					$permissions = $permissions & ~ Constants::PERMISSION_UPDATE;
+					$permissions &= ~ Constants::PERMISSION_UPDATE;
 				}
 
 				$params = [
