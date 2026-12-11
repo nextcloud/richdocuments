@@ -118,5 +118,6 @@ readonly class SlideDeckGenerationProvider implements ISynchronousWatermarkingPr
 				}
 			}
 		}
+		return null;
 	}
 }
