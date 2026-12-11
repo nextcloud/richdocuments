@@ -44,10 +44,9 @@ class CollaboraTemplateProviderTest extends TestCase {
 	}
 
 	/**
-	 * @test
 	 * @dataProvider templateFolders
 	 */
-	public function userTemplatesAreOmittedWhenTheServerServesTheSameFolder(
+	public function testUserTemplatesAreOmittedWhenTheServerServesTheSameFolder(
 		string $serverTemplatePath,
 		?int $serverFolderId,
 		int $userTemplateDirId,

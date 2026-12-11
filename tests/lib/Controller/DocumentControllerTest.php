@@ -107,10 +107,8 @@ final class DocumentControllerTest extends TestCase {
 	 * Collabora needs the expiry to arm its refresh timer. The value is the
 	 * absolute expiry from the Wopi record, not a remaining lifetime — the
 	 * frontend converts it straight to milliseconds for Collabora.
-	 *
-	 * @test
 	 */
-	public function tokenResponseIncludesTtl(): void {
+	public function testTokenResponseIncludesTtl(): void {
 		$expiry = 1700000000;
 		$this->expectTokenFor($this->makeWopi('wopi-token-abc123', $expiry));
 
@@ -125,10 +123,8 @@ final class DocumentControllerTest extends TestCase {
 	/**
 	 * The remote page is embedded by the initiator instance, so it has to post
 	 * its messages to the initiator's origin, not to its own.
-	 *
-	 * @test
 	 */
-	public function remotePassesInitiatorOriginAsParentOrigin(): void {
+	public function testRemotePassesInitiatorOriginAsParentOrigin(): void {
 		$file = $this->createMock(File::class);
 		$file->method('getId')->willReturn(self::FILE_ID);
 		$file->method('getName')->willReturn('document.odt');
@@ -157,10 +153,7 @@ final class DocumentControllerTest extends TestCase {
 		$this->assertSame('https://initiator.example.com:8443', $params['parentOrigin']);
 	}
 
-	/**
-	 * @test
-	 */
-	public function tokenForPasswordShareRequiresCurrentPasswordHashInSession(): void {
+	public function testTokenForPasswordShareRequiresCurrentPasswordHashInSession(): void {
 		if (!is_callable([PublicAuth::class, 'isShareInSession'])) {
 			$this->markTestSkipped('Server does not provide the static PublicAuth::isShareInSession');
 		}
