@@ -39,7 +39,6 @@ class TokenManager {
 		private readonly Helper $helper,
 		private readonly PermissionManager $permissionManager,
 		private readonly IEventDispatcher $eventDispatcher,
-		private readonly LoggerInterface $logger,
 	) {
 	}
 
