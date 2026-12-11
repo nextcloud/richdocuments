@@ -72,13 +72,13 @@ class PermissionManagerTest extends TestCase {
 
 	/** @dataProvider dataGroupMatchGroups */
 	public function testEditGroups($editGroups, $userGroups, $result): void {
-		$this->appConfig->expects($this->any())
+		$this->appConfig
 			->method('getEditGroups')
 			->willReturn($editGroups);
-		$this->userManager->expects($this->any())
+		$this->userManager
 			->method('get')
 			->willReturn($this->createMock(IUser::class));
-		$this->groupManager->expects($this->any())
+		$this->groupManager
 			->method('getUserGroupIds')
 			->willReturn($userGroups);
 
@@ -87,13 +87,13 @@ class PermissionManagerTest extends TestCase {
 
 	/** @dataProvider dataGroupMatchGroups */
 	public function testUseGroups($editGroups, $userGroups, $result): void {
-		$this->appConfig->expects($this->any())
+		$this->appConfig
 			->method('getUseGroups')
 			->willReturn($editGroups);
-		$this->userManager->expects($this->any())
+		$this->userManager
 			->method('get')
 			->willReturn($this->createMock(IUser::class));
-		$this->groupManager->expects($this->any())
+		$this->groupManager
 			->method('getUserGroupIds')
 			->willReturn($userGroups);
 
@@ -102,16 +102,16 @@ class PermissionManagerTest extends TestCase {
 
 	/** @dataProvider dataGroupMatchGroups */
 	public function testFeatureLock($editGroups, $userGroups, $result): void {
-		$this->appConfig->expects($this->any())
+		$this->appConfig
 			->method('getEditGroups')
 			->willReturn($editGroups);
-		$this->appConfig->expects($this->any())
+		$this->appConfig
 			->method('isReadOnlyFeatureLocked')
 			->willReturn(true);
-		$this->userManager->expects($this->any())
+		$this->userManager
 			->method('get')
 			->willReturn($this->createMock(IUser::class));
-		$this->groupManager->expects($this->any())
+		$this->groupManager
 			->method('getUserGroupIds')
 			->willReturn($userGroups);
 
@@ -139,7 +139,7 @@ class PermissionManagerTest extends TestCase {
 		$share = $this->createShareMock(IShare::TYPE_LINK);
 		$userId = 'testUserId';
 
-		$this->appConfig->expects($this->any())
+		$this->appConfig
 			->method('getMimeTypes')
 			->willReturn(Capabilities::MIMETYPES);
 
@@ -170,7 +170,7 @@ class PermissionManagerTest extends TestCase {
 		$node = $this->createNodeMock();
 		$userId = 'testUserId';
 
-		$this->appConfig->expects($this->any())
+		$this->appConfig
 			->method('getMimeTypes')
 			->willReturn(Capabilities::MIMETYPES);
 
@@ -198,7 +198,7 @@ class PermissionManagerTest extends TestCase {
 		$share = $this->createShareMock(IShare::TYPE_ROOM);
 		$userId = null;
 
-		$this->appConfig->expects($this->any())
+		$this->appConfig
 			->method('getMimeTypes')
 			->willReturn(Capabilities::MIMETYPES);
 
@@ -222,7 +222,7 @@ class PermissionManagerTest extends TestCase {
 		$share = $this->createShareMock(IShare::TYPE_ROOM);
 		$userId = null;
 
-		$this->appConfig->expects($this->any())
+		$this->appConfig
 			->method('getMimeTypes')
 			->willReturn(Capabilities::MIMETYPES);
 
@@ -281,17 +281,17 @@ class PermissionManagerTest extends TestCase {
 
 	private function createNodeMock(): Node {
 		$node = $this->createMock(Node::class);
-		$node->expects($this->any())->method('getMimetype')->willReturn('application/vnd.oasis.opendocument.spreadsheet');
-		$node->expects($this->any())->method('getId')->willReturn(42);
-		$node->expects($this->any())->method('isUpdateable')->willReturn(false);
+		$node->method('getMimetype')->willReturn('application/vnd.oasis.opendocument.spreadsheet');
+		$node->method('getId')->willReturn(42);
+		$node->method('isUpdateable')->willReturn(false);
 		return $node;
 	}
 
 	private function createCacheEntryMock(int $permissions = Constants::PERMISSION_READ): ICacheEntry {
 		$node = $this->createMock(ICacheEntry::class);
-		$node->expects($this->any())->method('getMimetype')->willReturn('application/vnd.oasis.opendocument.spreadsheet');
-		$node->expects($this->any())->method('getId')->willReturn(42);
-		$node->expects($this->any())->method('getPermissions')->willReturn($permissions);
+		$node->method('getMimetype')->willReturn('application/vnd.oasis.opendocument.spreadsheet');
+		$node->method('getId')->willReturn(42);
+		$node->method('getPermissions')->willReturn($permissions);
 		return $node;
 	}
 
@@ -301,9 +301,9 @@ class PermissionManagerTest extends TestCase {
 		}
 
 		$share = $this->createMock(IShare::class);
-		$share->expects($this->any())->method('getHideDownload')->willReturn(true);
-		$share->expects($this->any())->method('getAttributes')->willReturn(null);
-		$share->expects($this->any())->method('getShareType')->willReturn($shareType);
+		$share->method('getHideDownload')->willReturn(true);
+		$share->method('getAttributes')->willReturn(null);
+		$share->method('getShareType')->willReturn($shareType);
 		return $share;
 	}
 }
