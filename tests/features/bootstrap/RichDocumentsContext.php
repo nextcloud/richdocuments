@@ -32,7 +32,6 @@ class RichDocumentsContext implements Context {
 	private array $redirectHistory = [];
 	/** @var array List of templates fetched for a given file type */
 	private $templates = [];
-	private array $directoryListing = [];
 
 	/** @BeforeScenario */
 	public function gatherContexts(BeforeScenarioScope $scope) {
