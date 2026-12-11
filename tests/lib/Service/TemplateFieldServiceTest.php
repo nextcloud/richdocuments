@@ -30,11 +30,9 @@ final class TemplateFieldServiceTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$rootFolder = $this->createMock(IRootFolder::class);
 		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cache = $this->createMock(ICache::class);
 		$this->remoteService = $this->createMock(RemoteService::class);
-		$logger = $this->createMock(LoggerInterface::class);
 
 		$cacheFactory->method('createLocal')->willReturn($cache);
 		$cache->method('get')->willReturn(null);
@@ -43,8 +41,8 @@ final class TemplateFieldServiceTest extends TestCase {
 			$this->createMock(\OCP\Http\Client\IClientService::class),
 			$this->createMock(CapabilitiesService::class),
 			$this->createMock(AppConfig::class),
-			$rootFolder,
-			$logger,
+			$this->createMock(IRootFolder::class),
+			$this->createMock(LoggerInterface::class),
 			$cacheFactory,
 			$this->remoteService,
 			$this->createMock(ITempManager::class),

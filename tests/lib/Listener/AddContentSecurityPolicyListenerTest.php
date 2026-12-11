@@ -40,9 +40,8 @@ class AddContentSecurityPolicyListenerTest extends TestCase {
 
 		$appManager = $this->createMock(IAppManager::class);
 		$this->gsConfig = $this->createMock(GlobalScaleConfig::class);
-		$federationService = $this->createMock(FederationService::class);
 
-		$this->overwriteService(FederationService::class, $federationService);
+		$this->overwriteService(FederationService::class, $this->createMock(FederationService::class));
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->request->method('getPathInfo')

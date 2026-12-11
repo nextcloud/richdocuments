@@ -46,9 +46,8 @@ final class RegisterTemplateFileCreatorListenerTest extends TestCase {
 			$this->capabilitiesService,
 			$this->permissionManager
 		);
-		$event = $this->createMock(Event::class);
 		$this->templateManager->expects($this->never())->method('registerTemplateFileCreator');
-		$listener->handle($event);
+		$listener->handle($this->createMock(Event::class));
 	}
 
 	public function testHandleDoesNotRegisterIfPermissionOrCapabilitiesMissing(): void {

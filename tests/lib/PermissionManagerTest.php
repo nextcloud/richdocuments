@@ -42,9 +42,8 @@ class PermissionManagerTest extends TestCase {
 		$this->config = $this->createMock(IConfig::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->userManager = $this->createMock(IUserManager::class);
-		$userSession = $this->createMock(IUserSession::class);
 		$this->systemTagMapper = $this->createMock(ISystemTagObjectMapper::class);
-		$this->permissionManager = new PermissionManager($this->appConfig, $this->config, $this->groupManager, $this->userManager, $userSession, $this->systemTagMapper);
+		$this->permissionManager = new PermissionManager($this->appConfig, $this->config, $this->groupManager, $this->userManager, $this->createMock(IUserSession::class), $this->systemTagMapper);
 	}
 
 	public function testIsEnabledForUserEnabledNoRestrictions(): void {
@@ -71,13 +70,12 @@ class PermissionManagerTest extends TestCase {
 
 	/** @dataProvider dataGroupMatchGroups */
 	public function testEditGroups($editGroups, $userGroups, $result): void {
-		$userMock = $this->createMock(IUser::class);
 		$this->appConfig->expects($this->any())
 			->method('getEditGroups')
 			->willReturn($editGroups);
 		$this->userManager->expects($this->any())
 			->method('get')
-			->willReturn($userMock);
+			->willReturn($this->createMock(IUser::class));
 		$this->groupManager->expects($this->any())
 			->method('getUserGroupIds')
 			->willReturn($userGroups);
@@ -87,13 +85,12 @@ class PermissionManagerTest extends TestCase {
 
 	/** @dataProvider dataGroupMatchGroups */
 	public function testUseGroups($editGroups, $userGroups, $result): void {
-		$userMock = $this->createMock(IUser::class);
 		$this->appConfig->expects($this->any())
 			->method('getUseGroups')
 			->willReturn($editGroups);
 		$this->userManager->expects($this->any())
 			->method('get')
-			->willReturn($userMock);
+			->willReturn($this->createMock(IUser::class));
 		$this->groupManager->expects($this->any())
 			->method('getUserGroupIds')
 			->willReturn($userGroups);
@@ -103,7 +100,6 @@ class PermissionManagerTest extends TestCase {
 
 	/** @dataProvider dataGroupMatchGroups */
 	public function testFeatureLock($editGroups, $userGroups, $result): void {
-		$userMock = $this->createMock(IUser::class);
 		$this->appConfig->expects($this->any())
 			->method('getEditGroups')
 			->willReturn($editGroups);
@@ -112,7 +108,7 @@ class PermissionManagerTest extends TestCase {
 			->willReturn(true);
 		$this->userManager->expects($this->any())
 			->method('get')
-			->willReturn($userMock);
+			->willReturn($this->createMock(IUser::class));
 		$this->groupManager->expects($this->any())
 			->method('getUserGroupIds')
 			->willReturn($userGroups);
