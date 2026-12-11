@@ -21,7 +21,7 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
 
-class ConnectivityServiceTest extends TestCase {
+final class ConnectivityServiceTest extends TestCase {
 	private function makeService(bool $hasWopiAccessCheck, ?string $body, IClient $client): ConnectivityService {
 		$appConfig = $this->createStub(AppConfig::class);
 		$appConfig->method('getNextcloudUrl')->willReturn('https://nextcloud.example');

@@ -18,7 +18,7 @@ use OCP\IRequest;
 use OCP\IURLGenerator;
 use Psr\Log\LoggerInterface;
 
-class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
+final class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
 	/**
 	 * @var IConfig|(IConfig&\PHPUnit\Framework\MockObject\MockObject)|\PHPUnit\Framework\MockObject\MockObject
 	 */

@@ -28,7 +28,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class CapabilitiesServiceTest extends TestCase {
+final class CapabilitiesServiceTest extends TestCase {
 	private IClientService&MockObject $clientService;
 	private ICacheFactory&MockObject $cacheFactory;
 	private ICache&MockObject $cache;

@@ -26,7 +26,7 @@ use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class FederationControllerTest extends TestCase {
+final class FederationControllerTest extends TestCase {
 	private FederationController $controller;
 	private WopiMapper $wopiMapper;
 	private IUserManager $userManager;
