@@ -83,7 +83,7 @@ class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
 		self::assertEquals($result, $this->middleware->isWopiServerAddress());
 	}
 
-	public static function dataWopiServerAddress() {
+	public static function dataWopiServerAddress(): array {
 		return [
 			// An unconfigured allow list proves nothing about the origin
 			['192.168.178.1', '', false],
@@ -124,7 +124,7 @@ class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
 		self::assertFalse($this->middleware->isWOPIRequest());
 	}
 
-	public static function dataAllow() {
+	public static function dataAllow(): array {
 		return [
 			['192.168.178.1', '192.168.178.1', true],
 			['192.168.178.1', '192.168.178.2', false],
