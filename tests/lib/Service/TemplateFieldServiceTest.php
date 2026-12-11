@@ -45,8 +45,8 @@ class TemplateFieldServiceTest extends TestCase {
 			$this->createStub(LoggerInterface::class),
 			$cacheFactory,
 			$this->remoteService,
-			$this->createMock(ITempManager::class),
-			$this->createMock(PdfService::class),
+			$this->createStub(ITempManager::class),
+			$this->createStub(PdfService::class),
 			'testuser',
 		);
 	}

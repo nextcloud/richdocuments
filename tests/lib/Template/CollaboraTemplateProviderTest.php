@@ -119,7 +119,7 @@ class CollaboraTemplateProviderTest extends TestCase {
 
 		return new CollaboraTemplateProvider(
 			$templateManager,
-			$this->createMock(IURLGenerator::class),
+			$this->createStub(IURLGenerator::class),
 			$serverTemplateManager,
 			$rootFolder,
 			$userId,

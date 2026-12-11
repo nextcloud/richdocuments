@@ -106,13 +106,13 @@ class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
 
 		$this->expectException(WopiException::class);
 
-		$this->middleware->beforeController($this->createMock(WopiController::class), 'getFile');
+		$this->middleware->beforeController($this->createStub(WopiController::class), 'getFile');
 	}
 
 	public function testSettingsEndpointsSkipTheFileBoundChecks(): void {
 		$this->discoveryService->expects(self::never())->method('hasProofKey');
 
-		$this->middleware->beforeController($this->createMock(WopiController::class), 'getSettings');
+		$this->middleware->beforeController($this->createStub(WopiController::class), 'getSettings');
 
 		self::assertFalse($this->middleware->isWOPIRequest());
 	}

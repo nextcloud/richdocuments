@@ -37,14 +37,14 @@ class AdminTest extends TestCase {
 		$this->systemTagManager = $this->createMock(ISystemTagManager::class);
 
 		$this->admin = new Admin(
-			$this->createMock(IConfig::class),
+			$this->createStub(IConfig::class),
 			$this->appConfig,
-			$this->createMock(TemplateManager::class),
-			$this->createMock(CapabilitiesService::class),
-			$this->createMock(DemoService::class),
-			$this->createMock(FontService::class),
-			$this->createMock(InitialStateService::class),
-			$this->createMock(TokenManager::class),
+			$this->createStub(TemplateManager::class),
+			$this->createStub(CapabilitiesService::class),
+			$this->createStub(DemoService::class),
+			$this->createStub(FontService::class),
+			$this->createStub(InitialStateService::class),
+			$this->createStub(TokenManager::class),
 			$this->systemTagManager,
 		);
 	}

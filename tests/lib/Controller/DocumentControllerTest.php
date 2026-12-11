@@ -65,19 +65,19 @@ class DocumentControllerTest extends TestCase {
 	private function makeController(?string $userId): DocumentController {
 		return new DocumentController(
 			'richdocuments',
-			$this->createMock(IRequest::class),
-			$this->createMock(IConfig::class),
-			$this->createMock(AppConfig::class),
+			$this->createStub(IRequest::class),
+			$this->createStub(IConfig::class),
+			$this->createStub(AppConfig::class),
 			$this->shareManager,
 			$this->tokenManager,
 			$this->rootFolder,
 			$this->session,
 			$userId,
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(LoggerInterface::class),
 			$this->templateManager,
 			$this->federationService,
 			$this->initialStateService,
-			$this->createMock(IURLGenerator::class),
+			$this->createStub(IURLGenerator::class),
 		);
 	}
 
@@ -177,7 +177,7 @@ class DocumentControllerTest extends TestCase {
 		$share->method('getToken')->willReturn('share-token');
 		$share->method('getPassword')->willReturn('hash-current');
 		$share->method('getPermissions')->willReturn(Constants::PERMISSION_READ);
-		$share->method('getNode')->willReturn($this->createMock(File::class));
+		$share->method('getNode')->willReturn($this->createStub(File::class));
 		$this->shareManager->method('getShareByToken')->with('share-token')->willReturn($share);
 
 		$this->session->method('get')->willReturnMap([
@@ -214,7 +214,7 @@ class DocumentControllerTest extends TestCase {
 		$this->shareManager->method('getShareByToken')->with('share-token')->willReturn($share);
 
 		$this->federationService->method('getRemoteRedirectURL')->willReturn(null);
-		$this->templateManager->method('getTemplateSource')->with(self::FILE_ID)->willReturn($this->createMock(File::class));
+		$this->templateManager->method('getTemplateSource')->with(self::FILE_ID)->willReturn($this->createStub(File::class));
 		$this->tokenManager->method('getUrlSrc')->willReturn('https://collabora.example.com/browser/dist/cool.html');
 		$this->tokenManager->expects($this->never())->method('generateWopiToken');
 

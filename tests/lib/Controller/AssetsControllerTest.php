@@ -45,15 +45,15 @@ class AssetsControllerTest extends TestCase {
 
 		$this->controller = new AssetsController(
 			'richdocuments',
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			$this->assetMapper,
 			$this->rootFolder,
 			'alice',
-			$this->createMock(UserScopeService::class),
-			$this->createMock(IURLGenerator::class),
+			$this->createStub(UserScopeService::class),
+			$this->createStub(IURLGenerator::class),
 			$this->taskProcessingManager,
 			$l10n,
-			$this->createMock(Helper::class),
+			$this->createStub(Helper::class),
 		);
 	}
 

@@ -61,12 +61,12 @@ class SettingsControllerTest extends TestCase {
 		$this->wopiMapper = $this->createMock(WopiMapper::class);
 		$this->userManager = $this->createMock(IUserManager::class);
 		$this->permissionManager = new PermissionManager(
-			$this->createMock(AppConfig::class),
-			$this->createMock(IConfig::class),
-			$this->createMock(IGroupManager::class),
+			$this->createStub(AppConfig::class),
+			$this->createStub(IConfig::class),
+			$this->createStub(IGroupManager::class),
 			$this->userManager,
-			$this->createMock(IUserSession::class),
-			$this->createMock(ISystemTagObjectMapper::class),
+			$this->createStub(IUserSession::class),
+			$this->createStub(ISystemTagObjectMapper::class),
 		);
 		$this->settingsService = $this->createMock(SettingsService::class);
 		$this->connectivityService = $this->createMock(ConnectivityService::class);
@@ -76,22 +76,22 @@ class SettingsControllerTest extends TestCase {
 	private function makeController(?AppConfig $appConfig = null, ?IRequest $request = null): SettingsController {
 		return new SettingsController(
 			'richdocuments',
-			$request ?? $this->createMock(IRequest::class),
-			$this->createMock(IL10N::class),
-			$appConfig ?? $this->createMock(AppConfig::class),
+			$request ?? $this->createStub(IRequest::class),
+			$this->createStub(IL10N::class),
+			$appConfig ?? $this->createStub(AppConfig::class),
 			$this->config,
 			$this->connectivityService,
-			$this->createMock(DiscoveryService::class),
-			$this->createMock(CapabilitiesService::class),
-			$this->createMock(DemoService::class),
+			$this->createStub(DiscoveryService::class),
+			$this->createStub(CapabilitiesService::class),
+			$this->createStub(DemoService::class),
 			$this->fontService,
 			$this->settingsService,
 			$this->logger,
-			$this->createMock(IURLGenerator::class),
+			$this->createStub(IURLGenerator::class),
 			$this->wopiMapper,
 			$this->permissionManager,
 			'admin',
-			$this->createMock(TemplateManager::class),
+			$this->createStub(TemplateManager::class),
 			$this->auditService,
 		);
 	}

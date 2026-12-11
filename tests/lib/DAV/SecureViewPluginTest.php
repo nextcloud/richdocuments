@@ -51,10 +51,10 @@ class SecureViewPluginTest extends TestCase {
 
 		$this->server = new Server($tree);
 		$plugin = new SecureViewPlugin(
-			$this->createMock(WOPIMiddleware::class),
-			$this->createMock(IAppConfig::class),
+			$this->createStub(WOPIMiddleware::class),
+			$this->createStub(IAppConfig::class),
 			$this->secureViewService,
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(LoggerInterface::class),
 		);
 		$plugin->initialize($this->server);
 	}

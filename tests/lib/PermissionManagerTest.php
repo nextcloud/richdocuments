@@ -75,7 +75,7 @@ class PermissionManagerTest extends TestCase {
 			->willReturn($editGroups);
 		$this->userManager
 			->method('get')
-			->willReturn($this->createMock(IUser::class));
+			->willReturn($this->createStub(IUser::class));
 		$this->groupManager
 			->method('getUserGroupIds')
 			->willReturn($userGroups);
@@ -90,7 +90,7 @@ class PermissionManagerTest extends TestCase {
 			->willReturn($editGroups);
 		$this->userManager
 			->method('get')
-			->willReturn($this->createMock(IUser::class));
+			->willReturn($this->createStub(IUser::class));
 		$this->groupManager
 			->method('getUserGroupIds')
 			->willReturn($userGroups);
@@ -108,7 +108,7 @@ class PermissionManagerTest extends TestCase {
 			->willReturn(true);
 		$this->userManager
 			->method('get')
-			->willReturn($this->createMock(IUser::class));
+			->willReturn($this->createStub(IUser::class));
 		$this->groupManager
 			->method('getUserGroupIds')
 			->willReturn($userGroups);
