@@ -143,15 +143,15 @@ class Wopi extends Entity implements \JsonSerializable {
 		$this->addType('tokenType', Types::INTEGER);
 	}
 
-	public function hasTemplateId() {
+	public function hasTemplateId(): bool {
 		return $this->getTemplateId() !== 0 && $this->getTemplateId() !== null;
 	}
 
-	public function isGuest() {
+	public function isGuest(): bool {
 		return $this->getTokenType() === Wopi::TOKEN_TYPE_GUEST || $this->getTokenType() === Wopi::TOKEN_TYPE_REMOTE_GUEST;
 	}
 
-	public function isRemoteToken() {
+	public function isRemoteToken(): bool {
 		return $this->getTokenType() === Wopi::TOKEN_TYPE_REMOTE_USER || $this->getTokenType() === Wopi::TOKEN_TYPE_REMOTE_GUEST;
 	}
 
@@ -162,11 +162,11 @@ class Wopi extends Entity implements \JsonSerializable {
 		return $this->isGuest() ? $this->getOwnerUid() : $this->getEditorUid();
 	}
 
-	public function getHideDownload() {
+	public function getHideDownload(): bool {
 		return (bool)$this->hideDownload;
 	}
 
-	public function getDirect() {
+	public function getDirect(): bool {
 		return (bool)$this->direct;
 	}
 
