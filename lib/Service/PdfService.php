@@ -53,7 +53,7 @@ class PdfService {
 
 	public function fillFields(Node $file, array $fieldValues) {
 		if (!$file instanceof \OCP\Files\File) {
-			return;
+			return null;
 		}
 
 		$filePath = $file->getStorage()->getLocalFile($file->getInternalPath());
