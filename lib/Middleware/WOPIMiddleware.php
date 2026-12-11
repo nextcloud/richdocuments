@@ -38,7 +38,7 @@ class WOPIMiddleware extends Middleware {
 	 * exempt from the file bound checks below. Any new settings endpoint has to be
 	 * listed here.
 	 */
-	private const SETTINGS_METHODS = ['getSettings', 'uploadSettingsFile', 'deleteSettingsFile'];
+	private const array SETTINGS_METHODS = ['getSettings', 'uploadSettingsFile', 'deleteSettingsFile'];
 
 	public function __construct(
 		private IConfig $config,

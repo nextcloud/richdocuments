@@ -82,7 +82,7 @@ class WopiController extends Controller {
 	 * The settings iframe runs inside an editor session, so its document token is accepted next to
 	 * a settings token.
 	 */
-	private const SETTINGS_TOKEN_TYPES = [Wopi::TOKEN_TYPE_SETTING_AUTH, Wopi::TOKEN_TYPE_USER];
+	private const array SETTINGS_TOKEN_TYPES = [Wopi::TOKEN_TYPE_SETTING_AUTH, Wopi::TOKEN_TYPE_USER];
 
 	public function __construct(
 		$appName,

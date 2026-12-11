@@ -16,7 +16,7 @@ use OCP\SetupCheck\ISetupCheck;
 use OCP\SetupCheck\SetupResult;
 
 class ProofKeyCheck implements ISetupCheck {
-	private const DOCS_URL = 'https://sdk.collaboraonline.com/docs/advanced_integration.html#wopi-proof';
+	private const string DOCS_URL = 'https://sdk.collaboraonline.com/docs/advanced_integration.html#wopi-proof';
 
 	public function __construct(
 		protected IL10N $l10n,

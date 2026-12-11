@@ -33,8 +33,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 class DocumentControllerTest extends TestCase {
-	private const FILE_ID = 42;
-	private const USER_ID = 'user1';
+	private const int FILE_ID = 42;
+	private const string USER_ID = 'user1';
 
 	private DocumentController $controller;
 	private TokenManager $tokenManager;

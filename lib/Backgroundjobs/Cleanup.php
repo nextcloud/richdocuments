@@ -13,7 +13,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
 class Cleanup extends TimedJob {
-	private const EXPIRY_GRACE_PERIOD_SECONDS = 60;
+	private const int EXPIRY_GRACE_PERIOD_SECONDS = 60;
 
 	public function __construct(
 		ITimeFactory $time,

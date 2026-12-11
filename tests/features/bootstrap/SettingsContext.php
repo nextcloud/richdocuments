@@ -17,8 +17,8 @@ use JuliusHaertl\NextcloudBehat\Context\ServerContext;
 use PHPUnit\Framework\Assert;
 
 class SettingsContext implements Context {
-	private const ESIGNATURE_CLIENT_ID = 'behat-client-id';
-	private const ESIGNATURE_SECRET = 'behat-secret';
+	private const string ESIGNATURE_CLIENT_ID = 'behat-client-id';
+	private const string ESIGNATURE_SECRET = 'behat-secret';
 
 	/** @var ServerContext */
 	private $serverContext;

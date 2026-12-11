@@ -18,14 +18,14 @@ use PHPUnit\Framework\Assert;
 
 class WopiContext implements Context {
 	/** Headers a script on the editor page cannot remove from its own fetch. */
-	private const SCRIPT_FETCH_HEADERS = [
+	private const array SCRIPT_FETCH_HEADERS = [
 		'Sec-Fetch-Site' => 'same-origin',
 		'Sec-Fetch-Mode' => 'cors',
 		'Sec-Fetch-Dest' => 'empty',
 	];
 
 	/** Headers a browser sends for a URL the user opened themselves. */
-	private const NAVIGATION_HEADERS = [
+	private const array NAVIGATION_HEADERS = [
 		'Sec-Fetch-Site' => 'none',
 		'Sec-Fetch-Mode' => 'navigate',
 		'Sec-Fetch-Dest' => 'document',

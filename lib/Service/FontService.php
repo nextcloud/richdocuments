@@ -18,7 +18,7 @@ use OCP\IConfig;
 use OCP\IURLGenerator;
 
 class FontService {
-	private const INVALIDATE_FONT_LIST_CACHE_AFTER_SECONDS = 3600;
+	private const int INVALIDATE_FONT_LIST_CACHE_AFTER_SECONDS = 3600;
 	/**
 	 * @var \OCP\ICache
 	 */

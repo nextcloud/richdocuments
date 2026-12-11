@@ -13,7 +13,7 @@ use OCA\Richdocuments\AppInfo\Application;
 use OCP\L10N\IFactory;
 
 class LanguageService {
-	private const LOCALE_OVERRIDES = [
+	private const array LOCALE_OVERRIDES = [
 		'de' => [
 			'de_CH' => 'de-CH',
 			'gsw' => 'de-CH',
