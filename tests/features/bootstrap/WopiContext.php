@@ -236,7 +236,7 @@ class WopiContext implements Context {
 		Assert::assertSame([], json_decode(file_get_contents($this->downloadedFile), true), 'Expected the WOPI error payload, got a response body');
 	}
 
-	private function downloadTheFile(array $headers = []) {
+	private function downloadTheFile(array $headers = []): void {
 		$fp = fopen($this->downloadedFile, 'w');
 		$client = new Client();
 		try {

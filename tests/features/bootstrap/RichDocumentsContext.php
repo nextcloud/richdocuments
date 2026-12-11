@@ -166,7 +166,7 @@ class RichDocumentsContext implements Context {
 		$this->openTheShareLink($this->serverContext->getAuth()[0], null);
 	}
 
-	private function openTheShareLink($userId = null, $guestName = null, $fileId = null) {
+	private function openTheShareLink($userId = null, $guestName = null, $fileId = null): void {
 		if ($fileId === null) {
 			$fileId = $this->sharingContext->getLastShareData()['item_source'];
 		}
@@ -256,7 +256,7 @@ class RichDocumentsContext implements Context {
 		$this->wopiContext->checkfileinfoMatches('TemplateSource', '%wopi/template/' . $this->templates[0]['id'] . '\\?access_token%');
 	}
 
-	private function extractRichdocumentsFrontendContext($response) {
+	private function extractRichdocumentsFrontendContext($response): void {
 		$contents = $response->getBody()->getContents();
 		$re = '/id="initial-state-richdocuments-([A-z]+)" value="(.*)"/m';
 		preg_match_all($re, $contents, $matches, PREG_SET_ORDER, 0);

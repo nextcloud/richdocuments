@@ -85,7 +85,7 @@ class TemplateManager {
 		$this->userId = $userId;
 	}
 
-	private function ensureAppDataFolders() {
+	private function ensureAppDataFolders(): void {
 		/*
 		 * Init the appdata folder
 		 * We need an actual folder for the fileid and previews.

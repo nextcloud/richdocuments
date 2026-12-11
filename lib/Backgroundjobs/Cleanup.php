@@ -36,7 +36,7 @@ class Cleanup extends TimedJob {
 		$this->cleanUpWopiTokens();
 	}
 
-	private function cleanUpWopiTokens() {
+	private function cleanUpWopiTokens(): void {
 		$query = $this->db->getQueryBuilder();
 		$query->delete('richdocuments_wopi')
 			->where($query->expr()->lt('expiry', $query->createNamedParameter(time() - self::EXPIRY_GRACE_PERIOD_SECONDS, IQueryBuilder::PARAM_INT)));

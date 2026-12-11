@@ -953,7 +953,7 @@ class WopiController extends Controller {
 	 * @throws LockedException
 	 * @throws GenericFileException
 	 */
-	private function retryOperation(callable $operation) {
+	private function retryOperation(callable $operation): void {
 		for ($i = 0; $i < 5; $i++) {
 			try {
 				if ($operation() !== false) {

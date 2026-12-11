@@ -286,7 +286,7 @@ class SettingsService {
 	 *
 	 * @param string $type
 	 */
-	private function refreshFolderEtag($type) {
+	private function refreshFolderEtag($type): void {
 		$folder = $this->getTypeFolder($type);
 		$folder->getStorage()->getCache()->update($folder->getId(), [ 'etag' => uniqid() ]);
 	}

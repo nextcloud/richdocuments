@@ -142,7 +142,7 @@ class DirectContext implements Context {
 		], ['auth' => null]);
 	}
 
-	private function handleDirectEditingLink() {
+	private function handleDirectEditingLink(): void {
 		$this->serverContext->assertHttpStatusCode(200);
 		$data = $this->serverContext->getOCSResponseData();
 		$this->directEditingLink = $data['url'];
@@ -206,7 +206,7 @@ class DirectContext implements Context {
 		}
 	}
 
-	private function requestDirectEditingLink($user, $filePath) {
+	private function requestDirectEditingLink($user, $filePath): void {
 		$davClient = $this->filesContext->getSabreClient($user);
 		$davPath = $this->filesContext->makeSabrePath($user, $filePath);
 		$result = $davClient->propFind($davPath, ['{http://owncloud.org/ns}fileid']);
@@ -219,7 +219,7 @@ class DirectContext implements Context {
 	 * @param null $password
 	 * @param null $host
 	 */
-	private function requestPublicDirectEditingLink($user, $token, $filePath = null, $password = null, $host = null) {
+	private function requestPublicDirectEditingLink($user, $token, $filePath = null, $password = null, $host = null): void {
 		// ServerContext currently does not support sending anonymous ocs requests
 		$options = $user ? [] : [ 'auth' => null ];
 		$data = [
