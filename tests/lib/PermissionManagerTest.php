@@ -32,8 +32,6 @@ class PermissionManagerTest extends TestCase {
 	private $groupManager;
 	/** @var IUserManager|MockObject */
 	private $userManager;
-	/** @var IUserSession|MockObject */
-	private $userSession;
 	private PermissionManager $permissionManager;
 	/** @var ISystemTagObjectMapper */
 	private $systemTagMapper;
@@ -44,9 +42,9 @@ class PermissionManagerTest extends TestCase {
 		$this->config = $this->createMock(IConfig::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->userManager = $this->createMock(IUserManager::class);
-		$this->userSession = $this->createMock(IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$this->systemTagMapper = $this->createMock(ISystemTagObjectMapper::class);
-		$this->permissionManager = new PermissionManager($this->appConfig, $this->config, $this->groupManager, $this->userManager, $this->userSession, $this->systemTagMapper);
+		$this->permissionManager = new PermissionManager($this->appConfig, $this->config, $this->groupManager, $this->userManager, $userSession, $this->systemTagMapper);
 	}
 
 	public function testIsEnabledForUserEnabledNoRestrictions(): void {
