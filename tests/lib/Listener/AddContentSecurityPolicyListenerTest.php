@@ -233,6 +233,6 @@ class AddContentSecurityPolicyListenerTest extends TestCase {
 
 		$policy = $this->getMergedPolicy();
 
-		self::assertTrue(!str_contains($policy->buildPolicy(), ' \'wasm-unsafe-eval\''));
+		self::assertFalse(str_contains($policy->buildPolicy(), ' \'wasm-unsafe-eval\''));
 	}
 }
