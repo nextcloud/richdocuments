@@ -286,7 +286,7 @@ class SettingsService {
 	 */
 	private function generateFileUri(string $type, string $category, string $fileName, string $token, ?int $identifier = null): string {
 		// Passing userId is dangerous so we have to trim from url...
-		if (strpos($type, '/') !== false) {
+		if (str_contains($type, '/')) {
 			$type = explode('/', $type)[0];
 		}
 
