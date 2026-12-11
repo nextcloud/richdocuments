@@ -214,7 +214,7 @@ class TemplateManager {
 	/**
 	 * Remove empty_templates in appdata and recreate it from the apps templates
 	 */
-	public function updateEmptyTemplates() {
+	public function updateEmptyTemplates(): void {
 		$this->ensureAppDataFolders();
 		try {
 			$folder = $this->getEmptyTemplateDir();
