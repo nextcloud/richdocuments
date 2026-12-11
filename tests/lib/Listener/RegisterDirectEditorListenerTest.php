@@ -17,7 +17,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-class RegisterDirectEditorListenerTest extends TestCase {
+final class RegisterDirectEditorListenerTest extends TestCase {
 	private OfficeDirectEditor|MockObject $editor;
 	private IRequest|MockObject $request;
 	private IManager|MockObject $directEditingManager;

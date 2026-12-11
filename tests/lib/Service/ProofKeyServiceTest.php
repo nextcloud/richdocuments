@@ -20,7 +20,7 @@ use OCP\IConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class ProofKeyServiceTest extends TestCase {
+final class ProofKeyServiceTest extends TestCase {
 	private IClientService $clientService;
 	private ICacheFactory $cacheFactory;
 	private IAppDataFactory $appDataFactory;

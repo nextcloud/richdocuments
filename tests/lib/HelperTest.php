@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
-class HelperTest extends TestCase {
+final class HelperTest extends TestCase {
 	private function share(string $passwordHash): IShare {
 		$share = $this->createMock(IShare::class);
 		$share->method('getId')->willReturn('42');

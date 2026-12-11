@@ -10,7 +10,7 @@ namespace Tests\Richdocuments;
 use OCA\Richdocuments\TaskProcessing\Presentation\Slides\TitleContentSlide;
 use PHPUnit\Framework\TestCase;
 
-class TitleContentSlideTest extends TestCase {
+final class TitleContentSlideTest extends TestCase {
 	public function setUp(): void {
 		parent::setUp();
 	}

@@ -18,7 +18,7 @@ use OCP\IConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class DiscoveryServiceTest extends TestCase {
+final class DiscoveryServiceTest extends TestCase {
 	private IClientService $clientService;
 	private ICacheFactory $cacheFactory;
 	private IAppDataFactory $appDataFactory;

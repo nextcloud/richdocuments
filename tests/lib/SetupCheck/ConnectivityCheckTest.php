@@ -16,7 +16,7 @@ use OCP\IL10N;
 use OCP\SetupCheck\SetupResult;
 use PHPUnit\Framework\TestCase;
 
-class ConnectivityCheckTest extends TestCase {
+final class ConnectivityCheckTest extends TestCase {
 	public static function dataRun(): array {
 		return [
 			'not configured' => ['', false, 0, SetupResult::SUCCESS],

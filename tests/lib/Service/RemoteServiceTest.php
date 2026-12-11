@@ -19,7 +19,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class RemoteServiceTest extends TestCase {
+final class RemoteServiceTest extends TestCase {
 	private AppConfig&MockObject $appConfig;
 	private IClientService&MockObject $clientService;
 	private IClient&MockObject $client;

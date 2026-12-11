@@ -16,7 +16,7 @@ use OCP\Security\RateLimiting\IRateLimitExceededException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-class WopiRateLimitServiceTest extends TestCase {
+final class WopiRateLimitServiceTest extends TestCase {
 	private ILimiter&MockObject $limiter;
 	private IRequest&MockObject $request;
 	private WopiRateLimitService $service;
