@@ -23,7 +23,7 @@ use OCP\SystemTag\ISystemTagManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-class AdminTest extends TestCase {
+final class AdminTest extends TestCase {
 	private AppConfig|MockObject $appConfig;
 	private ISystemTagManager|MockObject $systemTagManager;
 	private Admin $admin;

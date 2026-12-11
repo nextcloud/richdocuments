@@ -14,7 +14,7 @@ use OCA\Richdocuments\WOPI\SettingsType;
 use OCA\Richdocuments\WOPI\SettingsUrl;
 use PHPUnit\Framework\TestCase;
 
-class SettingsUrlTest extends TestCase {
+final class SettingsUrlTest extends TestCase {
 	/**
 	 * Type and category are single path segments, which is why validating the type is enough to
 	 * keep a request from naming another user's settings directory.

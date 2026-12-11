@@ -21,7 +21,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class ConversionProviderTest extends TestCase {
+final class ConversionProviderTest extends TestCase {
 	private RemoteService&MockObject $remoteService;
 	private LoggerInterface&MockObject $logger;
 	private IFactory&MockObject $l10nFactory;

@@ -16,7 +16,7 @@ use OCP\L10N\IFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-class LanguageServiceTest extends TestCase {
+final class LanguageServiceTest extends TestCase {
 	private IFactory&MockObject $l10nFactory;
 	private IL10N&MockObject $l10n;
 	private LanguageService $service;

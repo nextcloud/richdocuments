@@ -47,7 +47,7 @@ use OCP\SystemTag\ISystemTagObjectMapper;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class WopiControllerTest extends TestCase {
+final class WopiControllerTest extends TestCase {
 	private const array UPLOAD_RESULT = ['stamp' => 'etag', 'uri' => 'https://localhost/file'];
 	private const string DOCUMENT_MIMETYPE = 'application/vnd.oasis.opendocument.text';
 

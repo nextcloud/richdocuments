@@ -23,7 +23,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-class SecureViewServiceTest extends TestCase {
+final class SecureViewServiceTest extends TestCase {
 	private const int SECURED_FILE_ID = 42;
 
 	private PermissionManager&MockObject $permissionManager;

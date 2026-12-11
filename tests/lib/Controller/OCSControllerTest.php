@@ -29,7 +29,7 @@ use OCP\Share\IShare;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class OCSControllerTest extends TestCase {
+final class OCSControllerTest extends TestCase {
 	private OCSController $controller;
 	private FederationService $federationService;
 	private IShareManager $shareManager;

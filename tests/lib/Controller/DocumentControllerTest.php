@@ -32,7 +32,7 @@ use OCP\Share\IShare;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class DocumentControllerTest extends TestCase {
+final class DocumentControllerTest extends TestCase {
 	private const int FILE_ID = 42;
 	private const string USER_ID = 'user1';
 

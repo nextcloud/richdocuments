@@ -24,7 +24,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class TemplateFieldServiceTest extends TestCase {
+final class TemplateFieldServiceTest extends TestCase {
 	private IRootFolder&MockObject $rootFolder;
 	private ICacheFactory&MockObject $cacheFactory;
 	private ICache&MockObject $cache;

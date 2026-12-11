@@ -16,7 +16,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class OfficeTest extends TestCase {
+final class OfficeTest extends TestCase {
 	private RemoteService&MockObject $remoteService;
 	private LoggerInterface&MockObject $logger;
 	private AppConfig&MockObject $appConfig;

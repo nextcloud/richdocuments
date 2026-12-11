@@ -20,7 +20,7 @@ use OCP\IConfig;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 
-class RegisterTemplateFileCreatorListenerTest extends TestCase {
+final class RegisterTemplateFileCreatorListenerTest extends TestCase {
 	private $l10n;
 	private $config;
 	private $appManager;

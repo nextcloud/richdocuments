@@ -39,7 +39,7 @@ use OCP\SystemTag\ISystemTagObjectMapper;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class SettingsControllerTest extends TestCase {
+final class SettingsControllerTest extends TestCase {
 	private WopiMapper $wopiMapper;
 	private IUserManager $userManager;
 	private PermissionManager $permissionManager;

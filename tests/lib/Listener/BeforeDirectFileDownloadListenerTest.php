@@ -20,7 +20,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-class BeforeDirectFileDownloadListenerTest extends TestCase {
+final class BeforeDirectFileDownloadListenerTest extends TestCase {
 	private IUserSession&MockObject $userSession;
 	private IUserFolder&MockObject $userFolder;
 	private SecureViewService&MockObject $secureViewService;

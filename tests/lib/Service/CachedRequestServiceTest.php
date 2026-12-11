@@ -36,7 +36,7 @@ class TestCachedRequestService extends CachedRequestService {
 	}
 }
 
-class CachedRequestServiceTest extends TestCase {
+final class CachedRequestServiceTest extends TestCase {
 	private IClientService&MockObject $clientService;
 	private ICacheFactory&MockObject $cacheFactory;
 	private ICache&MockObject $cache;

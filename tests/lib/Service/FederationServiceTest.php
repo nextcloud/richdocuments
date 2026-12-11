@@ -21,7 +21,7 @@ use OCP\Security\ITrustedDomainHelper;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class FederationServiceTest extends TestCase {
+final class FederationServiceTest extends TestCase {
 	public const NEXTCLOUD_ADDRESS = 'https://nextcloud.local';
 	public const COLLABORA_ADDRESS = 'https://collabora.local';
 

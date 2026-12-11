@@ -16,7 +16,7 @@ use OCP\SystemTag\ISystemTag;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-class TagDeletedListenerTest extends TestCase {
+final class TagDeletedListenerTest extends TestCase {
 	private AppConfig|MockObject $appConfig;
 	private TagDeletedListener $listener;
 

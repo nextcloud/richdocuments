@@ -13,7 +13,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 
-class AddFeaturePolicyListenerTest extends TestCase {
+final class AddFeaturePolicyListenerTest extends TestCase {
 	private AddFeaturePolicyListener $featurePolicyListener;
 
 	public function setUp(): void {

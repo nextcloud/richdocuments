@@ -15,7 +15,7 @@ use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-class SectionTest extends TestCase {
+final class SectionTest extends TestCase {
 	private IURLGenerator&MockObject $urlGenerator;
 	private CapabilitiesService&MockObject $capabilitiesService;
 	private Section $section;
