@@ -148,7 +148,7 @@ class WopiContext implements Context {
 			$key = $row[0];
 			$actual = $this->checkFileInfoResult[$key];
 			$expected = $row[1];
-			Assert::assertEquals((string)$expected, (string)$actual, $key . ' does not match the expected value');
+			Assert::assertSame((string)$expected, (string)$actual, $key . ' does not match the expected value');
 		}
 	}
 
