@@ -334,7 +334,7 @@ class WopiController extends Controller {
 		return new JSONResponse($response);
 	}
 
-	private function setFederationFileInfo(Wopi $wopi, array $response) {
+	private function setFederationFileInfo(Wopi $wopi, array $response): array {
 		$response['UserId'] = 'Guest-' . \OCP\Server::get(\OCP\Security\ISecureRandom::class)->generate(8);
 
 		if ($wopi->getTokenType() === Wopi::TOKEN_TYPE_REMOTE_USER) {

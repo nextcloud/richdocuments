@@ -10,17 +10,12 @@ namespace OCA\Richdocuments\TaskProcessing\Presentation\Slides;
 use OCA\Richdocuments\TaskProcessing\Presentation\ISlide;
 
 readonly class TitleSlide implements ISlide {
-	private int $position;
-	private string $title;
-	private string $subtitle;
-
 	public function __construct(
-		int $position,
-		string $title,
-		string $subtitle) {
-		$this->position = $position;
-		$this->title = $title;
-		$this->subtitle = $subtitle;
+		private int $position,
+		private string $title,
+		private string $subtitle,
+	)
+	{
 	}
 
 	public function getTitle(): string {

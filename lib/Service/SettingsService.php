@@ -60,21 +60,21 @@ class SettingsService {
 
 		try {
 			$baseFolder = $this->appData->getFolder($type);
-		} catch (NotFoundException $e) {
+		} catch (NotFoundException) {
 			$baseFolder = $this->appData->newFolder($type);
 		}
 
 		if ($type === 'userconfig') {
 			try {
 				$baseFolder = $baseFolder->getFolder($userId);
-			} catch (NotFoundException $e) {
+			} catch (NotFoundException) {
 				$baseFolder = $baseFolder->newFolder($userId);
 			}
 		}
 
 		try {
 			$categoryFolder = $baseFolder->getFolder($category);
-		} catch (NotFoundException $e) {
+		} catch (NotFoundException) {
 			$categoryFolder = $baseFolder->newFolder($category);
 		}
 
@@ -110,18 +110,16 @@ class SettingsService {
 	public function getCategoryFileList(string $type, string $category, string $token): array {
 		try {
 			$categoryFolder = $this->appData->getFolder($type . '/' . $category);
-		} catch (NotFoundException $e) {
+		} catch (NotFoundException) {
 			return [];
 		}
 
 		$files = $categoryFolder->getDirectoryListing();
 
-		return array_map(function (ISimpleFile $file) use ($type, $category, $token): array {
-			return [
-				'stamp' => $file->getETag(),
-				'uri' => $this->generateFileUri($type, $category, $file->getName(), $token),
-			];
-		}, $files);
+		return array_map(fn (ISimpleFile $file): array => [
+			'stamp' => $file->getETag(),
+			'uri' => $this->generateFileUri($type, $category, $file->getName(), $token),
+		], $files);
 	}
 
 	/**
@@ -159,7 +157,7 @@ class SettingsService {
 		try {
 			$this->templateManager->setUserId($userId);
 			return $this->templateManager->getUserTemplateDir()->getEtag();
-		} catch (\Exception $e) {
+		} catch (\Exception) {
 			return '';
 		}
 	}
@@ -173,13 +171,11 @@ class SettingsService {
 		$this->templateManager->setUserId($userId);
 		$templates = array_filter(
 			$type === 'systemconfig' ? $this->templateManager->getSystem('presentation') : $this->templateManager->getUser('presentation'),
-			function ($template): bool {
-				return in_array(
-					$template->getMimeType(),
-					self::SUPPORTED_PRESENTATION_MIMES,
-					true
-				);
-			}
+			fn ($template): bool => in_array(
+				$template->getMimeType(),
+				self::SUPPORTED_PRESENTATION_MIMES,
+				true
+			)
 		);
 
 		$result = [];
@@ -234,7 +230,7 @@ class SettingsService {
 				}
 			}
 			return $categories;
-		} catch (NotFoundException $e) {
+		} catch (NotFoundException) {
 			return [];
 		}
 	}
@@ -250,7 +246,7 @@ class SettingsService {
 				return [];
 			}
 			return $folder->getDirectoryListing();
-		} catch (NotFoundException $e) {
+		} catch (NotFoundException) {
 			return [];
 		}
 	}
@@ -269,7 +265,7 @@ class SettingsService {
 		$rootFolder = $this->rootFolder;
 		try {
 			$folder = $rootFolder->get('appdata_' . $instanceId . '/richdocuments' . '/' . $type);
-		} catch (NotFoundException $e) {
+		} catch (NotFoundException) {
 			$baseFolder = $this->appData->newFolder($type);
 			$folder = $rootFolder->get('appdata_' . $instanceId . '/richdocuments' . '/' . $type);
 		}
@@ -290,7 +286,7 @@ class SettingsService {
 	 */
 	private function generateFileUri(string $type, string $category, string $fileName, string $token, ?int $identifier = null): string {
 		// Passing userId is dangerous so we have to trim from url...
-		if (strpos($type, '/') !== false) {
+		if (str_contains($type, '/')) {
 			$type = explode('/', $type)[0];
 		}
 
@@ -312,19 +308,19 @@ class SettingsService {
 	public function getSettingsFile(string $type, string $category, string $name): ISimpleFile {
 		try {
 			$baseFolder = $this->appData->getFolder($type);
-		} catch (NotFoundException $e) {
+		} catch (NotFoundException) {
 			throw new NotFoundException("Type folder '{$type}' not found.");
 		}
 
 		try {
 			$categoryFolder = $baseFolder->getFolder($category);
-		} catch (NotFoundException $e) {
+		} catch (NotFoundException) {
 			throw new NotFoundException("Category folder '{$category}' not found in type '{$type}'.");
 		}
 
 		try {
 			return $categoryFolder->getFile($name);
-		} catch (NotFoundException $e) {
+		} catch (NotFoundException) {
 			throw new NotFoundException("File '{$name}' not found in category '{$category}' for type '{$type}'.");
 		}
 	}
@@ -359,9 +355,7 @@ class SettingsService {
 			}
 			$categoryFolder->getFile($name)->delete();
 			$this->refreshFolderEtag($type);
-		} catch (NotFoundException $e) {
-			throw $e;
-		} catch (NotPermittedException $e) {
+		} catch (NotFoundException|NotPermittedException $e) {
 			throw $e;
 		}
 	}

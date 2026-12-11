@@ -10,17 +10,12 @@ namespace OCA\Richdocuments\TaskProcessing\Presentation\Slides;
 use OCA\Richdocuments\TaskProcessing\Presentation\ISlide;
 
 readonly class TitleContentSlide implements ISlide {
-	private int $position;
-	private string $title;
-	private string|array $content;
-
 	public function __construct(
-		int $position,
-		string $title,
-		string|array $content) {
-		$this->position = $position;
-		$this->title = $title;
-		$this->content = $content;
+		private int $position,
+		private string $title,
+		private string|array $content,
+	)
+	{
 	}
 
 	public function getTitle(): string {
@@ -58,9 +53,7 @@ readonly class TitleContentSlide implements ISlide {
 				'EditTextObject.1' => [
 					'SelectText' => [],
 					'UnoCommand' => '.uno:Cut',
-					'InsertText' => implode(PHP_EOL, array_map(function ($bulletPoint): string {
-						return '• ' . $bulletPoint;
-					}, $this->getContent())),
+					'InsertText' => implode(PHP_EOL, array_map(fn ($bulletPoint): string => '• ' . $bulletPoint, $this->getContent())),
 				]
 			];
 		} else {

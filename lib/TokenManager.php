@@ -150,7 +150,7 @@ class TokenManager {
 		return $wopi;
 	}
 
-	public function upgradeFromDirectInitiator(Direct $direct, Wopi $wopi) {
+	public function upgradeFromDirectInitiator(Direct $direct, Wopi $wopi): Wopi {
 		$wopi->setTokenType(Wopi::TOKEN_TYPE_REMOTE_GUEST);
 		$wopi->setEditorUid(null);
 		$wopi->setRemoteServer($direct->getInitiatorHost());
@@ -275,7 +275,7 @@ class TokenManager {
 	public function getUrlSrcForMimeType(string $type): ?string {
 		try {
 			return $this->wopiParser->getUrlSrcValue($type);
-		} catch (\Throwable $e) {
+		} catch (\Throwable) {
 			return null;
 		}
 	}
