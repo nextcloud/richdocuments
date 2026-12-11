@@ -35,7 +35,6 @@ readonly class ShareLinkListener implements \OCP\EventDispatcher\IEventListener 
 		/** @var IShare $share */
 		$share = $event->getShare();
 		$owner = $share->getShareOwner();
-		$loggedInUser = $this->permissionManager->loggedInUser();
 
 		if ($this->permissionManager->isEnabledForUser($owner)) {
 			$this->initialStateService->provideCapabilities();
