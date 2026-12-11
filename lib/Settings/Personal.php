@@ -55,7 +55,7 @@ class Personal implements ISettings {
 	}
 
 	#[\Override]
-	public function getSection() {
+	public function getSection(): ?string {
 		if (!$this->capabilitiesService->hasTemplateSource()) {
 			return null;
 		}
