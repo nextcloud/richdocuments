@@ -228,7 +228,10 @@ final class SettingsControllerTest extends TestCase {
 		$this->settingsService->method('getSettingsFile')->willThrowException($exception);
 		$this->logger->expects($this->once())
 			->method('error')
-			->with($this->anything(), $this->callback(fn (array $context): bool => ($context['exception'] ?? null) === $exception));
+			->with($this->anything(), $this->callback(function (array $context) use ($exception): bool {
+				$this->assertSame($exception, ($context['exception'] ?? null));
+				return true;
+			}));
 
 		$response = $this->makeController()->getSettingsFile('systemconfig', 'token', 'wordbook', 'shared.dic');
 
@@ -242,7 +245,10 @@ final class SettingsControllerTest extends TestCase {
 		$this->logger->expects($this->never())->method('error');
 		$this->logger->expects($this->once())
 			->method('debug')
-			->with($this->anything(), $this->callback(fn (array $context): bool => ($context['exception'] ?? null) === $exception));
+			->with($this->anything(), $this->callback(function (array $context) use ($exception): bool {
+				$this->assertSame($exception, ($context['exception'] ?? null));
+				return true;
+			}));
 
 		$response = $this->makeController()->getSettingsFile('systemconfig', 'token', 'wordbook', 'missing.dic');
 
@@ -255,7 +261,10 @@ final class SettingsControllerTest extends TestCase {
 		$this->logger->expects($this->never())->method('error');
 		$this->logger->expects($this->once())
 			->method('debug')
-			->with($this->anything(), $this->callback(fn (array $context): bool => ($context['exception'] ?? null) === $exception));
+			->with($this->anything(), $this->callback(function (array $context) use ($exception): bool {
+				$this->assertSame($exception, ($context['exception'] ?? null));
+				return true;
+			}));
 
 		$response = $this->makeController()->getSettingsFile('systemconfig', 'token', 'wordbook', 'shared.dic');
 
