@@ -359,9 +359,7 @@ class SettingsService {
 			}
 			$categoryFolder->getFile($name)->delete();
 			$this->refreshFolderEtag($type);
-		} catch (NotFoundException $e) {
-			throw $e;
-		} catch (NotPermittedException $e) {
+		} catch (NotFoundException|NotPermittedException $e) {
 			throw $e;
 		}
 	}
