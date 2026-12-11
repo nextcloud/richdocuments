@@ -83,7 +83,7 @@ class SettingsContext implements Context {
 
 	#[When('an admin uploads a system configuration file')]
 	public function adminUploadsSystemConfigFile() {
-		$this->serverContext->actAsAdmin(function () {
+		$this->serverContext->actAsAdmin(function (): void {
 			$settingsAccessToken = $this->getSettingsAccessToken('admin');
 			$postOptions = [
 				'query' => [
@@ -118,7 +118,7 @@ class SettingsContext implements Context {
 
 	#[When('an admin deletes a system configuration file')]
 	public function adminDeletesSystemConfigFile() {
-		$this->serverContext->actAsAdmin(function () {
+		$this->serverContext->actAsAdmin(function (): void {
 			$settingsAccessToken = $this->getSettingsAccessToken('admin');
 			$deleteOptions = [
 				'query' => [
@@ -143,7 +143,7 @@ class SettingsContext implements Context {
 
 	#[When('the admin settings are requested by an admin')]
 	public function adminRequestAdminSettings() {
-		$this->serverContext->actAsAdmin(function () {
+		$this->serverContext->actAsAdmin(function (): void {
 			$options = $this->serverContext->getWebOptions();
 			$this->httpResponse = $this->http->get('ajax/settings.php', $options);
 		});
@@ -253,7 +253,7 @@ class SettingsContext implements Context {
 	}
 
 	private function setAdminSettings(array $settings): void {
-		$this->serverContext->actAsAdmin(function () use ($settings) {
+		$this->serverContext->actAsAdmin(function () use ($settings): void {
 			// Refresh the admin session, as the request token is shared between users
 			$this->serverContext->usingWebAsUser('admin');
 

@@ -299,7 +299,7 @@ class RichDocumentsContext implements Context {
 	 * @When admin enables secure view
 	 */
 	public function enableSecureView(): void {
-		$this->serverContext->actAsAdmin(function () {
+		$this->serverContext->actAsAdmin(function (): void {
 			$watermarkKeysToEnable = [
 				'watermark_enabled',
 				'watermark_linkAll',
