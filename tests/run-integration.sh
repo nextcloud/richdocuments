@@ -47,6 +47,9 @@ PHPPIDA=$!
 PHP_CLI_SERVER_WORKERS=10 php -S 0.0.0.0:$PORT_SERVERB -t $OC_PATH &
 PHPPIDB=$!
 
+if [ "$SCENARIO_TO_RUN" == "features/wopi.feature" ]; then
+	$OCC app:enable --force files_lock
+fi
 
 $OCC config:system:set allow_local_remote_servers --value true --type bool
 $OCC config:system:set trusted_domains 1 --value="172.17.0.1"
