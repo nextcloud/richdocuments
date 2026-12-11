@@ -118,8 +118,7 @@ class DirectViewController extends Controller {
 			// Handle opening a share link that originates from a remote instance
 			$federatedUrl = $this->federationService->getRemoteRedirectURL($node, $direct, $share);
 			if ($federatedUrl !== null) {
-				$response = new RedirectResponse($federatedUrl);
-				return $response;
+				return new RedirectResponse($federatedUrl);
 			}
 
 			$params = [

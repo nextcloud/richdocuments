@@ -91,14 +91,12 @@ EOF;
 		$emptyPresentation = $this->getPresentationTemplate($presentationStyle);
 
 		try {
-			$transformedPresentation = $this->remoteService->transformDocumentStructure(
+			return $this->remoteService->transformDocumentStructure(
 				'presentation.' . $format,
 				$emptyPresentation,
 				$parsedStructure,
 				$format
 			);
-
-			return $transformedPresentation;
 		} catch (\Exception) {
 			throw new RuntimeException('Unable to apply transformations to presentation file');
 		}

@@ -40,11 +40,9 @@ class ProofKeyService {
 		$key = $this->calculateRSAKey($proofKey->getModulus(), $proofKey->getExponent());
 		$keyOld = $this->calculateRSAKey($proofKeyOld->getModulus(), $proofKeyOld->getExponent());
 
-		$isValid = ($this->verifyKey($expected, $proof, $key)
+		return ($this->verifyKey($expected, $proof, $key)
 					|| $this->verifyKey($expected, $proof, $keyOld)
 					|| $this->verifyKey($expected, $proofOld, $key));
-
-		return $isValid;
 	}
 
 	public function ticksToUnixTimestamp(int $ticks): int {

@@ -119,8 +119,7 @@ class DocumentController extends Controller {
 			 */
 			$federatedUrl = $this->federationService->getRemoteRedirectURL($file);
 			if ($federatedUrl !== null) {
-				$response = new RedirectResponse($federatedUrl);
-				return $response;
+				return new RedirectResponse($federatedUrl);
 			}
 
 			$wopi = $this->getToken($file);
@@ -207,8 +206,7 @@ class DocumentController extends Controller {
 			$file = $this->getFileForShare($share, $fileId, $fileName);
 			$federatedUrl = $this->federationService->getRemoteRedirectURL($file, null, $share);
 			if ($federatedUrl !== null) {
-				$response = new RedirectResponse($federatedUrl);
-				return $response;
+				return new RedirectResponse($federatedUrl);
 			}
 
 			$params = [
@@ -284,8 +282,7 @@ class DocumentController extends Controller {
 					'parentOrigin' => $this->domainOnly($remoteServer),
 				];
 
-				$response = $this->documentTemplateResponse($wopi, $params);
-				return $response;
+				return $this->documentTemplateResponse($wopi, $params);
 			}
 		} catch (ShareNotFound) {
 			return new TemplateResponse('core', '404', [], 'guest');
