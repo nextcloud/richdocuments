@@ -103,13 +103,10 @@ class InitialStateService {
 			'templatesAvailable' => $this->capabilitiesService->hasTemplateSource(),
 			'templates' => $this->templateManager->getSystemFormatted(),
 
-			'acceptedTemplateTypes' => [
-				'.ott', '.otg', '.otp', '.ots',
-				'.odt', '.odg', '.odp', '.ods',
-				'.dot', '.dotx', '.doc', '.docx',
-				'.xlt', '.xltx', '.xls', '.xlsx',
-				'.pot', '.potx', '.ppt', '.pptx',
-			],
+			'acceptedTemplateTypes' => array_map(
+				fn (string $extension): string => '.' . $extension,
+				TemplateManager::SUPPORTED_TEMPLATE_EXTENSIONS,
+			),
 		]);
 	}
 
