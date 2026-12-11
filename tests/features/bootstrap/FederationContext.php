@@ -23,7 +23,7 @@ class FederationContext implements Context {
 	private $richDocumentsContext;
 
 	/** @BeforeScenario */
-	public function gatherContexts(BeforeScenarioScope $scope) {
+	public function gatherContexts(BeforeScenarioScope $scope): void {
 		$environment = $scope->getEnvironment();
 		$this->serverContext = $environment->getContext(ServerContext::class);
 		$this->sharingContext = $environment->getContext(SharingContext::class);
@@ -45,7 +45,7 @@ class FederationContext implements Context {
 	/**
 	 * @Given /^share the file "([^"]*)" as a federated share to "([^"]*)" on "([^"]*)"$/
 	 */
-	public function shareTheFileAsAFederatedShareToOn($file, $user, $remote) {
+	public function shareTheFileAsAFederatedShareToOn($file, $user, $remote): void {
 		$table = new TableNode([
 			['path', $file],
 			['shareType', 6],
@@ -60,7 +60,7 @@ class FederationContext implements Context {
 	/**
 	 * @Given /^share the file "([^"]*)" with permission ([0-9]+) as a federated share to "([^"]*)" on "([^"]*)"$/
 	 */
-	public function shareTheFileAsAFederatedShareWithPerission($file, $permissions, $user, $remote) {
+	public function shareTheFileAsAFederatedShareWithPerission($file, $permissions, $user, $remote): void {
 		$table = new TableNode([
 			['path', $file],
 			['shareType', 6],

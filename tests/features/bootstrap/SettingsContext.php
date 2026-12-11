@@ -39,7 +39,7 @@ class SettingsContext implements Context {
 	}
 
 	#[BeforeScenario]
-	public function gatherContexts(BeforeScenarioScope $scope) {
+	public function gatherContexts(BeforeScenarioScope $scope): void {
 		$this->serverContext = $scope->getEnvironment()->getContext(ServerContext::class);
 		$this->wopiContext = $scope->getEnvironment()->getContext(WopiContext::class);
 
@@ -50,7 +50,7 @@ class SettingsContext implements Context {
 	}
 
 	#[AfterScenario]
-	public function cleanup() {
+	public function cleanup(): void {
 		$this->httpResponse = null;
 
 		if ($this->adminSettingsChanged) {
@@ -64,7 +64,7 @@ class SettingsContext implements Context {
 	}
 
 	#[When('a user uploads a system configuration file')]
-	public function userUploadsSystemConfigFile() {
+	public function userUploadsSystemConfigFile(): void {
 		$this->serverContext->actingAsUser('user1');
 
 		$settingsAccessToken = $this->getSettingsAccessToken('user');
@@ -82,7 +82,7 @@ class SettingsContext implements Context {
 	}
 
 	#[When('an admin uploads a system configuration file')]
-	public function adminUploadsSystemConfigFile() {
+	public function adminUploadsSystemConfigFile(): void {
 		$this->serverContext->actAsAdmin(function (): void {
 			$settingsAccessToken = $this->getSettingsAccessToken('admin');
 			$postOptions = [
@@ -100,7 +100,7 @@ class SettingsContext implements Context {
 	}
 
 	#[When('a user deletes a system configuration file')]
-	public function userDeletesSystemConfigFile() {
+	public function userDeletesSystemConfigFile(): void {
 		$this->serverContext->actingAsUser('user1');
 
 		$settingsAccessToken = $this->getSettingsAccessToken('user');
@@ -117,7 +117,7 @@ class SettingsContext implements Context {
 	}
 
 	#[When('an admin deletes a system configuration file')]
-	public function adminDeletesSystemConfigFile() {
+	public function adminDeletesSystemConfigFile(): void {
 		$this->serverContext->actAsAdmin(function (): void {
 			$settingsAccessToken = $this->getSettingsAccessToken('admin');
 			$deleteOptions = [
@@ -134,7 +134,7 @@ class SettingsContext implements Context {
 	}
 
 	#[When('the admin settings are requested by a user')]
-	public function userRequestAdminSettings() {
+	public function userRequestAdminSettings(): void {
 		$this->serverContext->actingAsUser('user1');
 
 		$options = $this->serverContext->getWebOptions();
@@ -142,7 +142,7 @@ class SettingsContext implements Context {
 	}
 
 	#[When('the admin settings are requested by an admin')]
-	public function adminRequestAdminSettings() {
+	public function adminRequestAdminSettings(): void {
 		$this->serverContext->actAsAdmin(function (): void {
 			$options = $this->serverContext->getWebOptions();
 			$this->httpResponse = $this->http->get('ajax/settings.php', $options);
@@ -150,7 +150,7 @@ class SettingsContext implements Context {
 	}
 
 	#[When('user :user uploads a user configuration file')]
-	public function userUploadsUserConfigFile(string $user) {
+	public function userUploadsUserConfigFile(string $user): void {
 		$this->serverContext->actingAsUser($user);
 
 		$settingsAccessToken = $this->getSettingsAccessToken('user');
@@ -167,7 +167,7 @@ class SettingsContext implements Context {
 	}
 
 	#[When('user :user requests their own user configuration file')]
-	public function userRequestsOwnUserConfigFile(string $user) {
+	public function userRequestsOwnUserConfigFile(string $user): void {
 		$this->serverContext->actingAsUser($user);
 
 		$token = $this->getSettingsAccessToken('user');
@@ -178,7 +178,7 @@ class SettingsContext implements Context {
 	}
 
 	#[When('the guest uses the share token to request the user configuration file')]
-	public function guestRequestsUserConfigFileWithShareToken() {
+	public function guestRequestsUserConfigFileWithShareToken(): void {
 		$guestToken = $this->wopiContext->getWopiToken();
 
 		$this->httpResponse = $this->http->get(
@@ -187,7 +187,7 @@ class SettingsContext implements Context {
 	}
 
 	#[Then('the admin settings are forbidden')]
-	public function adminSettingsRequestForbidden() {
+	public function adminSettingsRequestForbidden(): void {
 		Assert::assertEquals(403, $this->httpResponse->getStatusCode());
 
 		Assert::assertJsonStringEqualsJsonString(
@@ -197,7 +197,7 @@ class SettingsContext implements Context {
 	}
 
 	#[Then('the admin settings are returned')]
-	public function adminSettingsRequestReturned() {
+	public function adminSettingsRequestReturned(): void {
 		Assert::assertEquals(200, $this->httpResponse->getStatusCode());
 		Assert::assertJsonStringNotEqualsJsonString(
 			'{}',
@@ -206,37 +206,37 @@ class SettingsContext implements Context {
 	}
 
 	#[Then('the system configuration upload is forbidden')]
-	public function systemConfigUploadForbidden() {
+	public function systemConfigUploadForbidden(): void {
 		Assert::assertEquals(403, $this->httpResponse->getStatusCode());
 	}
 
 	#[Then('the system configuration upload is allowed')]
-	public function systemConfigUploadAllowed() {
+	public function systemConfigUploadAllowed(): void {
 		Assert::assertEquals(200, $this->httpResponse->getStatusCode());
 	}
 
 	#[Then('the system configuration deletion is forbidden')]
-	public function systemConfigDeletionForbidden() {
+	public function systemConfigDeletionForbidden(): void {
 		Assert::assertEquals(403, $this->httpResponse->getStatusCode());
 	}
 
 	#[Then('the system configuration deletion is allowed')]
-	public function systemConfigDeletionAllowed() {
+	public function systemConfigDeletionAllowed(): void {
 		Assert::assertEquals(200, $this->httpResponse->getStatusCode());
 	}
 
 	#[Then('the user configuration file is returned')]
-	public function userConfigFileRequestIsSuccessful() {
+	public function userConfigFileRequestIsSuccessful(): void {
 		Assert::assertEquals(200, $this->httpResponse->getStatusCode());
 	}
 
 	#[Then('the user configuration file is forbidden')]
-	public function userConfigFileAccessIsForbidden() {
+	public function userConfigFileAccessIsForbidden(): void {
 		Assert::assertEquals(403, $this->httpResponse->getStatusCode());
 	}
 
 	#[Given('electronic signature credentials are configured')]
-	public function eSignatureCredentialsAreConfigured() {
+	public function eSignatureCredentialsAreConfigured(): void {
 		$this->adminSettingsChanged = true;
 		$this->setAdminSettings([
 			'esignature_client_id' => self::ESIGNATURE_CLIENT_ID,
@@ -245,7 +245,7 @@ class SettingsContext implements Context {
 	}
 
 	#[Given('the WOPI allow list matches any address')]
-	public function wopiAllowListMatchesAnyAddress() {
+	public function wopiAllowListMatchesAnyAddress(): void {
 		$this->adminSettingsChanged = true;
 		$this->setAdminSettings([
 			'wopi_allowlist' => '0.0.0.0/0,::/0',

@@ -54,7 +54,7 @@ class WOPIMiddleware extends Middleware {
 	}
 
 	#[\Override]
-	public function beforeController($controller, $methodName) {
+	public function beforeController($controller, $methodName): void {
 		parent::beforeController($controller, $methodName);
 
 		// Check controllers that are only supposed to be called by Collabora directly

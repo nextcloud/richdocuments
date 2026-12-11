@@ -28,7 +28,7 @@ class AddFeaturePolicyListenerTest extends TestCase {
 		);
 	}
 
-	public function testEmpty() {
+	public function testEmpty(): void {
 		$this->expectPageLoad();
 		$this->config->expects(self::any())
 			->method('getDomainList')
@@ -38,7 +38,7 @@ class AddFeaturePolicyListenerTest extends TestCase {
 		self::assertEquals(["'self'"], $policy->getFullscreenDomains());
 	}
 
-	public function testDomains() {
+	public function testDomains(): void {
 		$this->expectPageLoad();
 		$this->config->expects(self::any())
 			->method('getDomainList')

@@ -88,7 +88,7 @@ class AddContentSecurityPolicyListenerTest extends TestCase {
 			->willReturn('index.php');
 	}
 
-	public function testHandle() {
+	public function testHandle(): void {
 		$this->expectPageLoad();
 		$this->config->expects(self::any())
 			->method('getCollaboraUrlPublic')
@@ -100,7 +100,7 @@ class AddContentSecurityPolicyListenerTest extends TestCase {
 		self::assertEquals(["'self'", 'http://public'], $policy->getAllowedFormActionDomains());
 	}
 
-	public function testHandleRemote() {
+	public function testHandleRemote(): void {
 		$manager = $this->createMock(ContentSecurityPolicyManager::class);
 		$event = new AddContentSecurityPolicyEvent(
 			$manager
@@ -115,7 +115,7 @@ class AddContentSecurityPolicyListenerTest extends TestCase {
 		$this->listener->handle($event);
 	}
 
-	public function testNotSetup() {
+	public function testNotSetup(): void {
 		$this->expectPageLoad();
 		$this->config->expects(self::any())
 			->method('getCollaboraUrlPublic')
@@ -127,7 +127,7 @@ class AddContentSecurityPolicyListenerTest extends TestCase {
 		self::assertEquals(["'self'"], $policy->getAllowedFormActionDomains());
 	}
 
-	public function testWopiUrlPublic() {
+	public function testWopiUrlPublic(): void {
 		$this->expectPageLoad();
 		$this->config->expects(self::any())
 			->method('getCollaboraUrlPublic')
@@ -139,7 +139,7 @@ class AddContentSecurityPolicyListenerTest extends TestCase {
 		self::assertEquals(["'self'", 'http://public'], $policy->getAllowedFormActionDomains());
 	}
 
-	public function testWopiUrl() {
+	public function testWopiUrl(): void {
 		$this->expectPageLoad();
 		$this->config->expects(self::any())
 			->method('getCollaboraUrlPublic')
@@ -151,7 +151,7 @@ class AddContentSecurityPolicyListenerTest extends TestCase {
 		self::assertEquals(["'self'", 'https://public'], $policy->getAllowedFormActionDomains());
 	}
 
-	public function testGS() {
+	public function testGS(): void {
 		$this->expectPageLoad();
 		$this->config->expects(self::any())
 			->method('getCollaboraUrlPublic')
@@ -169,7 +169,7 @@ class AddContentSecurityPolicyListenerTest extends TestCase {
 		self::assertEquals(["'self'", 'https://public', '*.example.com'], $policy->getAllowedFormActionDomains());
 	}
 
-	public function testNoGS() {
+	public function testNoGS(): void {
 		$this->expectPageLoad();
 		$this->config->expects(self::any())
 			->method('getCollaboraUrlPublic')
@@ -184,7 +184,7 @@ class AddContentSecurityPolicyListenerTest extends TestCase {
 		self::assertEquals(["'self'", 'http://internal'], $policy->getAllowedFormActionDomains());
 	}
 
-	public function testHandleMerged() {
+	public function testHandleMerged(): void {
 		$this->expectPageLoad();
 		$this->config->expects(self::any())
 			->method('getCollaboraUrlPublic')
@@ -209,13 +209,13 @@ class AddContentSecurityPolicyListenerTest extends TestCase {
 		self::assertArrayUnordered(["'self'", 'external.example.com', 'http://public'], $policy->getAllowedFormActionDomains());
 	}
 
-	public static function assertArrayUnordered($expected, $actual, $msg = '') {
+	public static function assertArrayUnordered($expected, $actual, $msg = ''): void {
 		sort($expected);
 		sort($actual);
 		self::assertSame($expected, $actual, $msg);
 	}
 
-	public function testWasm() {
+	public function testWasm(): void {
 		$this->expectPageLoad();
 		$this->capabilitiesService->method('hasWASMSupport')
 			->willReturn(true);
@@ -225,7 +225,7 @@ class AddContentSecurityPolicyListenerTest extends TestCase {
 		self::assertTrue(str_contains($policy->buildPolicy(), ' \'wasm-unsafe-eval\''));
 	}
 
-	public function testNoWasm() {
+	public function testNoWasm(): void {
 		$this->expectPageLoad();
 		$this->capabilitiesService->method('hasWASMSupport')
 			->willReturn(false);

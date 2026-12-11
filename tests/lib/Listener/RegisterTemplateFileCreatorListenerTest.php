@@ -38,7 +38,7 @@ class RegisterTemplateFileCreatorListenerTest extends TestCase {
 		$this->templateManager = $this->createMock(ITemplateManager::class);
 	}
 
-	public function testHandleDoesNotRegisterIfEventIsNotRegisterTemplateCreatorEvent() {
+	public function testHandleDoesNotRegisterIfEventIsNotRegisterTemplateCreatorEvent(): void {
 		$listener = new RegisterTemplateFileCreatorListener(
 			$this->l10n,
 			$this->config,
@@ -51,7 +51,7 @@ class RegisterTemplateFileCreatorListenerTest extends TestCase {
 		$listener->handle($event);
 	}
 
-	public function testHandleDoesNotRegisterIfPermissionOrCapabilitiesMissing() {
+	public function testHandleDoesNotRegisterIfPermissionOrCapabilitiesMissing(): void {
 		$event = $this->createMock(RegisterTemplateCreatorEvent::class);
 		$event->method('getTemplateManager')->willReturn($this->templateManager);
 		$this->permissionManager->method('isEnabledForUser')->willReturn(false);
@@ -69,7 +69,7 @@ class RegisterTemplateFileCreatorListenerTest extends TestCase {
 		$listener->handle($event);
 	}
 
-	public function testHandleRegistersTemplateFileCreators() {
+	public function testHandleRegistersTemplateFileCreators(): void {
 		$event = $this->createMock(RegisterTemplateCreatorEvent::class);
 		$event->method('getTemplateManager')->willReturn($this->templateManager);
 		$this->permissionManager->method('isEnabledForUser')->willReturn(true);
@@ -90,7 +90,7 @@ class RegisterTemplateFileCreatorListenerTest extends TestCase {
 		$listener->handle($event);
 	}
 
-	public function testHandleDoesNotRegisterIfUserCannotEdit() {
+	public function testHandleDoesNotRegisterIfUserCannotEdit(): void {
 		$event = $this->createMock(RegisterTemplateCreatorEvent::class);
 		$event->method('getTemplateManager')->willReturn($this->templateManager);
 		$this->permissionManager->method('loggedInUser')->willReturn('user');
@@ -165,7 +165,7 @@ class RegisterTemplateFileCreatorListenerTest extends TestCase {
 	/**
 	 * @dataProvider docFormatProvider
 	 */
-	public function testOfficeCreatorsAreOrderedDocumentSpreadsheetPresentation(string $docFormat) {
+	public function testOfficeCreatorsAreOrderedDocumentSpreadsheetPresentation(string $docFormat): void {
 		$creators = $this->registeredCreators($docFormat);
 
 		$this->assertSame(
@@ -179,7 +179,7 @@ class RegisterTemplateFileCreatorListenerTest extends TestCase {
 	/**
 	 * @dataProvider docFormatProvider
 	 */
-	public function testOfficeCreatorsSortBeforeCreatorsOfOtherApps(string $docFormat) {
+	public function testOfficeCreatorsSortBeforeCreatorsOfOtherApps(string $docFormat): void {
 		$creators = $this->registeredCreators($docFormat);
 
 		// Orders other apps may declare: the lowest non-negative one, the text
@@ -201,7 +201,7 @@ class RegisterTemplateFileCreatorListenerTest extends TestCase {
 	/**
 	 * @dataProvider docFormatProvider
 	 */
-	public function testDiagramIsNotPrioritisedOverOtherApps(string $docFormat) {
+	public function testDiagramIsNotPrioritisedOverOtherApps(string $docFormat): void {
 		$creators = $this->registeredCreators($docFormat);
 
 		$this->assertSame(

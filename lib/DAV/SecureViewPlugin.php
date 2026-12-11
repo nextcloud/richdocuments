@@ -36,7 +36,7 @@ class SecureViewPlugin extends ServerPlugin {
 	) {
 	}
 
-	public function initialize(Server $server) {
+	public function initialize(Server $server): void {
 		if (!$this->secureViewService->isEnabled()) {
 			return;
 		}

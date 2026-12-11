@@ -27,7 +27,7 @@ class DirectContext implements Context {
 	private $directEditingLink;
 
 	/** @BeforeScenario */
-	public function gatherContexts(BeforeScenarioScope $scope) {
+	public function gatherContexts(BeforeScenarioScope $scope): void {
 		$environment = $scope->getEnvironment();
 		$this->serverContext = $environment->getContext(ServerContext::class);
 		$this->filesContext = $environment->getContext(FilesContext::class);
@@ -38,7 +38,7 @@ class DirectContext implements Context {
 	/**
 	 * @When /^User "([^"]*)" opens "([^"]*)" through direct editing$/
 	 */
-	public function userOpensThroughDirectEditing($user, $filePath) {
+	public function userOpensThroughDirectEditing($user, $filePath): void {
 		$this->serverContext->usingWebAsUser($user);
 		$this->requestDirectEditingLink($user, $filePath);
 		$this->handleDirectEditingLink();
@@ -47,7 +47,7 @@ class DirectContext implements Context {
 	/**
 	 * @When /^User "([^"]*)" opens the last share link through direct editing$/
 	 */
-	public function userOpensTheLastShareLinkThroughDirectEditing($user) {
+	public function userOpensTheLastShareLinkThroughDirectEditing($user): void {
 		$shareToken = $this->sharingContext->getLastShareData()['token'];
 		$this->serverContext->usingWebAsUser($user);
 		$this->requestPublicDirectEditingLink($user, $shareToken);
@@ -57,7 +57,7 @@ class DirectContext implements Context {
 	/**
 	 * @When /^User "([^"]*)" opens the file "([^"]*)" in the last share link through direct editing$/
 	 */
-	public function userOpensTheFileInTheLastShareLinkThroughDirectEditing($user, $path) {
+	public function userOpensTheFileInTheLastShareLinkThroughDirectEditing($user, $path): void {
 		$shareToken = $this->sharingContext->getLastShareData()['token'];
 		$this->serverContext->usingWebAsUser($user);
 		$this->requestPublicDirectEditingLink($user, $shareToken, $path);
@@ -67,7 +67,7 @@ class DirectContext implements Context {
 	/**
 	 * @When /^User "([^"]*)" opens the file "([^"]*)" in the last share link through direct editing from server "([^"]*)"$/
 	 */
-	public function userOpensTheFileInTheLastShareLinkThroughDirectEditingFromServer($user, $path, $host) {
+	public function userOpensTheFileInTheLastShareLinkThroughDirectEditingFromServer($user, $path, $host): void {
 		$shareToken = $this->sharingContext->getLastShareData()['token'];
 		$this->serverContext->usingWebAsUser($user);
 		$this->requestPublicDirectEditingLink($user, $shareToken, $path, null, $this->serverContext->getServer($host));
@@ -77,7 +77,7 @@ class DirectContext implements Context {
 	/**
 	 * @When /^User "([^"]*)" opens the file "([^"]*)" in the last share link through direct editing from server "([^"]*)" with password "([^"]*)"$/
 	 */
-	public function userOpensTheFileInTheLastShareLinkThroughDirectEditingFromServerWithPassword($user, $path, $host, $password) {
+	public function userOpensTheFileInTheLastShareLinkThroughDirectEditingFromServerWithPassword($user, $path, $host, $password): void {
 		$shareToken = $this->sharingContext->getLastShareData()['token'];
 		$this->serverContext->usingWebAsUser($user);
 		$this->requestPublicDirectEditingLink($user, $shareToken, $path, $password, $this->serverContext->getServer($host));
@@ -87,7 +87,7 @@ class DirectContext implements Context {
 	/**
 	 * @When /^User "([^"]*)" cannot open the file "([^"]*)" in the last share link through direct editing from server "([^"]*)" with password "([^"]*)"$/
 	 */
-	public function userCannotOpenTheFileInTheLastShareLinkThroughDirectEditingFromServerWithPassword($user, $path, $host, $password) {
+	public function userCannotOpenTheFileInTheLastShareLinkThroughDirectEditingFromServerWithPassword($user, $path, $host, $password): void {
 		$shareToken = $this->sharingContext->getLastShareData()['token'];
 		$this->serverContext->usingWebAsUser($user);
 		$this->requestPublicDirectEditingLink($user, $shareToken, $path, $password, $this->serverContext->getServer($host));
@@ -97,7 +97,7 @@ class DirectContext implements Context {
 	/**
 	 * @When /^A guest opens the file "([^"]*)" in the last share link through direct editing$/
 	 */
-	public function aGuestOpensTheFileInTheLastShareLinkThroughDirectEditing($path) {
+	public function aGuestOpensTheFileInTheLastShareLinkThroughDirectEditing($path): void {
 		$shareToken = $this->sharingContext->getLastShareData()['token'];
 		$this->serverContext->usingWebasGuest();
 		$this->requestPublicDirectEditingLink(null, $shareToken, $path);
@@ -107,7 +107,7 @@ class DirectContext implements Context {
 	/**
 	 * @When /^A guest opens the last share link through direct editing from server "([^"]*)"$/
 	 */
-	public function aGuestOpensTheLastShareLinkThroughDirectEditingFromServer($host) {
+	public function aGuestOpensTheLastShareLinkThroughDirectEditingFromServer($host): void {
 		$shareToken = $this->sharingContext->getLastShareData()['token'];
 		$this->serverContext->usingWebasGuest();
 		$this->requestPublicDirectEditingLink(null, $shareToken, null, null, $this->serverContext->getServer($host));
@@ -117,7 +117,7 @@ class DirectContext implements Context {
 	/**
 	 * @When /^User "([^"]*)" cannot open the last share link through direct editing initiator from server "([^"]*)"$/
 	 */
-	public function userCannotOpenTheLastShareLinkThroughDirectEditingInitiatorFromServer($user, $initiatorServer) {
+	public function userCannotOpenTheLastShareLinkThroughDirectEditingInitiatorFromServer($user, $initiatorServer): void {
 		$shareToken = $this->sharingContext->getLastShareData()['token'];
 		$this->serverContext->usingWebAsUser($user);
 		$this->requestInitiatorDirectEditingLink($shareToken, $initiatorServer);
@@ -127,7 +127,7 @@ class DirectContext implements Context {
 	/**
 	 * @When /^User "([^"]*)" opens the last share link through direct editing initiator from server "([^"]*)"$/
 	 */
-	public function userOpensTheLastShareLinkThroughDirectEditingInitiatorFromServer($user, $server) {
+	public function userOpensTheLastShareLinkThroughDirectEditingInitiatorFromServer($user, $server): void {
 		$shareToken = $this->sharingContext->getLastShareData()['token'];
 		$this->serverContext->usingWebAsUser($user);
 		$this->requestInitiatorDirectEditingLink($shareToken, $this->serverContext->getServer($server));
@@ -175,7 +175,7 @@ class DirectContext implements Context {
 	/**
 	 * @Given /^the direct editing link is only valid once$/
 	 */
-	public function theDirectEditingLinkIsOnlyValidOnce() {
+	public function theDirectEditingLinkIsOnlyValidOnce(): void {
 		if (!$this->directEditingLink) {
 			throw new \Exception('No existing direct editing link found to be checked');
 		}
