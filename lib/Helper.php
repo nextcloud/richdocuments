@@ -14,16 +14,24 @@ use OCA\Files_Sharing\SharedStorage;
 use OCP\Files\Folder;
 use OCP\Files\Node;
 use OCP\Files\NotFoundException;
+use OCP\IRequest;
 use OCP\ISession;
 use OCP\Share\IShare;
 
 class Helper {
+	/** Header Collabora sends the WOPI access token in when it gets an access_header form field */
+	public const ACCESS_TOKEN_HEADER = 'X-Richdocuments-Access-Token';
+
 	/**
 	 * @param string|null $userId
 	 */
 	public function __construct(
 		private $userId,
 	) {
+	}
+
+	public static function getWopiAccessToken(IRequest $request): string {
+		return (string)$request->getParam('access_token', '') ?: $request->getHeader(self::ACCESS_TOKEN_HEADER);
 	}
 
 	/**

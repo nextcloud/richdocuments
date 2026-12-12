@@ -220,9 +220,9 @@ class WopiControllerTest extends TestCase {
 		$controller = $this->makeController();
 
 		return match ($endpoint) {
-			'getSettings' => $controller->getSettings($type->value, 'token'),
-			'uploadSettingsFile' => $controller->uploadSettingsFile($this->settingsPath($type), 'token'),
-			'deleteSettingsFile' => $controller->deleteSettingsFile($this->settingsPath($type), 'token'),
+			'getSettings' => $controller->getSettings($type->value),
+			'uploadSettingsFile' => $controller->uploadSettingsFile($this->settingsPath($type)),
+			'deleteSettingsFile' => $controller->deleteSettingsFile($this->settingsPath($type)),
 		};
 	}
 
@@ -362,7 +362,7 @@ class WopiControllerTest extends TestCase {
 		$this->givenToken(Wopi::TOKEN_TYPE_SETTING_AUTH, 'admin', isAdmin: true);
 		$this->expectNoSettingsAccess();
 
-		$response = $this->makeController()->$endpoint($fileId, 'token');
+		$response = $this->makeController()->$endpoint($fileId);
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 	}
@@ -387,7 +387,7 @@ class WopiControllerTest extends TestCase {
 		$this->givenToken(Wopi::TOKEN_TYPE_SETTING_AUTH, 'alice');
 		$this->expectNoSettingsAccess();
 
-		$response = $this->makeController()->getSettings($type, 'token');
+		$response = $this->makeController()->getSettings($type);
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 	}
@@ -440,7 +440,6 @@ class WopiControllerTest extends TestCase {
 
 		$response = $this->makeController()->uploadSettingsFile(
 			$this->settingsPath(SettingsType::UserConfig, 'victim', 'wordbook/x.dic'),
-			'token',
 		);
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
@@ -454,7 +453,6 @@ class WopiControllerTest extends TestCase {
 
 		$response = $this->makeController()->deleteSettingsFile(
 			$this->settingsPath(SettingsType::UserConfig, 'victim', 'wordbook/x.dic'),
-			'token',
 		);
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
@@ -503,7 +501,7 @@ class WopiControllerTest extends TestCase {
 		$this->settingsService->method('getFolderEtag')->willReturn('etag');
 		$this->settingsService->method('getPresentationFolderEtag')->willReturn('etag');
 
-		$response = $this->makeController()->checkFileInfo('1_instanceid', 'token');
+		$response = $this->makeController()->checkFileInfo('1_instanceid');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertArrayNotHasKey('UserSettings', $response->getData());
@@ -521,7 +519,7 @@ class WopiControllerTest extends TestCase {
 			->method('setActivityActor')
 			->with('Alice (Guest)');
 
-		$response = $this->makeController()->putFile('1_instanceid', 'token');
+		$response = $this->makeController()->putFile('1_instanceid');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 	}
@@ -535,7 +533,7 @@ class WopiControllerTest extends TestCase {
 
 		$this->userScopeService->expects($this->never())->method('setActivityActor');
 
-		$response = $this->makeController()->putFile('1_instanceid', 'token');
+		$response = $this->makeController()->putFile('1_instanceid');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 	}
@@ -551,7 +549,7 @@ class WopiControllerTest extends TestCase {
 		$this->givenReadableFile();
 		$this->givenBrowserRequest();
 
-		$this->assertContentsRefused($this->makeController()->getFile('1_instanceid', 'token'));
+		$this->assertContentsRefused($this->makeController()->getFile('1_instanceid'));
 	}
 
 	/**
@@ -564,7 +562,7 @@ class WopiControllerTest extends TestCase {
 		$this->givenReadableFile();
 		$this->givenBrowserRequest(range: 'bytes=0-1023');
 
-		$this->assertContentsRefused($this->makeController()->getFile('1_instanceid', 'token'));
+		$this->assertContentsRefused($this->makeController()->getFile('1_instanceid'));
 	}
 
 	/**
@@ -578,7 +576,7 @@ class WopiControllerTest extends TestCase {
 		$this->givenReadableFile(watermarked: true);
 		$this->givenBrowserRequest();
 
-		$this->assertContentsRefused($this->makeController()->getFile('1_instanceid', 'token'));
+		$this->assertContentsRefused($this->makeController()->getFile('1_instanceid'));
 	}
 
 	/**
@@ -591,7 +589,7 @@ class WopiControllerTest extends TestCase {
 		$this->givenReadableFile();
 		$this->givenBrowserRequest();
 
-		$this->assertContentsRefused($this->makeController()->getFile('1_instanceid', 'token'));
+		$this->assertContentsRefused($this->makeController()->getFile('1_instanceid'));
 	}
 
 	/**
@@ -605,7 +603,7 @@ class WopiControllerTest extends TestCase {
 		$this->givenReadableFile();
 		$this->wopiMiddleware->method('isTrustedWopiServer')->willReturn(false);
 
-		$this->assertContentsServed($this->makeController()->getFile('1_instanceid', 'token'));
+		$this->assertContentsServed($this->makeController()->getFile('1_instanceid'));
 	}
 
 	/**
@@ -619,7 +617,7 @@ class WopiControllerTest extends TestCase {
 		$this->givenBrowserRequest();
 		$this->wopiMiddleware->method('isTrustedWopiServer')->willReturn(true);
 
-		$this->assertContentsServed($this->makeController()->getFile('1_instanceid', 'token'));
+		$this->assertContentsServed($this->makeController()->getFile('1_instanceid'));
 	}
 
 	/**
@@ -633,6 +631,6 @@ class WopiControllerTest extends TestCase {
 		$this->givenReadableFile();
 		$this->givenBrowserRequest();
 
-		$this->assertContentsServed($this->makeController()->getFile('1_instanceid', 'token'));
+		$this->assertContentsServed($this->makeController()->getFile('1_instanceid'));
 	}
 }
