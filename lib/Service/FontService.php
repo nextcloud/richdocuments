@@ -138,14 +138,17 @@ class FontService {
 	}
 
 	/**
+	 * @return bool Whether the font existed and was deleted.
 	 * @throws NotFoundException
 	 * @throws \OCP\Files\NotPermittedException
 	 */
-	public function deleteFontFile(string $fileName): void {
+	public function deleteFontFile(string $fileName): bool {
 		$fontDir = $this->getFontAppDataDir();
-		if ($fontDir->fileExists($fileName)) {
-			$fontDir->getFile($fileName)->delete();
+		if (!$fontDir->fileExists($fileName)) {
+			return false;
 		}
+
+		$fontDir->getFile($fileName)->delete();
 
 		$overviewDir = $this->getFontOverviewAppDataDir();
 		if ($overviewDir->fileExists($fileName . '.png')) {
@@ -153,6 +156,8 @@ class FontService {
 		}
 
 		$this->cache->remove('fontFileNames');
+
+		return true;
 	}
 
 	private function generateFontOverview(ISimpleFile $fontFile): void {
