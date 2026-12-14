@@ -199,7 +199,7 @@ class TokenManager {
 			'0',
 			$updatable,
 			$serverHost,
-			$isGuest ? '' : null,
+			$isGuest ? $this->prepareGuestName($this->helper->getGuestNameFromCookie()) : null,
 			false,
 			$direct,
 			$templateFile->getId()
