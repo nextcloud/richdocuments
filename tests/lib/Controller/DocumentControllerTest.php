@@ -238,12 +238,11 @@ class DocumentControllerTest extends TestCase {
 	/**
 	 * @test
 	 */
-	public function publicPageMintsGuestTokenForAnonymousVisitorOnTemplateFile(): void {
-		[, $targetFileId, $owner, $isGuest, , , $editor] = $this->publicPageTemplateTokenArgs(null);
+	public function publicPagePassesNoEditorForAnonymousVisitorOnTemplateFile(): void {
+		[, $targetFileId, $owner, , , , $editor] = $this->publicPageTemplateTokenArgs(null);
 
 		$this->assertSame(self::FILE_ID, $targetFileId);
 		$this->assertSame(self::SHARE_OWNER, $owner);
-		$this->assertTrue($isGuest);
 		$this->assertNull($editor);
 	}
 
@@ -256,5 +255,40 @@ class DocumentControllerTest extends TestCase {
 		$this->assertSame(self::SHARE_OWNER, $owner);
 		$this->assertFalse($isGuest);
 		$this->assertSame(self::USER_ID, $editor);
+	}
+
+	/**
+	 * The user creating a file from a template edits it as themselves: the
+	 * template path treats a missing editor as a guest.
+	 *
+	 * @test
+	 */
+	public function createFromTemplatePassesUserAsEditor(): void {
+		$template = $this->createMock(File::class);
+		$template->method('getPermissions')->willReturn(Constants::PERMISSION_ALL);
+		$this->templateManager->method('isTemplate')->with(7)->willReturn(true);
+		$this->templateManager->method('get')->with(7)->willReturn($template);
+
+		$file = $this->createMock(File::class);
+		$file->method('getId')->willReturn(self::FILE_ID);
+		$folder = $this->createMock(Folder::class);
+		$folder->method('newFile')->with('document.odt')->willReturn($file);
+		$userFolder = $this->createMock(Folder::class);
+		$userFolder->method('get')->with('/')->willReturn($folder);
+		$userFolder->method('getRelativePath')->willReturn('/document.odt');
+		$this->rootFolder->method('getUserFolder')->with(self::USER_ID)->willReturn($userFolder);
+
+		$args = null;
+		$this->tokenManager->expects($this->once())
+			->method('generateWopiTokenForTemplate')
+			->willReturnCallback(function (...$callArgs) use (&$args): Wopi {
+				$args = $callArgs;
+				return $this->makeWopi('wopi-token-abc123', 1700000000);
+			});
+
+		$this->controller->createFromTemplate(7, 'document.odt');
+
+		$this->assertSame(self::USER_ID, $args[2] ?? null, 'owner');
+		$this->assertSame(self::USER_ID, $args[6] ?? null, 'editor');
 	}
 }
