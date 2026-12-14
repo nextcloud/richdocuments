@@ -156,12 +156,8 @@ class DirectContext implements Context {
 		}
 		$contents = $response->getBody()->getContents();
 
-		$re = '/id="initial-state-richdocuments-([A-z]+)" value="(.*)"/m';
-		preg_match_all($re, $contents, $matches, PREG_SET_ORDER, 0);
-		$initialState = [];
-		foreach ($matches as $match) {
-			$initialState[$match[1]] = json_decode(base64_decode($match[2], true), true);
-		}
+		preg_match('/<script type="application\/json" id="initial-state">(.*?)<\/script>/s', $contents, $match);
+		$initialState = json_decode($match[1] ?? '{}', true, flags: JSON_THROW_ON_ERROR)['richdocuments'] ?? [];
 
 		Assert::assertNotEmpty($initialState['document']['fileId']);
 		Assert::assertNotEmpty($initialState['document']['token']);
