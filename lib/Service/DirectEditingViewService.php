@@ -79,6 +79,7 @@ class DirectEditingViewService {
 				$userId,
 				false,
 				$isDirect,
+				editoruid: $userId,
 			);
 		} else {
 			$wopi = $this->tokenManager->generateWopiToken((string)$file->getId(), null, $userId, $isDirect);

@@ -147,15 +147,10 @@ class TokenManagerTest extends TestCase {
 	}
 
 	/**
-	 * Through the real WopiMapper, which derives the token type from the guest
-	 * name: a guest on the template path must end up as a guest token with no
-	 * editor, whatever the owner is.
-	 *
-	 * @test
+	 * A WopiMapper that builds real Wopi entities (the token type is derived
+	 * there, from the guest name) without touching the database.
 	 */
-	public function templateTokenForGuestIsGuestTokenWithoutEditor(): void {
-		$this->helper->method('getGuestNameFromCookie')->willReturn(null);
-
+	private function makeInsertlessWopiMapper(): WopiMapper {
 		$random = $this->createMock(ISecureRandom::class);
 		$random->method('generate')->willReturn('token');
 		$wopiMapper = $this->getMockBuilder(WopiMapper::class)
@@ -169,13 +164,54 @@ class TokenManagerTest extends TestCase {
 			->onlyMethods(['insert'])
 			->getMock();
 		$wopiMapper->method('insert')->willReturnArgument(0);
+		return $wopiMapper;
+	}
 
-		$wopi = $this->makeTokenManager($wopiMapper)
-			->generateWopiTokenForTemplate($this->makeTemplate(), self::TARGET_FILE_ID, self::OWNER, true);
+	public static function noEditorProvider(): array {
+		return [
+			'flagged as guest' => [true, null],
+			'not flagged' => [false, null],
+			'empty editor' => [false, ''],
+		];
+	}
+
+	/**
+	 * Without an editor the token is a guest's, whether or not the caller
+	 * flagged it: never a user token for the owner.
+	 *
+	 * @test
+	 * @dataProvider noEditorProvider
+	 */
+	public function templateTokenWithoutEditorIsGuestToken(bool $isGuest, ?string $editor): void {
+		$this->helper->method('getGuestNameFromCookie')->willReturn(null);
+
+		$wopi = $this->makeTokenManager($this->makeInsertlessWopiMapper())
+			->generateWopiTokenForTemplate($this->makeTemplate(), self::TARGET_FILE_ID, self::OWNER, $isGuest, editoruid: $editor);
 
 		$this->assertSame(Wopi::TOKEN_TYPE_GUEST, $wopi->getTokenType());
 		$this->assertNull($wopi->getEditorUid());
+		$this->assertSame('Anonymous guest', $wopi->getGuestDisplayname());
 		$this->assertSame(self::OWNER, $wopi->getOwnerUid());
 		$this->assertSame(self::TEMPLATE_ID, $wopi->getTemplateId());
+	}
+
+	public static function editorProvider(): array {
+		return [
+			'user' => ['user1'],
+			'user id "0"' => ['0'],
+		];
+	}
+
+	/**
+	 * @test
+	 * @dataProvider editorProvider
+	 */
+	public function templateTokenWithEditorIsUserToken(string $editor): void {
+		$wopi = $this->makeTokenManager($this->makeInsertlessWopiMapper())
+			->generateWopiTokenForTemplate($this->makeTemplate(), self::TARGET_FILE_ID, self::OWNER, false, editoruid: $editor);
+
+		$this->assertSame(Wopi::TOKEN_TYPE_USER, $wopi->getTokenType());
+		$this->assertSame($editor, $wopi->getEditorUid());
+		$this->assertNull($wopi->getGuestDisplayname());
 	}
 }

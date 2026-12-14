@@ -183,7 +183,7 @@ class DocumentController extends Controller {
 
 		$template = $this->templateManager->get($templateId);
 		$urlSrc = $this->tokenManager->getUrlSrc($file);
-		$wopi = $this->tokenManager->generateWopiTokenForTemplate($template, $file->getId(), $this->userId, false);
+		$wopi = $this->tokenManager->generateWopiTokenForTemplate($template, $file->getId(), $this->userId, false, editoruid: $this->userId);
 
 		$params = [
 			'permissions' => $template->getPermissions(),
@@ -486,9 +486,6 @@ class DocumentController extends Controller {
 	private function getToken(File $file, ?IShare $share = null, ?string $version = null, bool $isGuest = false): Wopi {
 		$templateFile = $this->templateManager->getTemplateSource($file->getId());
 		if ($templateFile) {
-			// Unlike generateWopiToken(), the template path does not infer a guest
-			// from a missing user, so an anonymous request must say so explicitly.
-			$isGuest = $isGuest || $this->userId === null;
 			$owneruid = $share?->getShareOwner() ?? $file->getOwner()->getUID();
 
 			$wopiToken = $this->tokenManager->generateWopiTokenForTemplate(
