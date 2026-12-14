@@ -16,6 +16,7 @@ use OCA\Richdocuments\Db\WopiMapper;
 use OCA\Richdocuments\Helper;
 use OCA\Richdocuments\Middleware\WOPIMiddleware;
 use OCA\Richdocuments\PermissionManager;
+use OCA\Richdocuments\Service\AuditService;
 use OCA\Richdocuments\Service\CapabilitiesService;
 use OCA\Richdocuments\Service\FederationService;
 use OCA\Richdocuments\Service\SettingsService;
@@ -110,6 +111,7 @@ class WopiControllerTest extends TestCase {
 			$this->groupManager,
 			$this->createMock(ILockManager::class),
 			$this->createMock(IEventDispatcher::class),
+			$this->createMock(AuditService::class),
 			$this->createMock(TaskProcessingManager::class),
 			$this->settingsService,
 			$this->capabilitiesService,

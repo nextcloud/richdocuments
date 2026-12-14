@@ -10,6 +10,7 @@ namespace OCA\Richdocuments\Tests\Listener;
 
 use OCA\Richdocuments\AppConfig;
 use OCA\Richdocuments\Listener\TagDeletedListener;
+use OCA\Richdocuments\Service\AuditService;
 use OCP\EventDispatcher\Event;
 use OCP\SystemTag\Events\TagDeletedEvent;
 use OCP\SystemTag\ISystemTag;
@@ -18,14 +19,16 @@ use PHPUnit\Framework\TestCase;
 
 class TagDeletedListenerTest extends TestCase {
 	private AppConfig|MockObject $appConfig;
+	private AuditService|MockObject $auditService;
 	private TagDeletedListener $listener;
 
 	protected function setUp(): void {
 		parent::setUp();
 
 		$this->appConfig = $this->createMock(AppConfig::class);
+		$this->auditService = $this->createMock(AuditService::class);
 
-		$this->listener = new TagDeletedListener($this->appConfig);
+		$this->listener = new TagDeletedListener($this->appConfig, $this->auditService);
 	}
 
 	private function deletionOf(string $tagId): TagDeletedEvent {
@@ -67,6 +70,13 @@ class TagDeletedListenerTest extends TestCase {
 		$this->appConfig->expects(self::once())
 			->method('setAppValue')
 			->with('watermark_allTagsList', '1,3');
+		$this->auditService->expects(self::once())
+			->method('log')
+			->with(
+				'richdocuments.secure_view_tags.updated',
+				'Collabora secure view tag lists "%s" were updated after tag "%s" was deleted',
+				['keys' => 'watermark_allTagsList', 'tagId' => '2'],
+			);
 
 		$this->listener->handle($this->deletionOf('2'));
 	}
@@ -76,6 +86,8 @@ class TagDeletedListenerTest extends TestCase {
 
 		$this->appConfig->expects(self::never())
 			->method('setAppValue');
+		$this->auditService->expects(self::never())
+			->method('log');
 
 		$this->listener->handle($this->deletionOf('4'));
 	}

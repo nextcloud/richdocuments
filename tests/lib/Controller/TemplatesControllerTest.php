@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Tests\Richdocuments\Controller;
 
 use OCA\Richdocuments\Controller\TemplatesController;
+use OCA\Richdocuments\Service\AuditService;
 use OCA\Richdocuments\TemplateManager;
 use OCP\AppFramework\Http;
 use OCP\Files\IMimeTypeDetector;
@@ -48,6 +49,7 @@ class TemplatesControllerTest extends TestCase {
 			$this->createMock(IPreview::class),
 			$this->mimeTypeDetector,
 			$this->logger,
+			$this->createMock(AuditService::class),
 		);
 	}
 

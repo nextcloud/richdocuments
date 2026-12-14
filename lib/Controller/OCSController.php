@@ -14,6 +14,7 @@ use OCA\Richdocuments\Db\DirectMapper;
 use OCA\Richdocuments\DirectEditing\OfficeDirectEditor;
 use OCA\Richdocuments\Exceptions\ExpiredTokenException;
 use OCA\Richdocuments\Exceptions\UnknownTokenException;
+use OCA\Richdocuments\Service\AuditService;
 use OCA\Richdocuments\Service\FederationService;
 use OCA\Richdocuments\TemplateManager;
 use OCA\Richdocuments\TokenManager;
@@ -54,6 +55,7 @@ class OCSController extends \OCP\AppFramework\OCSController {
 		private readonly IDirectEditingManager $directEditingManager,
 		private readonly OfficeDirectEditor $officeDirectEditor,
 		private readonly LoggerInterface $logger,
+		private readonly AuditService $auditService,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -229,6 +231,16 @@ class OCSController extends \OCP\AppFramework\OCSController {
 		}
 
 		$direct = $this->directMapper->newDirect(null, $node->getId(), null, $shareToken, $initiatorServer, $initiatorToken);
+
+		// The acting party is the remote server, not a session on this instance.
+		$this->auditService->log(
+			'richdocuments.public_share_direct_token.created',
+			'A direct editing token for the public share of file id "%s" was issued to remote server "%s"',
+			[
+				'fileId' => $node->getId(),
+				'initiatorServer' => $initiatorServer,
+			],
+		);
 
 		return new DataResponse([
 			'url' => $this->urlGenerator->linkToRouteAbsolute('richdocuments.directView.show', [

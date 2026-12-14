@@ -19,6 +19,7 @@ use OCA\Richdocuments\Exceptions\UnknownTokenException;
 use OCA\Richdocuments\Helper;
 use OCA\Richdocuments\Middleware\WOPIMiddleware;
 use OCA\Richdocuments\PermissionManager;
+use OCA\Richdocuments\Service\AuditService;
 use OCA\Richdocuments\Service\CapabilitiesService;
 use OCA\Richdocuments\Service\FederationService;
 use OCA\Richdocuments\Service\SettingsService;
@@ -104,6 +105,7 @@ class WopiController extends Controller {
 		private readonly IGroupManager $groupManager,
 		private readonly ILockManager $lockManager,
 		private readonly IEventDispatcher $eventDispatcher,
+		private readonly AuditService $auditService,
 		private readonly TaskProcessingManager $taskProcessingManager,
 		private readonly SettingsService $settingsService,
 		private readonly CapabilitiesService $capabilitiesService,
@@ -545,6 +547,17 @@ class WopiController extends Controller {
 
 			$result = $this->settingsService->uploadFile($settingsUrl, $fileContent, $wopi->getEditorUid() ?? '');
 
+			$this->auditService->log(
+				'richdocuments.settings_file.uploaded',
+				'Collabora settings file "%s" was uploaded to category "%s" of type "%s" by "%s"',
+				[
+					'name' => $settingsUrl->getFileName(),
+					'category' => $settingsUrl->getCategory(),
+					'type' => $settingsUrl->getType(),
+					'user' => $wopi->getEditorUid() ?? '',
+				],
+			);
+
 			return new JSONResponse([
 				'status' => 'success',
 				'filename' => $settingsUrl->getFileName(),
@@ -584,6 +597,17 @@ class WopiController extends Controller {
 			$fileName = $settingsUrl->getFileName();
 
 			$this->settingsService->deleteSettingsFile($type, $category, $fileName, $wopi->getEditorUid() ?? '');
+
+			$this->auditService->log(
+				'richdocuments.settings_file.deleted',
+				'Collabora settings file "%s" was deleted from category "%s" of type "%s" by "%s"',
+				[
+					'name' => $fileName,
+					'category' => $category,
+					'type' => $type,
+					'user' => $wopi->getEditorUid() ?? '',
+				],
+			);
 
 			return new JSONResponse([
 				'status' => 'success',
