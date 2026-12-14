@@ -85,9 +85,4 @@
       <code><![CDATA[is_array($trustedList)]]></code>
     </TypeDoesNotContainType>
   </file>
-  <file src="lib/WOPI/Parser.php">
-    <RedundantCondition>
-      <code><![CDATA[$result && count($result) > 0]]></code>
-    </RedundantCondition>
-  </file>
 </files>
