@@ -56,7 +56,11 @@ class DocumentControllerTest extends TestCase {
 		$this->shareManager = $this->createMock(IShareManager::class);
 		$this->initialStateService = $this->createMock(InitialStateService::class);
 
-		$this->controller = new DocumentController(
+		$this->controller = $this->makeController(self::USER_ID);
+	}
+
+	private function makeController(?string $userId): DocumentController {
+		return new DocumentController(
 			'richdocuments',
 			$this->createMock(IRequest::class),
 			$this->createMock(IConfig::class),
@@ -65,7 +69,7 @@ class DocumentControllerTest extends TestCase {
 			$this->tokenManager,
 			$this->rootFolder,
 			$this->session,
-			self::USER_ID,
+			$userId,
 			$this->createMock(LoggerInterface::class),
 			$this->templateManager,
 			$this->federationService,
@@ -183,5 +187,70 @@ class DocumentControllerTest extends TestCase {
 		$response = $this->controller->token(self::FILE_ID, 'share-token');
 
 		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+	}
+
+	/**
+	 * Open a file inside a shared folder through the public page while a
+	 * template source is pending for it (the first open after creating it from
+	 * a template), and return the arguments generateWopiTokenForTemplate got.
+	 */
+	private function publicPageTemplateTokenArgs(?string $userId): array {
+		$file = $this->createMock(File::class);
+		$file->method('getId')->willReturn(self::FILE_ID);
+		$file->method('getName')->willReturn('document.odt');
+
+		$folder = $this->createMock(Folder::class);
+		$folder->method('getFirstNodeById')->with(self::FILE_ID)->willReturn($file);
+
+		$share = $this->createMock(IShare::class);
+		$share->method('getPassword')->willReturn(null);
+		$share->method('getToken')->willReturn('share-token');
+		$share->method('getShareOwner')->willReturn(self::SHARE_OWNER);
+		$share->method('getPermissions')->willReturn(Constants::PERMISSION_READ | Constants::PERMISSION_UPDATE | Constants::PERMISSION_CREATE);
+		$share->method('getNode')->willReturn($folder);
+		$this->shareManager->method('getShareByToken')->with('share-token')->willReturn($share);
+
+		$this->federationService->method('getRemoteRedirectURL')->willReturn(null);
+		$this->templateManager->method('getTemplateSource')->with(self::FILE_ID)->willReturn($this->createMock(File::class));
+		$this->tokenManager->method('getUrlSrc')->willReturn('https://collabora.example.com/browser/dist/cool.html');
+		$this->tokenManager->expects($this->never())->method('generateWopiToken');
+
+		// Capture rather than assert inside with(): publicPage() catches
+		// \Exception, which would swallow a mock expectation failure.
+		$args = null;
+		$this->tokenManager->expects($this->once())
+			->method('generateWopiTokenForTemplate')
+			->willReturnCallback(function (...$callArgs) use (&$args): Wopi {
+				$args = $callArgs;
+				return $this->makeWopi('wopi-token-abc123', 1700000000);
+			});
+
+		$this->makeController($userId)->publicPage('share-token', null, self::FILE_ID);
+
+		$this->assertNotNull($args, 'generateWopiTokenForTemplate was not called');
+		return $args;
+	}
+
+	/**
+	 * @test
+	 */
+	public function publicPageMintsGuestTokenForAnonymousVisitorOnTemplateFile(): void {
+		[, $targetFileId, $owner, $isGuest, , , $editor] = $this->publicPageTemplateTokenArgs(null);
+
+		$this->assertSame(self::FILE_ID, $targetFileId);
+		$this->assertSame(self::SHARE_OWNER, $owner);
+		$this->assertTrue($isGuest);
+		$this->assertNull($editor);
+	}
+
+	/**
+	 * @test
+	 */
+	public function publicPageMintsUserTokenForLoggedInVisitorOnTemplateFile(): void {
+		[, , $owner, $isGuest, , , $editor] = $this->publicPageTemplateTokenArgs(self::USER_ID);
+
+		$this->assertSame(self::SHARE_OWNER, $owner);
+		$this->assertFalse($isGuest);
+		$this->assertSame(self::USER_ID, $editor);
 	}
 }
