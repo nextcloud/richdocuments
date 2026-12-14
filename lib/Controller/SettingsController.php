@@ -407,7 +407,7 @@ class SettingsController extends Controller {
 		$fileNames = $this->fontService->getFontFileNames();
 		$etag = md5(implode('/', $fileNames));
 		$ifNoneMatchHeader = $this->request->getHeader('If-None-Match');
-		if ($ifNoneMatchHeader && $ifNoneMatchHeader === $etag) {
+		if ($ifNoneMatchHeader && hash_equals($etag, $ifNoneMatchHeader)) {
 			return new DataResponse([], HTTP::STATUS_NOT_MODIFIED);
 		}
 		$response = new JSONResponse($fileNames);
@@ -431,7 +431,7 @@ class SettingsController extends Controller {
 		);
 		$etag = md5(implode(',', $etags));
 		$ifNoneMatchHeader = $this->request->getHeader('If-None-Match');
-		if ($ifNoneMatchHeader && $ifNoneMatchHeader === $etag) {
+		if ($ifNoneMatchHeader && hash_equals($etag, $ifNoneMatchHeader)) {
 			return new DataResponse([], HTTP::STATUS_NOT_MODIFIED);
 		}
 
@@ -454,7 +454,7 @@ class SettingsController extends Controller {
 			$fontFile = $this->fontService->getFontFile($name);
 			$etag = $fontFile->getETag();
 			$ifNoneMatchHeader = $this->request->getHeader('If-None-Match');
-			if ($ifNoneMatchHeader && $ifNoneMatchHeader === $etag) {
+			if ($ifNoneMatchHeader && hash_equals($etag, $ifNoneMatchHeader)) {
 				return new DataResponse([], HTTP::STATUS_NOT_MODIFIED);
 			}
 
