@@ -73,10 +73,10 @@ class SettingsControllerTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}
 
-	private function makeController(?AppConfig $appConfig = null): SettingsController {
+	private function makeController(?AppConfig $appConfig = null, ?IRequest $request = null): SettingsController {
 		return new SettingsController(
 			'richdocuments',
-			$this->createMock(IRequest::class),
+			$request ?? $this->createMock(IRequest::class),
 			$this->createMock(IL10N::class),
 			$appConfig ?? $this->createMock(AppConfig::class),
 			$this->config,
@@ -460,5 +460,25 @@ class SettingsControllerTest extends TestCase {
 
 	private function expectNoAuditLog(): void {
 		$this->auditService->expects($this->never())->method('log');
+	}
+
+	public static function dataFontNamesEtag(): array {
+		return [
+			'matching etag' => [md5('a.ttf/b.otf'), Http::STATUS_NOT_MODIFIED],
+			'other etag' => ['other', Http::STATUS_OK],
+			'no header' => ['', Http::STATUS_OK],
+		];
+	}
+
+	/** @dataProvider dataFontNamesEtag */
+	public function testGetFontNamesHonorsIfNoneMatch(string $ifNoneMatch, int $expectedStatus): void {
+		$this->fontService->method('getFontFileNames')->willReturn(['a.ttf', 'b.otf']);
+		$request = $this->createMock(IRequest::class);
+		$request->method('getHeader')->with('If-None-Match')->willReturn($ifNoneMatch);
+
+		$response = $this->makeController(request: $request)->getFontNames();
+
+		$this->assertSame($expectedStatus, $response->getStatus());
+		$this->assertSame($expectedStatus === Http::STATUS_OK ? ['a.ttf', 'b.otf'] : [], $response->getData());
 	}
 }
