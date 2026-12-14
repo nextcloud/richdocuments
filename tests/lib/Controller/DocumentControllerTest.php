@@ -18,6 +18,7 @@ use OCA\Richdocuments\Service\InitialStateService;
 use OCA\Richdocuments\TemplateManager;
 use OCA\Richdocuments\TokenManager;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\PublicShareController;
 use OCP\Constants;
 use OCP\Files\File;
@@ -35,6 +36,7 @@ use Psr\Log\LoggerInterface;
 class DocumentControllerTest extends TestCase {
 	private const FILE_ID = 42;
 	private const USER_ID = 'user1';
+	private const SHARE_OWNER = 'owner1';
 
 	private DocumentController $controller;
 	private TokenManager $tokenManager;
@@ -225,9 +227,11 @@ class DocumentControllerTest extends TestCase {
 				return $this->makeWopi('wopi-token-abc123', 1700000000);
 			});
 
-		$this->makeController($userId)->publicPage('share-token', null, self::FILE_ID);
+		$response = $this->makeController($userId)->publicPage('share-token', null, self::FILE_ID);
 
 		$this->assertNotNull($args, 'generateWopiTokenForTemplate was not called');
+		$this->assertInstanceOf(TemplateResponse::class, $response);
+		$this->assertSame('documents', $response->getTemplateName(), 'publicPage() fell back to the error page');
 		return $args;
 	}
 

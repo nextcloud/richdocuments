@@ -19,8 +19,8 @@ use OCA\Richdocuments\WOPI\Parser;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\File;
+use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
-use OCP\Files\IUserFolder;
 use OCP\IDBConnection;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -30,9 +30,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 class TokenManagerTest extends TestCase {
-	private const int TEMPLATE_ID = 7;
-	private const int TARGET_FILE_ID = 42;
-	private const string OWNER = 'owner1';
+	private const TEMPLATE_ID = 7;
+	private const TARGET_FILE_ID = 42;
+	private const OWNER = 'owner1';
 
 	private IRootFolder $rootFolder;
 	private IL10N $l10n;
@@ -49,7 +49,7 @@ class TokenManagerTest extends TestCase {
 		$target->method('isReadable')->willReturn(true);
 		$target->method('isUpdateable')->willReturn(true);
 
-		$userFolder = $this->createMock(IUserFolder::class);
+		$userFolder = $this->createMock(Folder::class);
 		$userFolder->method('getFirstNodeById')->with(self::TARGET_FILE_ID)->willReturn($target);
 
 		$this->rootFolder = $this->createMock(IRootFolder::class);
