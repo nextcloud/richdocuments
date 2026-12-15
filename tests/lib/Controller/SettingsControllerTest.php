@@ -367,14 +367,31 @@ class SettingsControllerTest extends TestCase {
 	}
 
 	public function testUpdateWatermarkSettingsAuditsTheChangedKeys(): void {
+		$appConfig = $this->createMock(AppConfig::class);
+		$appConfig->method('getAppValue')->willReturnMap([
+			['watermark_text', null, 'draft'],
+			['watermark_enabled', null, 'yes'],
+		]);
 		$this->expectAuditLog(
 			'richdocuments.watermark_settings.updated',
 			'Collabora watermark settings were updated: changed keys "%s"',
-			['keys' => 'watermark_text, watermark_enabled'],
+			['keys' => 'watermark_text'],
 		);
 
-		$response = $this->makeController()->updateWatermarkSettings([
+		$response = $this->makeController($appConfig)->updateWatermarkSettings([
 			'watermark' => ['text' => 'confidential', 'enabled' => true],
+		]);
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}
+
+	public function testUpdateWatermarkSettingsSkipsUnchangedValues(): void {
+		$appConfig = $this->createMock(AppConfig::class);
+		$appConfig->method('getAppValue')->willReturn('sales,legal');
+		$this->expectNoAuditLog();
+
+		$response = $this->makeController($appConfig)->updateWatermarkSettings([
+			'watermark' => ['allGroupsList' => ['sales', 'legal']],
 		]);
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());

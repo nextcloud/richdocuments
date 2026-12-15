@@ -290,6 +290,9 @@ class SettingsController extends Controller {
 			if ($appSettingsType === 'array') {
 				$parsedValue = implode(',', $value);
 			}
+			if ($this->appConfig->getAppValue($fullKey) === $parsedValue) {
+				continue;
+			}
 			$this->appConfig->setAppValue($fullKey, $parsedValue);
 			$changedKeys[] = $fullKey;
 		}
