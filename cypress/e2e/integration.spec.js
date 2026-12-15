@@ -325,23 +325,56 @@ describe('Nextcloud integration', function() {
 
 	describe('Smart picker', function() {
 		describe('Link to office document section', function() {
+			/**
+			 * Link to the first entry of a section category and check that
+			 * richdocuments hands the link to the editor.
+			 *
+			 * @param {string} category - the section label shown in the picker
+			 * @param {string} targetType - the type suffix of the link target
+			 */
+			function linkToFirstEntry(category, targetType) {
+				cy.get(`[data-cy-section-label="${category}"]`).children().first().click()
+				cy.get('[data-cy-link-to-section=""]').click()
+
+				cy.get('@postMessage').should((spy) => {
+					const urls = spy.getCalls()
+						.map((call) => call.args[0])
+						.filter((message) => typeof message === 'string' && message.includes('"MessageId":"Action_InsertLink"'))
+						.map((message) => JSON.parse(message).Values.url)
+
+					expect(urls).to.have.length(1)
+					expect(urls[0]).to.match(new RegExp(`/apps/richdocuments/editonline/\\d+/.+(%7C|\\|)${targetType}$`))
+				})
+			}
+
 			beforeEach(function() {
+				// The beforeEach spy records the messages Collabora posts to the parent
+				// window, this one the messages richdocuments posts to the editor frame.
+				cy.get('[data-cy="coolframe"]').then(($iframe) => {
+					cy.spy($iframe[0].contentWindow, 'postMessage').as('postMessage')
+				})
+
 				// Proc the smart picker from Collabora
 				cy.get('@loleafletframe').within(() => {
 					cy.get('#Insert-tab-label').click()
 					cy.get('#insert-insert-remote-link-button').click()
 				})
 
-				// Wait for the reference picker to show
-				cy.get('.reference-picker-modal--content')
+				// Until the modal finished fading in, its focus trap is not active
+				// yet and the viewer's trap pulls the focus back to the editor,
+				// which closes the provider dropdown again.
+				cy.get('.reference-picker-modal')
 					.should('be.visible')
+					.and('not.have.class', 'fade-enter-active')
+
+				cy.get('.reference-picker-modal--content')
 					.as('referencePickerContent')
 
-				// Select "Link to office document section"
+				// Select "Link to office document section". Typing opens the
+				// dropdown even if a stray blur closed it, focus alone does not.
 				cy.get('@referencePickerContent')
 					.find('input[id="provider-select-input"]')
-					.as('smartPickerDropdown')
-				cy.get('@smartPickerDropdown').click()
+					.type('office')
 				cy.get('@referencePickerContent')
 					.find('ul[aria-label="Options"]')
 					.should('be.visible')
@@ -353,18 +386,15 @@ describe('Nextcloud integration', function() {
 			})
 
 			it('Can link to heading', function() {
-				cy.get('[data-cy-section-label="Headings"]').children().first().click()
-				cy.get('[data-cy-link-to-section=""]').click()
+				linkToFirstEntry('Headings', 'outline')
 			})
 
 			it('Can link to section', function() {
-				cy.get('[data-cy-section-label="Sections"]').children().first().click()
-				cy.get('[data-cy-link-to-section=""]').click()
+				linkToFirstEntry('Sections', 'region')
 			})
 
 			it('Can link to image', function() {
-				cy.get('[data-cy-section-label="Images"]').children().first().click()
-				cy.get('[data-cy-link-to-section=""]').click()
+				linkToFirstEntry('Images', 'graphic')
 			})
 		})
 	})
