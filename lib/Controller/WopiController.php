@@ -159,7 +159,7 @@ class WopiController extends Controller {
 			}
 		}
 
-		$isPublic = !empty($wopi->getShare()) || empty($wopi->getEditorUid());
+		$isPublic = $wopi->isPublicShare();
 		$isVersion = $version !== '0';
 		if ($isPublic && $isVersion) {
 			$this->logger->debug(
@@ -429,7 +429,7 @@ class WopiController extends Controller {
 
 			\OC_User::setIncognitoMode(true);
 			if ($version !== '0') {
-				if (empty($wopi->getEditorUid())) {
+				if ($wopi->isPublicShare()) {
 					$this->logger->debug(
 						'Version access with public link is not allowed',
 						[

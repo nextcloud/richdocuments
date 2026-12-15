@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Tests\Richdocuments\Controller;
 
+use OCA\Files_Versions\Versions\IVersionManager;
 use OCA\Richdocuments\AppConfig;
 use OCA\Richdocuments\Controller\WopiController;
 use OCA\Richdocuments\Db\Wopi;
@@ -546,6 +547,54 @@ class WopiControllerTest extends TestCase {
 		$this->assertFalse($data['IsAnonymousUser']);
 		$this->assertSame('alice', $data['UserId']);
 		$this->assertSame('Alice', $data['UserFriendlyName']);
+	}
+
+	/**
+	 * File versions are not offered on a public link, so their contents follow the same rule
+	 * whether or not the visitor is logged in.
+	 */
+	public function testGetFileRefusesAVersionOnAPublicLinkForALoggedInUser(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice', share: 'share-token');
+		$share = $this->createMock(IShare::class);
+		$share->method('getNode')->willReturn($this->givenFileForCheckFileInfo());
+		$this->shareManager->method('getShareByToken')->with('share-token')->willReturn($share);
+
+		$versionManager = $this->createMock(IVersionManager::class);
+		$versionManager->expects($this->never())->method('getVersionFile');
+
+		$response = $this->getFileWithVersionManager($versionManager, '1_instanceid_42');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}
+
+	public function testGetFileServesAVersionForAnInternalToken(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice');
+		$userFolder = $this->createMock(IUserFolder::class);
+		$userFolder->method('getById')->willReturn([$this->givenFileForCheckFileInfo()]);
+		$this->rootFolder->method('getUserFolder')->willReturn($userFolder);
+
+		$versionFile = $this->createMock(File::class);
+		$versionFile->method('getSize')->willReturn(0);
+		$versionManager = $this->createMock(IVersionManager::class);
+		$versionManager->expects($this->once())
+			->method('getVersionFile')
+			->with($this->anything(), $this->anything(), '42')
+			->willReturn($versionFile);
+		$response = $this->getFileWithVersionManager($versionManager, '1_instanceid_42');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}
+
+	private function getFileWithVersionManager(IVersionManager $versionManager, string $fileId): Http\Response {
+		$versionsContainer = \OC::$server->getRegisteredAppContainer('files_versions');
+		$originalVersionManager = $versionsContainer->get(IVersionManager::class);
+		$versionsContainer->registerService(IVersionManager::class, fn () => $versionManager);
+
+		try {
+			return $this->makeController()->getFile($fileId, 'token');
+		} finally {
+			$versionsContainer->registerService(IVersionManager::class, fn () => $originalVersionManager);
+		}
 	}
 
 	private function givenFileForCheckFileInfo(): File {

@@ -155,6 +155,13 @@ class Wopi extends Entity implements \JsonSerializable {
 		return $this->getTokenType() === Wopi::TOKEN_TYPE_REMOTE_USER || $this->getTokenType() === Wopi::TOKEN_TYPE_REMOTE_GUEST;
 	}
 
+	/**
+	 * Whether the token was opened through a public link, also when the visitor is logged in
+	 */
+	public function isPublicShare(): bool {
+		return !empty($this->getShare()) || empty($this->getEditorUid());
+	}
+
 	public function getUserForFileAccess() {
 		if ($this->share !== null || $this->tokenType === self::TOKEN_TYPE_REMOTE_USER || $this->tokenType === self::TOKEN_TYPE_REMOTE_GUEST) {
 			return $this->getOwnerUid();
