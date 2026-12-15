@@ -10,8 +10,8 @@ declare(strict_types=1);
 namespace OCA\Richdocuments\Migration;
 
 use Closure;
-use Doctrine\DBAL\Types\Type;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 use Override;
@@ -37,12 +37,14 @@ class Version10000Date20251217143558 extends SimpleMigrationStep {
 
 		$column = $table->getColumn('version');
 
-		if ($column->getType()->getName() === 'string') {
+		if ($column->getType()->getName() === 'string'
+			&& $column->getLength() === 1024
+			&& (string)$column->getDefault() === '0') {
 			return null;
 		}
 
 		$table->modifyColumn('version', [
-			'type' => Type::getType('string'),
+			'type' => Types::STRING,
 			'notnull' => false,
 			'length' => 1024,
 			'default' => '0',
