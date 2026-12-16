@@ -257,12 +257,8 @@ class RichDocumentsContext implements Context {
 
 	private function extractRichdocumentsFrontendContext($response): void {
 		$contents = $response->getBody()->getContents();
-		$re = '/id="initial-state-richdocuments-([A-z]+)" value="(.*)"/m';
-		preg_match_all($re, $contents, $matches, PREG_SET_ORDER, 0);
-		$result = [];
-		foreach ($matches as $match) {
-			$result[$match[1]] = json_decode(base64_decode($match[2], true), true);
-		}
+		preg_match('/<script type="application\/json" id="initial-state">(.*?)<\/script>/s', $contents, $match);
+		$result = json_decode($match[1] ?? '{}', true, flags: JSON_THROW_ON_ERROR)['richdocuments'] ?? [];
 
 		$document = $result['document'];
 		$this->fileIds[] = $document['fileId'];
