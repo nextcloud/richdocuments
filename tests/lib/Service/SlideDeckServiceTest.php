@@ -1,0 +1,335 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * SPDX-FileCopyrightText: 2026 Nextcloud GmbH and Nextcloud contributors
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace Tests\Richdocuments;
+
+use OCA\Richdocuments\Service\RemoteService;
+use OCA\Richdocuments\Service\SlideDeckService;
+use OCA\Richdocuments\TemplateManager;
+use OCP\IConfig;
+use OCP\IL10N;
+use OCP\TaskProcessing\IManager;
+use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
+
+class SlideDeckServiceTest extends TestCase {
+	private SlideDeckService $service;
+	private ReflectionMethod $parseModelJSON;
+
+	public function setUp(): void {
+		parent::setUp();
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$this->service = new SlideDeckService(
+			$this->createMock(IManager::class),
+			$this->createMock(TemplateManager::class),
+			$this->createMock(RemoteService::class),
+			$this->createMock(IConfig::class),
+			$l10n,
+		);
+		$this->parseModelJSON = new ReflectionMethod(SlideDeckService::class, 'parseModelJSON');
+	}
+
+	private function parse(string $json): array {
+		return $this->parseModelJSON->invoke($this->service, $json, false);
+	}
+
+	public function testParsesValidModelOutput(): void {
+		$json = json_encode([
+			['layout' => 0, 'title' => 'My talk', 'subtitle' => 'An overview'],
+			['layout' => 1, 'title' => 'Agenda', 'content' => ['One', 'Two']],
+			['presentationStyle' => 'pitch'],
+		]);
+
+		[$style, $commands] = $this->parse($json);
+
+		$this->assertSame('pitch', $style);
+		$this->assertArrayHasKey('SlideCommands', $commands);
+	}
+
+	public function testSlideMissingContentFallsBackToSubtitle(): void {
+		// Some smaller models emit "subtitle" instead of "content" on
+		// title+content slides; that used to raise a TypeError.
+		$json = json_encode([
+			['layout' => 0, 'title' => 'My talk', 'subtitle' => 'An overview'],
+			['layout' => 1, 'title' => 'Intro', 'subtitle' => 'What this is about'],
+		]);
+
+		[$style, $commands] = $this->parse($json);
+
+		$inserts = array_column(
+			array_merge(...array_map('array_values', $commands['SlideCommands'])),
+			'InsertText'
+		);
+		$this->assertContains('What this is about', $inserts);
+	}
+
+	public function testSlideWithMissingFieldsDoesNotCrash(): void {
+		$json = json_encode([
+			['layout' => 0, 'title' => 'Only a title'],
+			['layout' => 1],
+			['layout' => 1, 'title' => 'Points', 'content' => ['A', 'B', 'C', 'D']],
+		]);
+
+		[$style, $commands] = $this->parse($json);
+
+		$this->assertSame('security', $style);
+		$this->assertNotEmpty($commands['SlideCommands']);
+	}
+
+	public function testSkipsEntriesWithoutValidLayout(): void {
+		$json = json_encode([
+			'just a string',
+			['title' => 'No layout at all'],
+			['layout' => 42, 'title' => 'Unknown layout'],
+			['layout' => 0, 'title' => 'Title', 'subtitle' => 'Sub'],
+		]);
+
+		[$style, $commands] = $this->parse($json);
+
+		// Only the last entry is a valid slide: 2 text inserts
+		$this->assertCount(2, $commands['SlideCommands']);
+	}
+
+	public function testSkippedEntriesDoNotLeaveGapsInSlidePositions(): void {
+		$json = json_encode([
+			['layout' => 0, 'title' => 'Title', 'subtitle' => 'Sub'],
+			'stray entry the model inserted',
+			['layout' => 1, 'title' => 'Agenda', 'content' => 'Items'],
+		]);
+
+		[, $commands] = $this->parse($json);
+
+		// The content slide renders at position 1 — a gap would make it
+		// duplicate the wrong template slide and leave the body slide blank.
+		$this->assertContains(['JumpToSlide' => 1], $commands['SlideCommands']);
+		foreach ($commands['SlideCommands'] as $command) {
+			$this->assertArrayNotHasKey('DuplicateSlide', $command);
+		}
+	}
+
+	public function testContentSlideWithoutCoverStartsAtPositionOne(): void {
+		// Index 0 of the bundled templates is always the cover; a content
+		// slide there would write its body into the cover's subtitle box.
+		// We also clear the cover so stock template text is not left visible.
+		$json = json_encode([
+			['layout' => 1, 'title' => 'Agenda', 'content' => ['A', 'B', 'C', 'D']],
+		]);
+
+		[, $commands] = $this->parse($json);
+
+		$this->assertContains(['JumpToSlide' => 1], $commands['SlideCommands']);
+		foreach ($commands['SlideCommands'] as $command) {
+			$this->assertArrayNotHasKey('DuplicateSlide', $command);
+		}
+		// Clearing the cover adds two InsertText commands before the first
+		// content jump; the slide order is cover clear, content slide.
+		$this->assertCount(5, $commands['SlideCommands']);
+	}
+
+	public function testMidDeckTitleSlideWithContentArrayBecomesSectionSlide(): void {
+		$json = json_encode([
+			['layout' => 0, 'title' => 'Cover', 'subtitle' => 'Sub'],
+			['layout' => 1, 'title' => 'Part one', 'content' => 'Text'],
+			['layout' => 0, 'title' => 'Part two', 'content' => ['A', 'B']],
+		]);
+
+		[, $commands] = $this->parse($json);
+
+		$this->assertContains(['JumpToSlide' => 2], $commands['SlideCommands']);
+		$this->assertContains(['DuplicateSlide' => 1], $commands['SlideCommands']);
+		$inserts = array_column(
+			array_merge(...array_map('array_values', $commands['SlideCommands'])),
+			'InsertText'
+		);
+		$this->assertContains('Part two', $inserts);
+		$this->assertContains("• A\n• B", $inserts);
+	}
+
+	public function testMidDeckTitleSlideBecomesSectionSlide(): void {
+		// TitleSlide commands have no JumpToSlide and edit the current slide:
+		// a layout-0 entry after the cover would overwrite the previous
+		// content slide, so it renders as a section slide instead.
+		$json = json_encode([
+			['layout' => 0, 'title' => 'Cover', 'subtitle' => 'Sub'],
+			['layout' => 1, 'title' => 'Part one', 'content' => 'Text'],
+			['layout' => 0, 'title' => 'Part two', 'subtitle' => 'Details'],
+		]);
+
+		[, $commands] = $this->parse($json);
+
+		$this->assertContains(['JumpToSlide' => 2], $commands['SlideCommands']);
+		$this->assertContains(['DuplicateSlide' => 1], $commands['SlideCommands']);
+		$inserts = array_column(
+			array_merge(...array_map('array_values', $commands['SlideCommands'])),
+			'InsertText'
+		);
+		$this->assertContains('Part two', $inserts);
+		$this->assertContains('Details', $inserts);
+	}
+
+	public function testInvalidContentFallsBackToSubtitle(): void {
+		$json = json_encode([
+			['layout' => 0, 'title' => 'T', 'subtitle' => 'S'],
+			['layout' => 1, 'title' => 'X', 'content' => true, 'subtitle' => 'Recovered'],
+		]);
+
+		[, $commands] = $this->parse($json);
+
+		$inserts = array_column(
+			array_merge(...array_map('array_values', $commands['SlideCommands'])),
+			'InsertText'
+		);
+		$this->assertContains('Recovered', $inserts);
+	}
+
+	public function testEmptyContentArrayFallsBackToSubtitle(): void {
+		$json = json_encode([
+			['layout' => 0, 'title' => 'T', 'subtitle' => 'S'],
+			['layout' => 1, 'title' => 'X', 'content' => [['nested'], null, false], 'subtitle' => 'Fallback'],
+		]);
+
+		[, $commands] = $this->parse($json);
+
+		$inserts = array_column(
+			array_merge(...array_map('array_values', $commands['SlideCommands'])),
+			'InsertText'
+		);
+		$this->assertContains('Fallback', $inserts);
+	}
+
+	public function testZeroBulletIsPreservedAfterNormalization(): void {
+		// array_filter() default drops falsy values such as 0; the explicit
+		// callback must keep a numeric 0 bullet.
+		$json = json_encode([
+			['layout' => 0, 'title' => 'T', 'subtitle' => 'S'],
+			['layout' => 1, 'title' => 'X', 'content' => ['before', 0, 'after']],
+		]);
+
+		[, $commands] = $this->parse($json);
+
+		$inserts = array_column(
+			array_merge(...array_map('array_values', $commands['SlideCommands'])),
+			'InsertText'
+		);
+		$this->assertContains("• before\n• 0\n• after", $inserts);
+	}
+
+	public function testContentArrayItemsAreNormalizedToStrings(): void {
+		$json = json_encode([
+			['layout' => 0, 'title' => 'T', 'subtitle' => 'S'],
+			['layout' => 1, 'title' => 'X', 'content' => ['alpha', 123, ['nested'], 'beta']],
+		]);
+
+		[, $commands] = $this->parse($json);
+
+		$inserts = array_column(
+			array_merge(...array_map('array_values', $commands['SlideCommands'])),
+			'InsertText'
+		);
+		$this->assertContains("• alpha\n• 123\n• beta", $inserts);
+	}
+
+	public function testTitleSlideUsesContentAsSubtitleFallback(): void {
+		$json = json_encode([
+			['layout' => 0, 'title' => 'T', 'content' => 'Sub from content'],
+		]);
+
+		[, $commands] = $this->parse($json);
+
+		$inserts = array_column(
+			array_merge(...array_map('array_values', $commands['SlideCommands'])),
+			'InsertText'
+		);
+		$this->assertContains('Sub from content', $inserts);
+	}
+
+	public function testMarkdownFencesAreStripped(): void {
+		$json = "```json\n" . json_encode([
+			['layout' => 0, 'title' => 'T', 'subtitle' => 'S'],
+		]) . "\n```";
+
+		[$style, $commands] = $this->parse($json);
+		$this->assertCount(2, $commands['SlideCommands']);
+	}
+
+	public function testNonArrayOutputThrowsJsonException(): void {
+		$this->expectException(\JsonException::class);
+		$this->parse('"just a string"');
+	}
+
+	public function testNullOutputThrowsJsonException(): void {
+		$this->expectException(\JsonException::class);
+		$this->parse('null');
+	}
+
+	public function testValidPresentationStyleIsApplied(): void {
+		$json = json_encode([
+			['layout' => 0, 'title' => 'T', 'subtitle' => 'S'],
+			['presentationStyle' => 'triangle'],
+		]);
+
+		[$style] = $this->parse($json);
+		$this->assertSame('triangle', $style);
+	}
+
+	public function testPresentationStyleValueIsNormalized(): void {
+		$json = json_encode([
+			['layout' => 0, 'title' => 'T', 'subtitle' => 'S'],
+			['presentationStyle' => ' Pitch '],
+		]);
+
+		[$style] = $this->parse($json);
+		$this->assertSame('pitch', $style);
+	}
+
+	public function testStyleAndLayoutOnSameEntryProcessesSlide(): void {
+		// A single object may legitimately carry both a theme and a slide;
+		// setting the style must not discard the slide.
+		$json = json_encode([
+			['layout' => 0, 'title' => 'T', 'subtitle' => 'S', 'presentationStyle' => ' Pitch '],
+		]);
+
+		[$style, $commands] = $this->parse($json);
+
+		$this->assertSame('pitch', $style);
+		$this->assertCount(2, $commands['SlideCommands']);
+	}
+
+	public function testStyleOnlyEntryWithoutLayoutSetsStyleAndSkips(): void {
+		$json = json_encode([
+			['presentationStyle' => 'triangle'],
+		]);
+
+		[$style, $commands] = $this->parse($json);
+
+		$this->assertSame('triangle', $style);
+		$this->assertEmpty($commands['SlideCommands']);
+	}
+
+	public function testEmptyOrUnknownPresentationStyleKeepsDefault(): void {
+		// The prompt example ends with `{ "presentationStyle": "" }` — models
+		// may echo it back. An empty style yields an empty template file.
+		$json = json_encode([
+			['layout' => 0, 'title' => 'T', 'subtitle' => 'S'],
+			['presentationStyle' => ''],
+		]);
+
+		[$style] = $this->parse($json);
+		$this->assertSame('security', $style);
+
+		$json = json_encode([
+			['layout' => 0, 'title' => 'T', 'subtitle' => 'S'],
+			['presentationStyle' => 'neon'],
+		]);
+
+		[$style] = $this->parse($json);
+		$this->assertSame('security', $style);
+	}
+}
