@@ -182,7 +182,7 @@ class DocumentController extends Controller {
 		$template = $this->templateManager->get($templateId);
 		$urlSrc = $this->tokenManager->getUrlSrc($file);
 		$isGuest = $this->userId === null;
-		$wopi = $this->tokenManager->generateWopiTokenForTemplate($template, $file->getId(), $this->userId, $isGuest);
+		$wopi = $this->tokenManager->generateWopiTokenForTemplate($template, $file->getId(), $this->userId, $isGuest, editoruid: $this->userId);
 
 		$params = [
 			'permissions' => $template->getPermissions(),
