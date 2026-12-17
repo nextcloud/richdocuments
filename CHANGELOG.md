@@ -4,6 +4,12 @@
 -->
 # Changelog
 
+## 9.2.5
+
+### Fixed
+
+- Treat anonymous public-page opens of new template files as guests by @moodyjmz in [#6522](https://github.com/nextcloud/richdocuments/pull/6522)
+
 ## 9.2.4
 
 ### Fixed
