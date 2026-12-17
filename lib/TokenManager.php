@@ -167,8 +167,11 @@ class TokenManager {
 		?int $sharePermissions = null,
 		?string $editoruid = null,
 	): Wopi {
-		if (empty($editoruid)) {
-			$editoruid = $isGuest ? null : $owneruid;
+		// Without an editor the token is a guest's, as in generateWopiToken();
+		// callers editing as a user must pass that user explicitly.
+		if ($editoruid === null || $editoruid === '') {
+			$editoruid = null;
+			$isGuest = true;
 		}
 
 		$rootFolder = $this->rootFolder->getUserFolder($owneruid);
@@ -199,7 +202,7 @@ class TokenManager {
 			'0',
 			$updatable,
 			$serverHost,
-			$isGuest ? '' : null,
+			$isGuest ? $this->prepareGuestName($this->helper->getGuestNameFromCookie()) : null,
 			false,
 			$direct,
 			$templateFile->getId()
