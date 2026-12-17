@@ -78,7 +78,7 @@ class WOPIMiddleware extends Middleware {
 		}
 
 		try {
-			$accessToken = $this->request->getParam('access_token');
+			$accessToken = Helper::getWopiAccessToken($this->request);
 
 			$wopiProof = $this->request->getHeader('X-WOPI-Proof');
 			$wopiProofOld = $this->request->getHeader('X-WOPI-ProofOld');
