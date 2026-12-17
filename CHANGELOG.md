@@ -4,6 +4,18 @@
 -->
 # Changelog
 
+## 10.3.5
+
+### Fixed
+
+- Treat anonymous public-page opens of new template files as guests by @moodyjmz in [#6514](https://github.com/nextcloud/richdocuments/pull/6514)
+- Show the snap occ command for installing CODE by @robin11030o in [#6484](https://github.com/nextcloud/richdocuments/pull/6484)
+
+### Other
+
+- Update workflow templates from organization template repository by @nextcloud-command in [#6495](https://github.com/nextcloud/richdocuments/pull/6495)
+- Dependency updates
+
 ## 10.3.4
 
 ### Fixed
