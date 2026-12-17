@@ -4,6 +4,18 @@
 -->
 # Changelog
 
+## 8.8.4
+
+### Fixed
+
+- Treat anonymous public-page opens of new template files as guests by @moodyjmz in [#6523](https://github.com/nextcloud/richdocuments/pull/6523)
+- Remove redundant stream cleanup in convertFileTo() by @nicfab in [#6472](https://github.com/nextcloud/richdocuments/pull/6472)
+- Handle fopen() returning false for non-existent paths by @chrip in [#6402](https://github.com/nextcloud/richdocuments/pull/6402)
+
+### Other
+
+- Add release relay job by @AndyScherzinger in [#6269](https://github.com/nextcloud/richdocuments/pull/6269)
+
 ## 8.8.3
 
 ### Fixed
