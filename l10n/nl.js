@@ -185,7 +185,7 @@ OC.L10N.register(
     "For ideal document compatibility we recommend you to install commonly used fonts. If your users are working with Microsoft Office, installing their proprietary fonts can be done following the documentation." : "Voor een optimale documentcompatibiliteit raden we je aan veelgebruikte lettertypen te installeren. Als je gebruikers met Microsoft Office werken, kun je hun eigen lettertypen installeren met behulp van de documentatie.",
     "Custom fonts documentation" : "Documentatie aangepaste lettertypen",
     "Secure View" : "Beveiligde weergave",
-    "Secure view enables you to secure office documents by blocking downloads, previews and showing a watermark" : "Met beveiligde weergave bescherm je Office-documenten: downloads en voorbeelden worden geblokkeerd en er wordt een watermerk getoond",
+    "Secure view enables you to secure office documents by blocking downloads, previews and showing a watermark" : "Met beveiligde weergave bescherm je Office-documenten: downloads en voorbeelden worden geblokkeerd en er wordt een watermerk weergegeven",
     "The settings only apply to compatible office files that are opened in Collabora Online" : "De instellingen gelden alleen voor compatibele Office-bestanden die in Collabora Online worden geopend",
     "Downloading the file through WebDAV will be blocked" : "Het downloaden van het bestand via WebDAV wordt geblokkeerd",
     "The following options within Collabora Online will be disabled: Copy, Download, Export, Print" : "De volgende opties in Collabora Online worden uitgeschakeld: Kopiëren, Downloaden, Exporteren, Afdrukken",
