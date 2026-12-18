@@ -69,7 +69,7 @@
 			data-cy="coolframe"
 			scrolling="no"
 			allowfullscreen
-			allow="clipboard-read *; clipboard-write *"
+			allow="clipboard-read *; clipboard-write *; camera *; microphone *"
 			class="office-viewer__iframe"
 			:style="{visibility: showIframe ? 'visible' : 'hidden' }"
 			:src="iframeSrc"
