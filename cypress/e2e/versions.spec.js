@@ -27,7 +27,7 @@ describe('Office version history', function() {
 			cy.waitForCollabora()
 			cy.get('@loleafletframe').within(() => {
 				cy.get('button[aria-label="File"]').click()
-				cy.get('button[aria-label="See history"]').click()
+				cy.get('button[aria-label="See History"]').click()
 			})
 
 			cy.intercept('POST', '**/apps/richdocuments/token').as('previewToken')
