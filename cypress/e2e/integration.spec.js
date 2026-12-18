@@ -105,7 +105,7 @@ describe('Nextcloud integration', function() {
 				.should('be.visible')
 
 			cy.get('button[aria-label="File"]').click()
-			cy.get('button[aria-label="See history"]').click()
+			cy.get('button[aria-label="See History"]').click()
 		})
 
 		cy.get('#app-sidebar-vue')
