@@ -127,6 +127,7 @@ OC.L10N.register(
     "Save" : "Gorde",
     "Save as" : "Gorde honela",
     "Path to save" : "Gordetzeko bidea",
+    "Checking…" : "Egiaztatzen…",
     "Invalid file name" : "Fitxategi-izen baliogabea",
     "Select template" : "Hautatu txantiloia",
     "File name" : "Fitxategi izena",
