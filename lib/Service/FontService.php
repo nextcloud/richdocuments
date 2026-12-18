@@ -144,11 +144,10 @@ class FontService {
 	 */
 	public function deleteFontFile(string $fileName): bool {
 		$fontDir = $this->getFontAppDataDir();
-		if (!$fontDir->fileExists($fileName)) {
-			return false;
+		$existed = $fontDir->fileExists($fileName);
+		if ($existed) {
+			$fontDir->getFile($fileName)->delete();
 		}
-
-		$fontDir->getFile($fileName)->delete();
 
 		$overviewDir = $this->getFontOverviewAppDataDir();
 		if ($overviewDir->fileExists($fileName . '.png')) {
@@ -157,7 +156,7 @@ class FontService {
 
 		$this->cache->remove('fontFileNames');
 
-		return true;
+		return $existed;
 	}
 
 	private function generateFontOverview(ISimpleFile $fontFile): void {
