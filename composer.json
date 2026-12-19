@@ -22,7 +22,7 @@
 	},
 	"require-dev": {
 		"roave/security-advisories": "dev-master",
-		"psalm/phar": "^7.27",
+		"psalm/phar": "^7.32",
 		"nextcloud/coding-standard": "^1.5",
 		"nextcloud/ocp": "dev-master",
 		"phpunit/phpunit": "^11.5",
