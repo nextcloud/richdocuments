@@ -72,7 +72,7 @@ class DirectEditingViewService {
 
 		$this->templateManager->setUserId($userId);
 		$templateSource = $this->templateManager->getTemplateSource($file->getId());
-		if ($templateSource !== null) {
+		if ($templateSource instanceof File) {
 			$wopi = $this->tokenManager->generateWopiTokenForTemplate(
 				$templateSource,
 				$file->getId(),

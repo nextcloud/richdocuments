@@ -20,7 +20,7 @@ readonly class FileTargetService {
 		private RemoteService $remoteService,
 		private ICacheFactory $cacheFactory,
 		private IRootFolder $rootFolder,
-		private LoggerInterface $logger,
+		LoggerInterface $logger,
 		private IL10N $l10n,
 		private IURLGenerator $urlGenerator,
 		private ?string $userId,
