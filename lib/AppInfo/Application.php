@@ -149,7 +149,7 @@ class Application extends App implements IBootstrap {
 			return;
 		}
 
-		\OC\Files\Filesystem::addStorageWrapper('richdocuments', [$this, 'addStorageWrapperCallback'], -10);
+		\OC\Files\Filesystem::addStorageWrapper('richdocuments', $this->addStorageWrapperCallback(...), -10);
 	}
 
 	/**
