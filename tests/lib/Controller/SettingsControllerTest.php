@@ -41,7 +41,7 @@ use OCP\SystemTag\ISystemTagObjectMapper;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class SettingsControllerTest extends TestCase {
+final class SettingsControllerTest extends TestCase {
 	private WopiMapper $wopiMapper;
 	private IUserManager $userManager;
 	private PermissionManager $permissionManager;
@@ -237,7 +237,10 @@ class SettingsControllerTest extends TestCase {
 		$this->settingsService->method('getSettingsFile')->willThrowException($exception);
 		$this->logger->expects($this->once())
 			->method('error')
-			->with($this->anything(), $this->callback(fn (array $context): bool => ($context['exception'] ?? null) === $exception));
+			->with($this->anything(), $this->callback(function (array $context) use ($exception): bool {
+				$this->assertSame($exception, ($context['exception'] ?? null));
+				return true;
+			}));
 
 		$response = $this->makeController()->getSettingsFile('systemconfig', 'token', 'wordbook', 'shared.dic');
 
@@ -251,7 +254,10 @@ class SettingsControllerTest extends TestCase {
 		$this->logger->expects($this->never())->method('error');
 		$this->logger->expects($this->once())
 			->method('debug')
-			->with($this->anything(), $this->callback(fn (array $context): bool => ($context['exception'] ?? null) === $exception));
+			->with($this->anything(), $this->callback(function (array $context) use ($exception): bool {
+				$this->assertSame($exception, ($context['exception'] ?? null));
+				return true;
+			}));
 
 		$response = $this->makeController()->getSettingsFile('systemconfig', 'token', 'wordbook', 'missing.dic');
 
@@ -264,7 +270,10 @@ class SettingsControllerTest extends TestCase {
 		$this->logger->expects($this->never())->method('error');
 		$this->logger->expects($this->once())
 			->method('debug')
-			->with($this->anything(), $this->callback(fn (array $context): bool => ($context['exception'] ?? null) === $exception));
+			->with($this->anything(), $this->callback(function (array $context) use ($exception): bool {
+				$this->assertSame($exception, ($context['exception'] ?? null));
+				return true;
+			}));
 
 		$response = $this->makeController()->getSettingsFile('systemconfig', 'token', 'wordbook', 'shared.dic');
 

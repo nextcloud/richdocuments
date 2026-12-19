@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SPDX-FileCopyrightText: 2025 Nextcloud GmbH and Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -10,7 +12,7 @@ namespace Tests\Richdocuments;
 use OCA\Richdocuments\TaskProcessing\Presentation\Slides\TitleContentSlide;
 use PHPUnit\Framework\TestCase;
 
-class TitleContentSlideTest extends TestCase {
+final class TitleContentSlideTest extends TestCase {
 	public function setUp(): void {
 		parent::setUp();
 	}
@@ -20,11 +22,11 @@ class TitleContentSlideTest extends TestCase {
 
 		$this->assertInstanceOf(TitleContentSlide::class, $slide);
 
-		$this->assertEquals($slide->getPosition(), 0);
-		$this->assertEquals($slide->getTitle(), 'Title');
+		$this->assertEquals(0, $slide->getPosition());
+		$this->assertEquals('Title', $slide->getTitle());
 
 		$this->assertIsString($slide->getContent());
-		$this->assertEquals($slide->getContent(), 'Content');
+		$this->assertEquals('Content', $slide->getContent());
 	}
 
 	public function testCreateWithArrayContent(): void {
@@ -32,11 +34,11 @@ class TitleContentSlideTest extends TestCase {
 
 		$this->assertInstanceOf(TitleContentSlide::class, $slide);
 
-		$this->assertEquals($slide->getPosition(), 0);
-		$this->assertEquals($slide->getTitle(), 'Title');
+		$this->assertEquals(0, $slide->getPosition());
+		$this->assertEquals('Title', $slide->getTitle());
 
 		$this->assertIsArray($slide->getContent());
-		$this->assertEquals($slide->getContent(), ['Content', 'Content']);
+		$this->assertEquals(['Content', 'Content'], $slide->getContent());
 	}
 
 	public function testSlideCommandsWithStringContent(): void {

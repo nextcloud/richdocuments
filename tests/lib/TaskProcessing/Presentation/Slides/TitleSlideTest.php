@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SPDX-FileCopyrightText: 2025 Nextcloud GmbH and Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -10,7 +12,7 @@ namespace Tests\Richdocuments;
 use OCA\Richdocuments\TaskProcessing\Presentation\Slides\TitleSlide;
 use PHPUnit\Framework\TestCase;
 
-class TitleSlideTest extends TestCase {
+final class TitleSlideTest extends TestCase {
 	public function setUp(): void {
 		parent::setUp();
 	}
@@ -20,9 +22,9 @@ class TitleSlideTest extends TestCase {
 
 		$this->assertInstanceOf(TitleSlide::class, $slide);
 
-		$this->assertEquals($slide->getPosition(), 0);
-		$this->assertEquals($slide->getTitle(), 'Title');
-		$this->assertEquals($slide->getSubtitle(), 'Subtitle');
+		$this->assertEquals(0, $slide->getPosition());
+		$this->assertEquals('Title', $slide->getTitle());
+		$this->assertEquals('Subtitle', $slide->getSubtitle());
 	}
 
 	public function testSlideCommands(): void {

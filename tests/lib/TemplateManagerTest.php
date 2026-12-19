@@ -33,7 +33,7 @@ class TemplateManagerTest extends TestCase {
 	/** @dataProvider templateFolderSettings */
 	public function testGetUserTemplateDir(string $richdocumentsPath, string $serverPath, string $expectedPath): void {
 		$config = $this->createMock(IConfig::class);
-		$config->method('getUserValue')->willReturnMap([
+		$config->expects($this->atLeast(2))->method('getUserValue')->willReturnMap([
 			['alice', 'richdocuments', 'templateFolder', '', $richdocumentsPath],
 			['alice', 'core', 'templateDirectory', '', $serverPath],
 		]);
