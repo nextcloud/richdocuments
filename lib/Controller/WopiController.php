@@ -867,7 +867,7 @@ class WopiController extends Controller {
 			$this->userScopeService->setFilesystemScope($editor);
 
 			try {
-				$this->wrappedFilesystemOperation($wopi, fn () => $file->putContent($content));
+				$this->putContentWithSha256($wopi, $file, $content);
 			} catch (LockedException) {
 				// As in putFile(): nothing was written, so this is not a server fault.
 				return new JSONResponse(['message' => 'File locked'], Http::STATUS_LOCKED);
