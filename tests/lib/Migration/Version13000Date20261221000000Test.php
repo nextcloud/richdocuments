@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Tests\Richdocuments\Migration;
 
-use OCA\Richdocuments\Migration\Version10000Date20251217143558;
+use OCA\Richdocuments\Migration\Version13000Date20261221000000;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Schema\ColumnType;
 use OCP\DB\Schema\IColumn;
@@ -18,7 +18,7 @@ use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 
-class Version10000Date20251217143558Test extends TestCase {
+class Version13000Date20261221000000Test extends TestCase {
 	private const TABLE_NAME = 'richdocuments_wopi';
 	private const COLUMN_NAME = 'version';
 
@@ -129,7 +129,7 @@ class Version10000Date20251217143558Test extends TestCase {
 	}
 
 	private function runChangeSchema(ISchemaWrapper $schema): ?ISchemaWrapper {
-		$migration = new Version10000Date20251217143558();
+		$migration = new Version13000Date20261221000000();
 		return $migration->changeSchema(
 			$this->createMock(IOutput::class),
 			static fn (): ISchemaWrapper => $schema,
