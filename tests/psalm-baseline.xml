@@ -60,10 +60,6 @@
       <code><![CDATA[IVersionManager]]></code>
       <code><![CDATA[\OCA\Encryption\Util]]></code>
     </UndefinedClass>
-    <UndefinedInterfaceMethod>
-      <code><![CDATA[putContent]]></code>
-      <code><![CDATA[putContent]]></code>
-    </UndefinedInterfaceMethod>
   </file>
   <file src="lib/Helper.php">
     <InvalidScalarArgument>
