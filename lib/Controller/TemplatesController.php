@@ -13,12 +13,15 @@ use OCA\Richdocuments\Service\AuditService;
 use OCA\Richdocuments\TemplateManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\FileDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\NotFoundResponse;
+use OCP\Files\File;
 use OCP\Files\IMimeTypeDetector;
-use OCP\Files\Node;
 use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\IL10N;
@@ -28,13 +31,8 @@ use OCP\Util;
 use Psr\Log\LoggerInterface;
 
 class TemplatesController extends Controller {
-	/**
-	 * Templates controller
-	 *
-	 * @param string $appName
-	 */
 	public function __construct(
-		$appName,
+		string $appName,
 		IRequest $request,
 		private readonly IL10N $l10n,
 		private readonly TemplateManager $manager,
@@ -44,34 +42,23 @@ class TemplatesController extends Controller {
 		private readonly AuditService $auditService,
 	) {
 		parent::__construct($appName, $request);
-
-		$this->appName = $appName;
-		$this->request = $request;
 	}
 
 	/**
-	 * @NoAdminRequired
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 *
 	 * Get preview for a specific template
 	 *
-	 * @param int $fileId The template id
-	 * @param int $x
-	 * @param int $y
-	 * @param bool $a
-	 * @param bool $forceIcon
-	 * @param string $mode
-	 * @return DataResponse
 	 * @throws NotFoundResponse
 	 */
-	public function getPreview($fileId,
-		$x = 150,
-		$y = 150,
-		$a = false,
-		$forceIcon = true,
-		$mode = 'fill') {
-		if ($fileId === '' || $x === 0 || $y === 0) {
+	#[NoAdminRequired]
+	#[NoCSRFRequired]
+	#[PublicPage]
+	public function getPreview(int $fileId,
+		int $x = 150,
+		int $y = 150,
+		bool $a = false,
+		bool $forceIcon = true,
+		string $mode = 'fill'): DataResponse|FileDisplayResponse {
+		if ($x === 0 || $y === 0) {
 			return new DataResponse([], Http::STATUS_BAD_REQUEST);
 		}
 
@@ -90,10 +77,8 @@ class TemplatesController extends Controller {
 
 	/**
 	 * Add a global template
-	 *
-	 * @return JSONResponse
 	 */
-	public function add() {
+	public function add(): JSONResponse {
 		$files = $this->request->getUploadedFile('files');
 
 		// PHP drops the whole body when it exceeds post_max_size
@@ -159,11 +144,8 @@ class TemplatesController extends Controller {
 
 	/**
 	 * Delete a global template
-	 *
-	 * @param int $fileId
-	 * @return JSONResponse
 	 */
-	public function delete($fileId) {
+	public function delete(int $fileId): JSONResponse {
 		try {
 			$this->manager->delete($fileId);
 
@@ -192,16 +174,13 @@ class TemplatesController extends Controller {
 		);
 	}
 
-	/**
-	 * @return DataResponse|FileDisplayResponse
-	 */
 	private function fetchPreview(
-		Node $node,
+		File $node,
 		int $x,
 		int $y,
 		bool $a = false,
 		bool $forceIcon = true,
-		string $mode = IPreview::MODE_FILL): Http\Response {
+		string $mode = IPreview::MODE_FILL): DataResponse|FileDisplayResponse {
 		if (!$forceIcon && !$this->preview->isAvailable($node)) {
 			return new DataResponse([], Http::STATUS_NOT_FOUND);
 		}
