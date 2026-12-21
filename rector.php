@@ -61,4 +61,5 @@ return RectorConfig::configure()
 		\Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanStrictReturnsRector::class,
 		\Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictParamRector::class,
 		\Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictTypedCallRector::class,
+		\Rector\Php74\Rector\Closure\ClosureToArrowFunctionRector::class,
 	]);
