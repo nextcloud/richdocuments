@@ -353,14 +353,10 @@ class SettingsService {
 			throw new NotFoundException("Category folder '{$category}' not found in type '{$type}'.");
 		}
 
-		try {
-			if (!$categoryFolder->fileExists($name)) {
-				throw new NotFoundException("File '{$name}' not found in category '{$category}' for type '{$type}'.");
-			}
-			$categoryFolder->getFile($name)->delete();
-			$this->refreshFolderEtag($type);
-		} catch (NotFoundException|NotPermittedException $e) {
-			throw $e;
+		if (!$categoryFolder->fileExists($name)) {
+			throw new NotFoundException("File '{$name}' not found in category '{$category}' for type '{$type}'.");
 		}
+		$categoryFolder->getFile($name)->delete();
+		$this->refreshFolderEtag($type);
 	}
 }
