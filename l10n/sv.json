@@ -77,7 +77,7 @@
     "Could not check for Collabora server updates" : "Det gick inte att söka efter uppdateringar för Collabora-servern.",
     "Collabora server version is out of date. Currently using %1$s, new version is available: %2$s" : "Collabora-servern är föråldrad. Version %1$s används för närvarande. En ny version är tillgänglig: %2$s",
     "Collabora server connectivity check" : "Kontroll av anslutningen till Collabora-servern",
-    "Collabora is not configured properly:" : "Collabora är inte korrekt konfigurerad:",
+    "Collabora is not configured properly:" : "Collabora är inte korrekt konfigurerat:",
     "Collabora WOPI proof keys" : "Collabora WOPI-verifieringsnycklar",
     "The Collabora server does not provide WOPI proof keys, so requests from it cannot be verified. Generate proof keys on the Collabora server." : "Collabora-servern tillhandahåller inga WOPI-verifieringsnycklar, så begäranden från den kan inte verifieras. Skapa verifieringsnycklar på Collabora-servern.",
     "Nextcloud Assistant Slide Deck Generator" : "Nextcloud-assistentens bildspelsgenerator",
