@@ -66,11 +66,11 @@ EOF;
 		// parsed into a spreadsheet
 		$conversionOptions = [
 			// Sets the input filter to use the following:
-			//      44 - , (comma) as the field separator
+			//      59 - ; (semicolon) as the field separator, as requested in SPREADSHEET_PROMPT
 			//      34 - " (double quote) as the text delimiter
 			//      76 - UTF-8 as the character set
 			//       1 - Start at line one of the input
-			'infilterOptions' => '44,34,76,1',
+			'infilterOptions' => '59,34,76,1',
 		];
 
 		$xlsxContent = $this->remoteService->convertTo('document.csv', $csvStream, $targetFormat, $conversionOptions);
