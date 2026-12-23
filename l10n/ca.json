@@ -26,7 +26,7 @@
     "Invalid file provided" : "El fitxer proporcionat no és vàlid",
     "Template not found" : "No s'ha trobat la plantilla",
     "Unable to determine the proper file extension for %1$s" : "No es pot determinar l'extensió de fitxer adequada per a %1$s",
-    "Unable to fetch information on %1$s" : "No es pot obtenir informació a %1$s",
+    "Unable to fetch information on %1$s" : "No es pot obtenir informació sobre %1$s",
     "PDF (.pdf)" : "PDF (.pdf)",
     "Image (.png)" : "Imatge (.png)",
     "Image (.svg)" : "Imatge (.svg)",
