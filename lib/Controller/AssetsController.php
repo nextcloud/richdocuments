@@ -97,7 +97,8 @@ class AssetsController extends Controller {
 		}
 
 		foreach ($fileIds as $fileId) {
-			$validFileIdForTask = array_key_exists($fileId, array_flip($taskOutput['images']));
+			$fileId = (int)$fileId;
+			$validFileIdForTask = in_array($fileId, array_map('intval', $taskOutput['images']), true);
 
 			if (!$validFileIdForTask) {
 				continue;
