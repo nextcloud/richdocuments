@@ -34,6 +34,8 @@ trait DocumentTrait {
 
 		$featurePolicy = new FeaturePolicy();
 		$featurePolicy->addAllowedFullScreenDomain($collaboraHost);
+		$featurePolicy->addAllowedCameraDomain($collaboraHost);
+		$featurePolicy->addAllowedMicrophoneDomain($collaboraHost);
 		$response->setFeaturePolicy($featurePolicy);
 	}
 
