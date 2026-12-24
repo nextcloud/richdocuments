@@ -67,6 +67,7 @@ OC.L10N.register(
     "No results" : "Sin resultados",
     "Select file or folder to link to" : "Seleccionar archivo o carpeta para enlazar.",
     "Select file" : "Seleccionar archivo",
+    "Loading {filename} …" : "Cargando {filename} …",
     "Preview" : "Previsualizar",
     "Edit" : "Editar",
     "Close" : "Cerrar",
