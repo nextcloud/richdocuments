@@ -33,6 +33,7 @@ OC.L10N.register(
     "Description" : "Përshkrim",
     "No results" : "Asnjë rezultat",
     "Select file" : "Zgjidhni skedarin",
+    "Loading {filename} …" : "Po ngarkohet {filename} …",
     "Preview" : "Parapamje ",
     "Edit" : "Përpuno",
     "Close" : "Mbylleni",
