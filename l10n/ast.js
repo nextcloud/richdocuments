@@ -55,6 +55,7 @@ OC.L10N.register(
     "Description" : "Descripción",
     "No results" : "Nun hai nengún resultáu",
     "Select file or folder to link to" : "Seleicionar un ficheru o una carpeta a la qu'enllaciar",
+    "Loading {filename} …" : "Cargando «{filename}»…",
     "Preview" : "Previsualizar",
     "Edit" : "Editar",
     "Open in local editor" : "Abrir nel editor llocaul",

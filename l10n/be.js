@@ -29,6 +29,8 @@ OC.L10N.register(
     "New presentation" : "Новая прэзентацыя",
     "New spreadsheet" : "Новая электронная табліца",
     "Document" : "Дакумент",
+    "Spreadsheet" : "Электронная табліца",
+    "Presentation" : "Афармленне",
     "Diagram" : "Дыяграма",
     "Headings" : "Загалоўкі",
     "Sections" : "Раздзелы",
