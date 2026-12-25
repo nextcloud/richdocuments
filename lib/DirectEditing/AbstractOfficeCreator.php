@@ -12,7 +12,6 @@ namespace OCA\Richdocuments\DirectEditing;
 use OCA\Richdocuments\AppInfo\Application;
 use OCA\Richdocuments\TemplateManager;
 use OCP\DirectEditing\ACreateFromTemplate;
-use OCP\DirectEditing\ATemplate;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\File;
 use OCP\Files\Template\FileCreatedFromTemplateEvent;
@@ -63,14 +62,14 @@ abstract class AbstractOfficeCreator extends ACreateFromTemplate {
 	public function getTemplates(): array {
 		$templates = $this->templateManager->getAllFormatted($this->getTemplateType());
 
-		return array_map(
-			fn (array $template): ATemplate => new OfficeTemplate(
-				(string)$template['id'],
-				$template['name'],
-				$template['preview'] ?? '',
-			),
-			$templates,
-		);
+		// Keyed by id so that `templates` serializes as a JSON object
+		$result = [];
+		foreach ($templates as $template) {
+			$id = (string)$template['id'];
+			$result[$id] = new OfficeTemplate($id, $template['name'], $template['preview'] ?? '');
+		}
+
+		return $result;
 	}
 
 	#[\Override]
