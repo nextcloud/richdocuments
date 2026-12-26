@@ -82,7 +82,7 @@ readonly class Admin implements ISettings {
 	 */
 	private function getAppSettingsWithExistingTags(array $systemTags): array {
 		$settings = $this->appConfig->getAppSettings();
-		$existingTagIds = array_map('strval', array_keys($systemTags));
+		$existingTagIds = array_map(strval(...), array_keys($systemTags));
 
 		foreach (AppConfig::SECURE_VIEW_TAG_KEYS as $key) {
 			if (!isset($settings[$key])) {
