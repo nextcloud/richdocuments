@@ -266,7 +266,7 @@ class DocumentController extends Controller {
 
 				$permissions = $share->getPermissions();
 				if (!$remoteWopi->getCanwrite()) {
-					$permissions = $permissions & ~ Constants::PERMISSION_UPDATE;
+					$permissions &= ~ Constants::PERMISSION_UPDATE;
 				}
 
 				$params = [
@@ -485,7 +485,7 @@ class DocumentController extends Controller {
 
 	private function getToken(File $file, ?IShare $share = null, ?string $version = null, bool $isGuest = false): Wopi {
 		$templateFile = $this->templateManager->getTemplateSource($file->getId());
-		if ($templateFile) {
+		if ($templateFile instanceof File) {
 			$owneruid = $share?->getShareOwner() ?? $file->getOwner()->getUID();
 
 			$wopiToken = $this->tokenManager->generateWopiTokenForTemplate(
