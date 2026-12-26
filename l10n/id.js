@@ -212,6 +212,7 @@ OC.L10N.register(
     "Could not find any section in the document" : "Tidak dapat menemukan bagian apa pun dalam dokumen",
     "{productName} is not configured" : "{productName} belum dikonfigurasi",
     "Starting the built-in CODE server failed" : "Gagal memulai server CODE bawaan",
+    "Loading {filename} …" : "Memuat {filename} …",
     "Preview" : "Pratinjau",
     "Edit" : "Edit",
     "Failed to load {productName} - please try again later" : "Gagal memuat {productName} - silakan coba lagi nanti",
