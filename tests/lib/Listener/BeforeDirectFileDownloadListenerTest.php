@@ -20,8 +20,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-class BeforeDirectFileDownloadListenerTest extends TestCase {
-	private IUserSession&MockObject $userSession;
+final class BeforeDirectFileDownloadListenerTest extends TestCase {
 	private IUserFolder&MockObject $userFolder;
 	private SecureViewService&MockObject $secureViewService;
 	private BeforeDirectFileDownloadListener $listener;
@@ -31,8 +30,8 @@ class BeforeDirectFileDownloadListenerTest extends TestCase {
 
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$this->userSession = $this->createMock(IUserSession::class);
-		$this->userSession->method('getUser')->willReturn($user);
+		$userSession = $this->createMock(IUserSession::class);
+		$userSession->method('getUser')->willReturn($user);
 
 		$this->userFolder = $this->createMock(IUserFolder::class);
 		$rootFolder = $this->createMock(IRootFolder::class);
@@ -41,7 +40,7 @@ class BeforeDirectFileDownloadListenerTest extends TestCase {
 		$this->secureViewService = $this->createMock(SecureViewService::class);
 		$this->secureViewService->method('isEnabled')->willReturn(true);
 
-		$this->listener = new BeforeDirectFileDownloadListener($this->userSession, $rootFolder, $this->secureViewService);
+		$this->listener = new BeforeDirectFileDownloadListener($userSession, $rootFolder, $this->secureViewService);
 	}
 
 	private function download(bool $secured): BeforeDirectFileDownloadEvent {

@@ -15,7 +15,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-class UserScopeServiceTest extends TestCase {
+final class UserScopeServiceTest extends TestCase {
 	private IActivityManager&MockObject $activityManager;
 	private UserScopeService $service;
 

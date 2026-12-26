@@ -16,7 +16,7 @@ use OCP\IL10N;
 use OCP\SetupCheck\SetupResult;
 use PHPUnit\Framework\TestCase;
 
-class ProofKeyCheckTest extends TestCase {
+final class ProofKeyCheckTest extends TestCase {
 	public static function dataRun(): array {
 		return [
 			'not configured' => ['', false, SetupResult::SUCCESS],

@@ -18,7 +18,7 @@ use OCP\IRequest;
 use OCP\IURLGenerator;
 use Psr\Log\LoggerInterface;
 
-class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
+final class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
 	/**
 	 * @var IConfig|(IConfig&\PHPUnit\Framework\MockObject\MockObject)|\PHPUnit\Framework\MockObject\MockObject
 	 */
@@ -27,16 +27,7 @@ class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
 	 * @var IRequest|(IRequest&\PHPUnit\Framework\MockObject\MockObject)|\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private $request;
-	/**
-	 * @var WopiMapper|(WopiMapper&\PHPUnit\Framework\MockObject\MockObject)|\PHPUnit\Framework\MockObject\MockObject
-	 */
-	private $wopiMapper;
-	/**
-	 * @var \PHPUnit\Framework\MockObject\MockObject|LoggerInterface|(LoggerInterface&\PHPUnit\Framework\MockObject\MockObject)
-	 */
-	private $logger;
 	private $discoveryService;
-	private $urlGenerator;
 	private $proofKeyService;
 	private WOPIMiddleware $middleware;
 
@@ -44,19 +35,16 @@ class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
 		parent::setUp();
 		$this->config = $this->createMock(IConfig::class);
 		$this->request = $this->createMock(IRequest::class);
-		$this->wopiMapper = $this->createMock(WopiMapper::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->discoveryService = $this->createMock(DiscoveryService::class);
-		$this->urlGenerator = $this->createMock(IURLGenerator::class);
 		$this->proofKeyService = $this->createMock(ProofKeyService::class);
 
 		$this->middleware = new WOPIMiddleware(
 			$this->config,
-			$this->urlGenerator,
+			$this->createMock(IURLGenerator::class),
 			$this->request,
 			$this->discoveryService,
-			$this->wopiMapper,
-			$this->logger,
+			$this->createMock(WopiMapper::class),
+			$this->createMock(LoggerInterface::class),
 			$this->proofKeyService,
 		);
 	}

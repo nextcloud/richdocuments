@@ -21,7 +21,7 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
 
-class ConnectivityServiceTest extends TestCase {
+final class ConnectivityServiceTest extends TestCase {
 	private function makeService(bool $hasWopiAccessCheck, ?string $body, IClient $client): ConnectivityService {
 		$appConfig = $this->createStub(AppConfig::class);
 		$appConfig->method('getNextcloudUrl')->willReturn('https://nextcloud.example');
@@ -59,7 +59,10 @@ class ConnectivityServiceTest extends TestCase {
 		$service = $this->makeService(true, '{"status":"Ok"}', $client);
 		$client->expects($this->once())->method('post')->with(
 			'https://collabora.example/hosting/wopiAccessCheck',
-			$this->callback(fn (array $options): bool => json_decode($options['body'], true)['callbackUrl'] === 'https://nextcloud.example/index.php/apps/richdocuments/settings/access-check'),
+			$this->callback(function (array $options): bool {
+				$this->assertSame('https://nextcloud.example/index.php/apps/richdocuments/settings/access-check', json_decode($options['body'], true)['callbackUrl']);
+				return true;
+			}),
 		);
 
 		$service->testWopiAccess();

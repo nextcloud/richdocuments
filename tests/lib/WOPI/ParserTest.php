@@ -16,9 +16,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class ParserTest extends TestCase {
+final class ParserTest extends TestCase {
 	private DiscoveryService&MockObject $discoveryService;
-	private LoggerInterface&MockObject $logger;
 
 	private Parser $parser;
 
@@ -26,9 +25,8 @@ class ParserTest extends TestCase {
 		parent::setUp();
 
 		$this->discoveryService = $this->createMock(DiscoveryService::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$this->parser = new Parser($this->discoveryService, $this->logger);
+		$this->parser = new Parser($this->discoveryService, $this->createMock(LoggerInterface::class));
 	}
 
 	public function testGetUrlSrcValue(): void {

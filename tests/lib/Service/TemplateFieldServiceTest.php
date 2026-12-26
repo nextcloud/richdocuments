@@ -24,32 +24,26 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class TemplateFieldServiceTest extends TestCase {
-	private IRootFolder&MockObject $rootFolder;
-	private ICacheFactory&MockObject $cacheFactory;
-	private ICache&MockObject $cache;
+final class TemplateFieldServiceTest extends TestCase {
 	private RemoteService&MockObject $remoteService;
-	private LoggerInterface&MockObject $logger;
 	private TemplateFieldService $service;
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->rootFolder = $this->createMock(IRootFolder::class);
-		$this->cacheFactory = $this->createMock(ICacheFactory::class);
-		$this->cache = $this->createMock(ICache::class);
+		$cacheFactory = $this->createMock(ICacheFactory::class);
+		$cache = $this->createMock(ICache::class);
 		$this->remoteService = $this->createMock(RemoteService::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$this->cacheFactory->method('createLocal')->willReturn($this->cache);
-		$this->cache->method('get')->willReturn(null);
+		$cacheFactory->method('createLocal')->willReturn($cache);
+		$cache->method('get')->willReturn(null);
 
 		$this->service = new TemplateFieldService(
 			$this->createMock(\OCP\Http\Client\IClientService::class),
 			$this->createMock(CapabilitiesService::class),
 			$this->createMock(AppConfig::class),
-			$this->rootFolder,
-			$this->logger,
-			$this->cacheFactory,
+			$this->createMock(IRootFolder::class),
+			$this->createMock(LoggerInterface::class),
+			$cacheFactory,
 			$this->remoteService,
 			$this->createMock(ITempManager::class),
 			$this->createMock(PdfService::class),

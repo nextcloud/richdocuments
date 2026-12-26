@@ -14,6 +14,7 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Http\ContentSecurityPolicy;
 use OCP\AppFramework\Http\EmptyContentSecurityPolicy;
 use OCP\AppFramework\Services\IAppConfig;
+use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\GlobalScale\IConfig as GlobalScaleConfig;
 use OCP\IConfig;
@@ -30,23 +31,18 @@ class AddContentSecurityPolicyListenerTest extends TestCase {
 	private $request;
 	/** @var AppConfig|MockObject */
 	private $config;
-	/** @var IAppManager|MockObject */
-	private $appManager;
 	/** @var GlobalScaleConfig|MockObject */
 	private $gsConfig;
-	/** @var FederationService|MockObject */
-	private $federationService;
 	private CapabilitiesService|MockObject $capabilitiesService;
 	private AddContentSecurityPolicyListener $listener;
 
 	public function setUp(): void {
 		parent::setUp();
 
-		$this->appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$this->gsConfig = $this->createMock(GlobalScaleConfig::class);
-		$this->federationService = $this->createMock(FederationService::class);
 
-		$this->overwriteService(FederationService::class, $this->federationService);
+		$this->overwriteService(FederationService::class, $this->createMock(FederationService::class));
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->request->method('getPathInfo')
@@ -56,7 +52,7 @@ class AddContentSecurityPolicyListenerTest extends TestCase {
 			->setConstructorArgs([
 				$this->createMock(IConfig::class),
 				$this->createMock(IAppConfig::class),
-				$this->appManager,
+				$appManager,
 				$this->gsConfig,
 			])
 			->onlyMethods(['getCollaboraUrlPublic', 'getGlobalScaleTrustedHosts'])
@@ -74,7 +70,7 @@ class AddContentSecurityPolicyListenerTest extends TestCase {
 		$eventDispatcher = $this->createMock(IEventDispatcher::class);
 		$eventDispatcher->expects(self::once())
 			->method('dispatchTyped')
-			->willReturnCallback(function ($event): void {
+			->willReturnCallback(function (Event $event): void {
 				$this->listener->handle($event);
 			});
 		$manager = new ContentSecurityPolicyManager($eventDispatcher);
@@ -222,7 +218,7 @@ class AddContentSecurityPolicyListenerTest extends TestCase {
 
 		$policy = $this->getMergedPolicy();
 
-		self::assertTrue(str_contains($policy->buildPolicy(), ' \'wasm-unsafe-eval\''));
+		self::assertStringContainsString(' \'wasm-unsafe-eval\'', $policy->buildPolicy());
 	}
 
 	public function testNoWasm(): void {
@@ -232,6 +228,6 @@ class AddContentSecurityPolicyListenerTest extends TestCase {
 
 		$policy = $this->getMergedPolicy();
 
-		self::assertTrue(!str_contains($policy->buildPolicy(), ' \'wasm-unsafe-eval\''));
+		self::assertStringNotContainsString(' \'wasm-unsafe-eval\'', $policy->buildPolicy());
 	}
 }
