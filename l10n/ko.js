@@ -106,6 +106,7 @@ OC.L10N.register(
     "Select file or folder to link to" : "링크할 파일이나 폴더 선택",
     "Select file" : "파일 선택",
     "Starting the built-in CODE server failed" : "내장 CODE 서버 시작 실패",
+    "Loading {filename} …" : "{filename} 불러오는 중 …",
     "Preview" : "미리 보기",
     "Edit" : "편집",
     "Open in local editor" : "로컬 편집기로 열기",
