@@ -113,6 +113,7 @@ OC.L10N.register(
     "No results" : "Không có kết quả",
     "Select file or folder to link to" : "Chọn tập tin hoặc thư mục để liên kết đến",
     "Select file" : "Chọn tập tin",
+    "Loading {filename} …" : "Đang tải {filename} …",
     "Preview" : "Xem trước",
     "Edit" : "Chỉnh sửa",
     "Failed to load {productName} - please try again later" : "Không tải được {productName} - vui lòng thử lại sau",

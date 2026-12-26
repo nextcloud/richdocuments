@@ -57,6 +57,7 @@ OC.L10N.register(
     "Submit" : "ส่ง",
     "Description" : "คำอธิบาย",
     "No results" : "ไม่มีผลลัพธ์",
+    "Loading {filename} …" : "กำลังโหลด {filename} …",
     "Preview" : "ตัวอย่าง",
     "Edit" : "แก้ไข",
     "Close" : "ปิด",
