@@ -47,7 +47,7 @@
     "@nextcloud/eslint-config": "^9.0.1",
     "@nextcloud/stylelint-config": "^3.2.2",
     "@nextcloud/webpack-vue-config": "^7.0.4",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "babel-loader-exclude-node-modules-except": "^1.2.4",
     "cypress": "^16.5.1",
     "cypress-split": "^1.25.0",
