@@ -9,10 +9,13 @@ declare(strict_types=1);
 namespace OCA\Richdocuments\Middleware;
 
 use OCA\Richdocuments\Controller\WopiController;
+use OCA\Richdocuments\Db\Wopi;
 use OCA\Richdocuments\Db\WopiMapper;
+use OCA\Richdocuments\Exceptions\UnknownTokenException;
 use OCA\Richdocuments\Exceptions\WopiException;
 use OCA\Richdocuments\Service\DiscoveryService;
 use OCA\Richdocuments\Service\ProofKeyService;
+use OCP\Files\NotPermittedException;
 use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IURLGenerator;
@@ -122,6 +125,62 @@ class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
 		$this->middleware->beforeController($this->createMock(WopiController::class), 'getSettings');
 
 		self::assertFalse($this->middleware->isWOPIRequest());
+	}
+
+	/**
+	 * Runs the middleware for a request that addresses $fileId with the token "token",
+	 * which belongs to file 1.
+	 */
+	private function validate(string $fileId, string $methodName = 'getFile'): void {
+		$wopi = new Wopi();
+		$wopi->setToken('token');
+		$wopi->setFileid(1);
+		$this->wopiMapper->method('getWopiForToken')->willReturn($wopi);
+		$this->request->method('getParam')->willReturnMap([['access_token', null, 'token'], ['fileId', null, $fileId]]);
+		$this->request->method('getHeader')->willReturn('');
+		$this->config->method('getAppValue')->willReturn('');
+
+		$this->middleware->beforeController($this->createMock(WopiController::class), $methodName);
+	}
+
+	public function testKeepsTheValidatedSessionForItsTokenOnly(): void {
+		self::assertNull($this->middleware->getValidatedWopi('token'));
+
+		$this->validate('1_oc');
+
+		self::assertSame('token', $this->middleware->getValidatedWopi('token')?->getToken());
+		self::assertNull($this->middleware->getValidatedWopi('other'));
+		self::assertNull($this->middleware->getValidatedWopi(''));
+	}
+
+	public function testKeepsNoSessionForAnotherFile(): void {
+		try {
+			$this->validate('2_oc');
+			self::fail('The token must not be accepted for another file');
+		} catch (NotPermittedException) {
+		}
+
+		self::assertNull($this->middleware->getValidatedWopi('token'));
+	}
+
+	public function testARejectedRequestDropsTheSessionOfThePreviousOne(): void {
+		$this->validate('1_oc');
+		self::assertNotNull($this->middleware->getValidatedWopi('token'));
+
+		$this->discoveryService->method('hasProofKey')->willThrowException(new UnknownTokenException());
+		try {
+			$this->middleware->beforeController($this->createMock(WopiController::class), 'getFile');
+			self::fail('The request must not be accepted');
+		} catch (NotPermittedException) {
+		}
+
+		self::assertNull($this->middleware->getValidatedWopi('token'));
+	}
+
+	public function testKeepsNoSessionForSettingsEndpoints(): void {
+		$this->validate('1_oc', 'getSettings');
+
+		self::assertNull($this->middleware->getValidatedWopi('token'));
 	}
 
 	public static function dataAllow(): array {

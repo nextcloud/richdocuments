@@ -131,7 +131,7 @@ class WopiController extends Controller {
 		try {
 			[$fileId, , $version] = Helper::parseFileId($fileId);
 
-			$wopi = $this->wopiMapper->getWopiForToken($access_token);
+			$wopi = $this->getWopi($access_token);
 			$file = $this->getFileForWopiToken($wopi);
 			if (!($file instanceof File)) {
 				throw new NotFoundException('No valid file found for ' . $fileId);
@@ -179,8 +179,8 @@ class WopiController extends Controller {
 		$isSmartPickerEnabled = (bool)$wopi->getCanwrite() && !$isPublic && !$wopi->getDirect();
 		$isTaskProcessingEnabled = $isSmartPickerEnabled && $this->taskProcessingManager->isTaskProcessingEnabled();
 
-		$share = $this->getShareForWopiToken($wopi, $file);
-		$shouldUseSecureView = $this->permissionManager->shouldWatermarkByNode($file, $wopi->getEditorUid(), $share);
+		$hasWatermark = $this->hasWatermark($wopi, $file);
+		$isSecureView = $wopi->getHideDownload() || $hasWatermark;
 
 		// If the file is locked manually by a user we want to open it read only for all others
 		$canWriteThroughLock = true;
@@ -202,7 +202,7 @@ class WopiController extends Controller {
 			'UserExtraInfo' => [],
 			'UserPrivateInfo' => [],
 			'UserCanWrite' => $canWriteThroughLock && (bool)$wopi->getCanwrite(),
-			'UserCanNotWriteRelative' => $this->userCannotWriteRelative($wopi, $file),
+			'UserCanNotWriteRelative' => $this->userCannotWriteRelative($wopi, $isSecureView),
 			'PostMessageOrigin' => $wopi->getServerHost(),
 			'LastModifiedTime' => Helper::toISO8601($file->getMTime()),
 			'SupportsRename' => !$isVersion && !$wopi->isRemoteToken(),
@@ -212,11 +212,11 @@ class WopiController extends Controller {
 			'EnableShare' => !$isVersion && !$isPublic,
 			'HideUserList' => '',
 			'EnableOwnerTermination' => $wopi->getCanwrite() && !$isPublic,
-			'DisablePrint' => $wopi->getHideDownload() || $shouldUseSecureView,
-			'DisableExport' => $wopi->getHideDownload() || $shouldUseSecureView,
-			'DisableCopy' => $wopi->getHideDownload() || $shouldUseSecureView,
-			'HideExportOption' => $wopi->getHideDownload() || $shouldUseSecureView,
-			'HidePrintOption' => $wopi->getHideDownload() || $shouldUseSecureView,
+			'DisablePrint' => $isSecureView,
+			'DisableExport' => $isSecureView,
+			'DisableCopy' => $isSecureView,
+			'HideExportOption' => $isSecureView,
+			'HidePrintOption' => $isSecureView,
 			'DownloadAsPostMessage' => $wopi->getDirect(),
 			'SupportsLocks' => $this->lockManager->isLockProviderAvailable(),
 			'IsUserLocked' => $this->permissionManager->userIsFeatureLocked($wopi->getEditorUid()),
@@ -282,7 +282,7 @@ class WopiController extends Controller {
 			$response['TemplateSource'] = $this->getWopiUrlForTemplate($wopi);
 		}
 
-		if ($shouldUseSecureView) {
+		if ($hasWatermark) {
 			$email = $user !== null && !$isPublic ? $user->getEMailAddress() : '';
 			$currentDateTime = new \DateTime(
 				'now',
@@ -391,7 +391,7 @@ class WopiController extends Controller {
 		[$fileId, , $version] = Helper::parseFileId($fileId);
 
 		try {
-			$wopi = $this->wopiMapper->getWopiForToken($access_token);
+			$wopi = $this->getWopi($access_token);
 		} catch (UnknownTokenException $e) {
 			$this->logger->debug($e->getMessage(), ['exception' => $e]);
 			return new JSONResponse([], Http::STATUS_FORBIDDEN);
@@ -645,7 +645,7 @@ class WopiController extends Controller {
 		[$fileId, , ] = Helper::parseFileId($fileId);
 
 		try {
-			$wopi = $this->wopiMapper->getWopiForToken($access_token);
+			$wopi = $this->getWopi($access_token);
 		} catch (UnknownTokenException $e) {
 			$this->logger->debug($e->getMessage(), ['exception' => $e]);
 			return new JSONResponse([], Http::STATUS_FORBIDDEN);
@@ -700,7 +700,7 @@ class WopiController extends Controller {
 				if ($freespace >= 0 && $contentLength > $freespace) {
 					throw new \Exception('Not enough storage');
 				}
-				$this->wrappedFilesystemOperation($wopi, fn () => $file->putContent($content));
+				$this->wrappedFilesystemOperation($file, fn () => $file->putContent($content));
 			} catch (LockedException $e) {
 				$this->logger->error($e->getMessage(), ['exception' => $e]);
 				// The file is locked by another operation and we wrote nothing.
@@ -744,7 +744,7 @@ class WopiController extends Controller {
 			$wopiOverride = $this->request->getHeader('X-WOPI-Override');
 			$wopiLock = $this->request->getHeader('X-WOPI-Lock');
 			[$fileId, , ] = Helper::parseFileId($fileId);
-			$wopi = $this->wopiMapper->getWopiForToken($access_token);
+			$wopi = $this->getWopi($access_token);
 			if ((int)$fileId !== $wopi->getFileid()) {
 				return new JSONResponse([], Http::STATUS_FORBIDDEN);
 			}
@@ -814,7 +814,7 @@ class WopiController extends Controller {
 				// create a unique new file
 				$path = $this->rootFolder->getNonExistingName($path);
 				$this->lockManager->runInScope(new LockContext(
-					$this->getFileForWopiToken($wopi),
+					$file,
 					ILock::TYPE_APP,
 					Application::APPNAME
 				), function () use (&$file, $path): void {
@@ -827,7 +827,7 @@ class WopiController extends Controller {
 				// checkFileInfo: PutRelativeFile ("Save As") must be rejected for public links,
 				// hidden-download and remote tokens, and secure view. The client hides the UI
 				// action in these cases, but we must not rely on it doing so.
-				if ($this->userCannotWriteRelative($wopi, $file)) {
+				if ($this->userCannotWriteRelative($wopi, $this->isSecureView($wopi, $file))) {
 					return new JSONResponse([], Http::STATUS_FORBIDDEN);
 				}
 
@@ -853,7 +853,7 @@ class WopiController extends Controller {
 			$this->userScopeService->setFilesystemScope($editor);
 
 			try {
-				$this->wrappedFilesystemOperation($wopi, fn () => $file->putContent($content));
+				$this->wrappedFilesystemOperation($this->getFileForWopiToken($wopi), fn () => $file->putContent($content));
 			} catch (LockedException) {
 				// As in putFile(): nothing was written, so this is not a server fault.
 				return new JSONResponse(['message' => 'File locked'], Http::STATUS_LOCKED);
@@ -955,13 +955,13 @@ class WopiController extends Controller {
 	 * @throws LockedException
 	 * @throws ShareNotFound
 	 */
-	protected function wrappedFilesystemOperation(Wopi $wopi, callable $filesystemOperation): void {
+	protected function wrappedFilesystemOperation(File $openedFile, callable $filesystemOperation): void {
 		$retryOperation = function () use ($filesystemOperation): void {
 			$this->retryOperation($filesystemOperation);
 		};
 		try {
 			$this->lockManager->runInScope(new LockContext(
-				$this->getFileForWopiToken($wopi),
+				$openedFile,
 				ILock::TYPE_APP,
 				Application::APPNAME
 			), $retryOperation);
@@ -990,6 +990,18 @@ class WopiController extends Controller {
 			}
 		}
 		throw new GenericFileException('Operation failed after multiple retries');
+	}
+
+	/**
+	 * @throws UnknownTokenException
+	 * @throws ExpiredTokenException
+	 */
+	private function getWopi(
+		#[\SensitiveParameter]
+		string $accessToken,
+	): Wopi {
+		return $this->wopiMiddleware->getValidatedWopi($accessToken)
+			?? $this->wopiMapper->getWopiForToken($accessToken);
 	}
 
 	/**
@@ -1036,18 +1048,21 @@ class WopiController extends Controller {
 	 * advertised as UserCanNotWriteRelative in checkFileInfo and enforced on the
 	 * PutRelativeFile endpoint so the two never disagree.
 	 */
-	private function userCannotWriteRelative(Wopi $wopi, File $file): bool {
+	private function userCannotWriteRelative(Wopi $wopi, bool $isSecureView): bool {
 		return empty($wopi->getEditorUid())
 			|| $wopi->isRemoteToken()
-			|| $this->isSecureView($wopi, $file);
+			|| $isSecureView;
 	}
 
 	/**
 	 * The restriction that checkFileInfo advertises as DisableExport and the like.
 	 */
 	private function isSecureView(Wopi $wopi, File $file): bool {
-		return $wopi->getHideDownload()
-			|| $this->permissionManager->shouldWatermarkByNode($file, $wopi->getEditorUid(), $this->getShareForWopiToken($wopi, $file));
+		return $wopi->getHideDownload() || $this->hasWatermark($wopi, $file);
+	}
+
+	private function hasWatermark(Wopi $wopi, File $file): bool {
+		return $this->permissionManager->shouldWatermarkByNode($file, $wopi->getEditorUid(), $this->getShareForWopiToken($wopi, $file));
 	}
 
 	/**
@@ -1100,7 +1115,7 @@ class WopiController extends Controller {
 	#[FrontpageRoute(verb: 'GET', url: 'wopi/template/{fileId}')]
 	public function getTemplate(string $fileId, string $access_token): JSONResponse|StreamResponse {
 		try {
-			$wopi = $this->wopiMapper->getWopiForToken($access_token);
+			$wopi = $this->getWopi($access_token);
 		} catch (UnknownTokenException $e) {
 			return new JSONResponse([], Http::STATUS_FORBIDDEN);
 		} catch (ExpiredTokenException $e) {

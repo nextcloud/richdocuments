@@ -30,12 +30,14 @@ use OCA\Richdocuments\WOPI\SettingsUrl;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\StreamResponse;
+use OCP\Constants;
 use OCP\Encryption\IManager as IEncryptionManager;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\Files\IUserFolder;
 use OCP\Files\Lock\ILockManager;
+use OCP\Files\Lock\LockContext;
 use OCP\Files\Storage\IStorage;
 use OCP\IConfig;
 use OCP\IGroupManager;
@@ -44,7 +46,9 @@ use OCP\IURLGenerator;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Share\IManager as IShareManager;
+use OCP\Share\IShare;
 use OCP\SystemTag\ISystemTagObjectMapper;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -62,17 +66,30 @@ class WopiControllerTest extends TestCase {
 	private UserScopeService $userScopeService;
 	private IRequest $request;
 	private WOPIMiddleware $wopiMiddleware;
+	private IConfig $config;
+	private AppConfig $appConfig;
 	private IConfig $watermarkConfig;
 	private AppConfig $watermarkAppConfig;
+	private IShareManager $shareManager;
+	private ILockManager $lockManager;
+	private TokenManager $tokenManager;
 	private int $fileOpenCount = 0;
+	private int $fileLookups = 0;
 
 	protected function setUp(): void {
 		parent::setUp();
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->wopiMiddleware = $this->createMock(WOPIMiddleware::class);
+		$this->config = $this->createMock(IConfig::class);
+		$this->config->method('getSystemValueString')->willReturnArgument(1);
+		$this->appConfig = $this->createMock(AppConfig::class);
+		$this->appConfig->method('getAppValue')->willReturn('');
 		$this->watermarkConfig = $this->createMock(IConfig::class);
 		$this->watermarkAppConfig = $this->createMock(AppConfig::class);
+		$this->shareManager = $this->createMock(IShareManager::class);
+		$this->lockManager = $this->createMock(ILockManager::class);
+		$this->tokenManager = $this->createMock(TokenManager::class);
 		$this->userScopeService = $this->createMock(UserScopeService::class);
 		$this->wopiMapper = $this->createMock(WopiMapper::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
@@ -96,20 +113,20 @@ class WopiControllerTest extends TestCase {
 			$this->request,
 			$this->rootFolder,
 			$this->createMock(IURLGenerator::class),
-			$this->createMock(IConfig::class),
-			$this->createMock(AppConfig::class),
-			$this->createMock(TokenManager::class),
+			$this->config,
+			$this->appConfig,
+			$this->tokenManager,
 			$this->permissionManager,
 			$this->userManager,
 			$this->wopiMapper,
 			$this->createMock(LoggerInterface::class),
 			$this->createMock(TemplateManager::class),
-			$this->createMock(IShareManager::class),
+			$this->shareManager,
 			$this->userScopeService,
 			$this->createMock(FederationService::class),
 			$this->createMock(IEncryptionManager::class),
 			$this->groupManager,
-			$this->createMock(ILockManager::class),
+			$this->lockManager,
 			$this->createMock(IEventDispatcher::class),
 			$this->createMock(AuditService::class),
 			$this->createMock(TaskProcessingManager::class),
@@ -636,5 +653,182 @@ class WopiControllerTest extends TestCase {
 		$this->givenBrowserRequest();
 
 		$this->assertContentsServed($this->makeController()->getFile('1_instanceid', 'token'));
+	}
+
+	public function testUsesTheSessionThatTheMiddlewareValidated(): void {
+		$wopi = new Wopi();
+		$wopi->setToken('token');
+		$wopi->setFileid(1);
+		$wopi->setEditorUid('alice');
+		$this->wopiMiddleware->method('getValidatedWopi')->with('token')->willReturn($wopi);
+		$this->wopiMapper->expects($this->never())->method('getWopiForToken');
+		$this->givenReadableFile();
+
+		$this->assertContentsServed($this->makeController()->getFile('1_instanceid', 'token'));
+	}
+
+	public function testCheckFileInfoLooksUpTheShareOnceForAllSecureViewFlags(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice');
+		$this->wopiMapper->getWopiForToken('token')->setShare('link');
+		$this->watermarkAppConfig->method('getMimeTypes')->willReturn([self::DOCUMENT_MIMETYPE]);
+		$this->watermarkConfig->method('getAppValue')->willReturn('yes');
+		$file = $this->mockFile('/bob/files/document.odt');
+		$file->method('getMimetype')->willReturn(self::DOCUMENT_MIMETYPE);
+		$share = $this->createMock(IShare::class);
+		$share->method('getShareType')->willReturn(IShare::TYPE_LINK);
+		$share->method('getNode')->willReturn($file);
+		// once to find the file and once for the watermark decision
+		$this->shareManager->expects($this->exactly(2))->method('getShareByToken')->with('link')->willReturn($share);
+
+		$response = $this->makeController()->checkFileInfo('1_instanceid', 'token');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$data = $response->getData();
+		foreach (['UserCanNotWriteRelative', 'DisablePrint', 'DisableExport', 'DisableCopy', 'HideExportOption', 'HidePrintOption'] as $flag) {
+			$this->assertTrue($data[$flag], $flag);
+		}
+		$this->assertArrayHasKey('WatermarkText', $data);
+	}
+
+	public function testHiddenDownloadIsReportedWithoutAWatermark(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice', hideDownload: true);
+		$this->givenFiles($this->mockFile('/alice/files/document.odt'));
+
+		$data = $this->makeController()->checkFileInfo('1_instanceid', 'token')->getData();
+
+		$this->assertTrue($data['UserCanNotWriteRelative']);
+		$this->assertTrue($data['DisableExport']);
+		$this->assertArrayNotHasKey('WatermarkText', $data);
+	}
+
+	private function mockFile(string $path, int $permissions = Constants::PERMISSION_ALL): File&MockObject {
+		$storage = $this->createMock(IStorage::class);
+		$storage->method('free_space')->willReturn(1024);
+		$file = $this->createMock(File::class);
+		$file->method('getId')->willReturn(1);
+		$file->method('getPath')->willReturn($path);
+		$file->method('getName')->willReturn(basename($path));
+		$file->method('getExtension')->willReturn('odt');
+		$file->method('getPermissions')->willReturn($permissions);
+		$file->method('getStorage')->willReturn($storage);
+		$file->method('getInternalPath')->willReturn('files/' . basename($path));
+		$file->method('getMTime')->willReturn(0);
+
+		return $file;
+	}
+
+	/**
+	 * Every lookup of the file takes the next result, the last one is repeated.
+	 *
+	 * @param File|list<File> ...$lookups
+	 */
+	private function givenFiles(File|array ...$lookups): void {
+		$userFolder = $this->createMock(IUserFolder::class);
+		$userFolder->method('getPath')->willReturn('/alice/files');
+		$userFolder->method('getById')->willReturnCallback(function () use (&$lookups): array {
+			$this->fileLookups++;
+			$found = count($lookups) > 1 ? array_shift($lookups) : reset($lookups);
+
+			return is_array($found) ? $found : [$found];
+		});
+		$this->rootFolder->method('getUserFolder')->willReturn($userFolder);
+		$this->rootFolder->method('nodeExists')->willReturn(true);
+		$this->rootFolder->method('getNonExistingName')->willReturnArgument(0);
+	}
+
+	/**
+	 * Records the files that Collabora's own lock is lifted for.
+	 *
+	 * @param list<File> $unlocked
+	 */
+	private function recordLockScopes(array &$unlocked): void {
+		$this->lockManager->method('runInScope')->willReturnCallback(
+			function (LockContext $context, callable $callback) use (&$unlocked): void {
+				$unlocked[] = $context->getNode();
+				$callback();
+			}
+		);
+	}
+
+	private function givenOverride(string $override, string $header, string $value): void {
+		$this->request->method('getHeader')->willReturnCallback(
+			fn (string $name): string => match ($name) {
+				'X-WOPI-Override' => $override,
+				$header => $value,
+				default => '',
+			}
+		);
+		$newToken = new Wopi();
+		$newToken->setToken('new-token');
+		$this->tokenManager->method('generateWopiToken')->willReturn($newToken);
+	}
+
+	public function testPutFileLooksUpTheFileOnce(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice', canWrite: true);
+		$file = $this->mockFile('/alice/files/document.odt');
+		$file->expects($this->once())->method('putContent');
+		$this->givenFiles($file);
+		$unlocked = [];
+		$this->recordLockScopes($unlocked);
+
+		$response = $this->makeController()->putFile('1_instanceid', 'token');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(1, $this->fileLookups);
+		$this->assertSame([$file], $unlocked);
+	}
+
+	public function testPutFileWritesThroughTheWritableMount(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice', canWrite: true);
+		$shared = $this->mockFile('/alice/files/document.odt', Constants::PERMISSION_READ);
+		$shared->expects($this->never())->method('putContent');
+		$inTeamFolder = $this->mockFile('/alice/files/Team/document.odt');
+		$inTeamFolder->expects($this->once())->method('putContent');
+		$this->givenFiles([$shared, $inTeamFolder]);
+		$unlocked = [];
+		$this->recordLockScopes($unlocked);
+
+		$response = $this->makeController()->putFile('1_instanceid', 'token');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame([$inTeamFolder], $unlocked);
+	}
+
+	public function testSaveAsLooksUpTheOpenedFileAgainInTheNewFilesystemScope(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice', canWrite: true);
+		$opened = $this->mockFile('/alice/files/document.odt');
+		$openedInNewScope = $this->mockFile('/alice/files/document.odt');
+		$this->givenFiles($opened, $openedInNewScope);
+		$this->givenOverride('PUT_RELATIVE', 'X-WOPI-SuggestedTarget', 'copy.odt');
+		$copy = $this->mockFile('/alice/files/copy.odt');
+		$copy->expects($this->once())->method('putContent');
+		$this->rootFolder->expects($this->once())->method('newFile')->with('/alice/files/copy.odt')->willReturn($copy);
+		$unlocked = [];
+		$this->recordLockScopes($unlocked);
+
+		$response = $this->makeController()->postFile('1_instanceid', 'token');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame('copy.odt', $response->getData()['Name']);
+		$this->assertSame([$openedInNewScope], $unlocked);
+	}
+
+	public function testRenameLooksUpTheRenamedFileAgain(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice', canWrite: true);
+		$opened = $this->mockFile('/alice/files/document.odt');
+		$renamed = $this->mockFile('/alice/files/renamed.odt');
+		$renamedInNewScope = $this->mockFile('/alice/files/renamed.odt');
+		$opened->expects($this->once())->method('move')->with('/alice/files/renamed.odt')->willReturn($renamed);
+		$renamed->expects($this->once())->method('putContent');
+		$this->givenFiles($opened, $renamedInNewScope);
+		$this->givenOverride('RENAME_FILE', 'X-WOPI-RequestedName', 'renamed');
+		$unlocked = [];
+		$this->recordLockScopes($unlocked);
+
+		$response = $this->makeController()->postFile('1_instanceid', 'token');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame('renamed.odt', $response->getData()['Name']);
+		$this->assertSame([$opened, $renamedInNewScope], $unlocked);
 	}
 }
