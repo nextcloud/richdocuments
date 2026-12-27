@@ -22,6 +22,14 @@ use OCP\Util;
 
 /** @template-implements IEventListener<Event|BeforeTemplateRenderedEvent> */
 readonly class ViewerListener implements IEventListener {
+	/**
+	 * Pages that need the reference providers of all apps, but do not load them
+	 * for themselves: Files, Activity and Bookmarks for the smart picker of an open
+	 * document, Forum for the one in its editor, Photos, Maps, Announcement Center
+	 * and Forms for the comments in the sidebar
+	 */
+	private const APPS_NEEDING_REFERENCES = ['files', 'activity', 'bookmarks', 'photos', 'maps', 'announcementcenter', 'forms', 'forum'];
+
 	public function __construct(
 		private PermissionManager $permissionManager,
 		private InitialStateService $initialStateService,
@@ -40,7 +48,9 @@ readonly class ViewerListener implements IEventListener {
 			$this->initialStateService->provideCapabilities();
 			Util::addInitScript(Application::APPNAME, Application::APPNAME . '-init-viewer');
 			Util::addScript(Application::APPNAME, Application::APPNAME . '-viewer');
-			$this->eventDispatcher->dispatchTyped(new RenderReferenceEvent());
+			if (in_array($event->getResponse()->getApp(), self::APPS_NEEDING_REFERENCES, true)) {
+				$this->eventDispatcher->dispatchTyped(new RenderReferenceEvent());
+			}
 		}
 	}
 }
