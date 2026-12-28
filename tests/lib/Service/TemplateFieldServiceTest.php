@@ -38,9 +38,9 @@ class TemplateFieldServiceTest extends TestCase {
 		$cache->method('get')->willReturn(null);
 
 		$this->service = new TemplateFieldService(
-			$this->createMock(\OCP\Http\Client\IClientService::class),
-			$this->createMock(CapabilitiesService::class),
-			$this->createMock(AppConfig::class),
+			$this->createStub(\OCP\Http\Client\IClientService::class),
+			$this->createStub(CapabilitiesService::class),
+			$this->createStub(AppConfig::class),
 			$this->createStub(IRootFolder::class),
 			$this->createStub(LoggerInterface::class),
 			$cacheFactory,

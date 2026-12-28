@@ -49,8 +49,8 @@ class AddContentSecurityPolicyListenerTest extends TestCase {
 
 		$this->config = $this->getMockBuilder(AppConfig::class)
 			->setConstructorArgs([
-				$this->createMock(IConfig::class),
-				$this->createMock(IAppConfig::class),
+				$this->createStub(IConfig::class),
+				$this->createStub(IAppConfig::class),
 				$appManager,
 				$this->gsConfig,
 			])

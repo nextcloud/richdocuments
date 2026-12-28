@@ -48,7 +48,7 @@ class SecureViewServiceTest extends TestCase {
 				$this->checkedTargets[] = $e;
 				return $this->targetSecured;
 			});
-		$this->service = new SecureViewService($userSession, $permissionManager, $this->createMock(IAppConfig::class), $this->createMock(AppConfig::class));
+		$this->service = new SecureViewService($userSession, $permissionManager, $this->createStub(IAppConfig::class), $this->createStub(AppConfig::class));
 
 		$this->targetParent = $this->createMock(Folder::class);
 		$this->targetParent->method('getPermissions')->willReturn(Constants::PERMISSION_ALL);
