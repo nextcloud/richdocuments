@@ -145,7 +145,7 @@ readonly class TemplateFieldService {
 				$file->getName(),
 				$file->getStorage()->fopen($file->getInternalPath(), 'r'),
 				$fields,
-				$format === null ? $file->getExtension() : $format
+				$format ?? $file->getExtension()
 			);
 
 			if ($destination !== null) {

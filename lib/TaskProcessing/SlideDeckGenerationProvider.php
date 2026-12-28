@@ -94,13 +94,11 @@ readonly class SlideDeckGenerationProvider implements ISynchronousWatermarkingPr
 			throw new \RuntimeException('Invalid input, expected "text" key with string value');
 		}
 
-		$response = $this->withRetry(function () use ($userId, $input, $includeWatermark) {
-			return $this->slideDeckService->generateSlideDeck(
-				$userId,
-				$input['text'],
-				$includeWatermark,
-			);
-		});
+		$response = $this->withRetry(fn () => $this->slideDeckService->generateSlideDeck(
+			$userId,
+			$input['text'],
+			$includeWatermark,
+		));
 
 		return ['slide_deck' => $response];
 	}

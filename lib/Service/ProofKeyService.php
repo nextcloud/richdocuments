@@ -120,7 +120,7 @@ class ProofKeyService {
 		try {
 			/** @var RSA\PublicKey */
 			$key = PublicKeyLoader::loadPublicKey($proofKey);
-		} catch (Throwable $e) {
+		} catch (Throwable) {
 			return false;
 		}
 

@@ -39,7 +39,7 @@ class BeforeFederationRedirectEvent extends Event {
 		return $this->remote;
 	}
 
-	public function setRedirectUrl($redirectUrl) {
+	public function setRedirectUrl($redirectUrl): void {
 		$this->redirectUrl = $redirectUrl;
 	}
 

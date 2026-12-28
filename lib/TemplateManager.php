@@ -187,7 +187,7 @@ class TemplateManager {
 		return $this->flipTypes()[$mime] ?? null;
 	}
 
-	public function getEmpty($type = null) {
+	public function getEmpty($type = null): array {
 		$folder = $this->getEmptyTemplateDir();
 
 		$templateFiles = $folder->getDirectoryListing();
@@ -214,7 +214,7 @@ class TemplateManager {
 	/**
 	 * Remove empty_templates in appdata and recreate it from the apps templates
 	 */
-	public function updateEmptyTemplates() {
+	public function updateEmptyTemplates(): void {
 		$this->ensureAppDataFolders();
 		try {
 			$folder = $this->getEmptyTemplateDir();
@@ -230,7 +230,7 @@ class TemplateManager {
 	 *
 	 * @return File[]
 	 */
-	public function getSystem($type = null) {
+	public function getSystem($type = null): array {
 		if ($this->userId === null && $this->config->getAppValue(Application::APPNAME, 'template_public', 'yes') !== 'yes') {
 			return [];
 		}
@@ -243,7 +243,7 @@ class TemplateManager {
 	/**
 	 * @return array
 	 */
-	public function getSystemFormatted($type = null) {
+	public function getSystemFormatted($type = null): array {
 		$empty = $this->getEmpty($type);
 		$system = $this->getSystem($type);
 
@@ -276,7 +276,7 @@ class TemplateManager {
 	/**
 	 * @return array
 	 */
-	public function getUserFormatted($type) {
+	public function getUserFormatted($type): array {
 		if ($this->userId === null) {
 			return [];
 		}
@@ -291,7 +291,7 @@ class TemplateManager {
 	 *
 	 * @return File[]
 	 */
-	public function getAll($type = 'document') {
+	public function getAll($type = 'document'): array {
 		if (!array_key_exists($type, self::$tplTypes)) {
 			return [];
 		}
@@ -309,7 +309,7 @@ class TemplateManager {
 		}));
 	}
 
-	public function getAllFormatted($type) {
+	public function getAllFormatted($type): array {
 		if (!array_key_exists($type, self::$tplTypes)) {
 			return [];
 		}
@@ -327,7 +327,7 @@ class TemplateManager {
 	 * @param string $templateFile
 	 * @return array
 	 */
-	public function add($templateName, $templateFile) {
+	public function add($templateName, $templateFile): array {
 		$folder = $this->getSystemTemplateDir();
 
 		try {
@@ -426,7 +426,7 @@ class TemplateManager {
 	 *
 	 * @return array
 	 */
-	public function formatNodeReturn(File $template) {
+	public function formatNodeReturn(File $template): array {
 		$ooxml = $this->config->getAppValue(Application::APPNAME, 'doc_format', 'ooxml') === 'ooxml';
 		$documentType = $this->flipTypes()[$template->getMimeType()];
 		return [
@@ -439,7 +439,7 @@ class TemplateManager {
 		];
 	}
 
-	public function isTemplate($fileId) {
+	public function isTemplate($fileId): bool {
 		$empty = $this->getEmpty();
 		$system = $this->getSystem();
 		$user = $this->getUser();
@@ -455,7 +455,7 @@ class TemplateManager {
 		return false;
 	}
 
-	public function formatEmpty(File $template) {
+	public function formatEmpty(File $template): array {
 		$ooxml = $this->config->getAppValue(Application::APPNAME, 'doc_format', 'ooxml') === 'ooxml';
 		$documentType = $this->flipTypes()[$template->getMimeType()];
 		return [
@@ -466,7 +466,7 @@ class TemplateManager {
 		];
 	}
 
-	public function isValidTemplateMime($mime, $type = null) {
+	public function isValidTemplateMime($mime, $type = null): bool {
 		if ($type === null) {
 			$allMimes = array_merge(self::$tplTypes['document'], self::$tplTypes['spreadsheet'], self::$tplTypes['presentation'], self::$tplTypes['drawing']);
 			if (!in_array($mime, $allMimes)) {
