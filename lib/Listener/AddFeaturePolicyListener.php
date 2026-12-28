@@ -37,6 +37,8 @@ readonly class AddFeaturePolicyListener implements IEventListener {
 
 		foreach ($this->config->getDomainList() as $url) {
 			$policy->addAllowedFullScreenDomain($url);
+			$policy->addAllowedCameraDomain($url);
+			$policy->addAllowedMicrophoneDomain($url);
 		}
 
 		$event->addPolicy($policy);

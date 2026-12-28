@@ -46,6 +46,8 @@ class AddFeaturePolicyListenerTest extends TestCase {
 
 		$policy = $this->getMergedPolicy();
 		self::assertEquals(["'self'", 'https://collabora.local'], $policy->getFullscreenDomains());
+		self::assertEquals(['https://collabora.local'], $policy->getCameraDomains());
+		self::assertEquals(['https://collabora.local'], $policy->getMicrophoneDomains());
 	}
 
 	private function getMergedPolicy(): \OC\Security\FeaturePolicy\FeaturePolicy {
