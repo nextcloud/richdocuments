@@ -34,6 +34,15 @@ return RectorConfig::configure()
 		\Rector\TypeDeclaration\Rector\ClassMethod\AddParamTypeBasedOnPHPUnitDataProviderRector::class,
 		\Rector\TypeDeclaration\Rector\ClassMethod\ReturnNullableTypeRector::class,
 		\Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictNewArrayRector::class,
+		\Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTestsRector::class,
+		\Rector\PHPUnit\CodeQuality\Rector\MethodCall\WithCallbackIdenticalToStandaloneAssertsRector::class,
+		\Rector\PHPUnit\CodeQuality\Rector\MethodCall\FlipAssertRector::class,
+		\Rector\PHPUnit\CodeQuality\Rector\Class_\TypeWillReturnCallableArrowFunctionRector::class,
+		\Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertComparisonToSpecificMethodRector::class,
+		\Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEqualsToSameRector::class,
+		\Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertIssetToSpecificMethodRector::class,
+		\Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertNotOperatorRector::class,
+		\Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertTrueFalseToSpecificMethodRector::class,
 	])
 	->withPhpSets(php81: true)
 	->withRules([
