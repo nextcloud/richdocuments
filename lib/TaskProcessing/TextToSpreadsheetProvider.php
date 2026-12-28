@@ -13,11 +13,11 @@ use OCA\Richdocuments\AppInfo\Application;
 use OCA\Richdocuments\Service\DocumentGenerationService;
 use OCP\IL10N;
 use OCP\TaskProcessing\EShapeType;
-use OCP\TaskProcessing\ISynchronousProvider;
+use OCP\TaskProcessing\ISynchronousWatermarkingProvider;
 use OCP\TaskProcessing\ShapeDescriptor;
 use OCP\TaskProcessing\ShapeEnumValue;
 
-readonly class TextToSpreadsheetProvider implements ISynchronousProvider {
+readonly class TextToSpreadsheetProvider implements ISynchronousWatermarkingProvider {
 	public const DEFAULT_TARGET_FORMAT = 'xlsx';
 
 	public function __construct(
@@ -104,7 +104,7 @@ readonly class TextToSpreadsheetProvider implements ISynchronousProvider {
 	 * @inheritDoc
 	 */
 	#[\Override]
-	public function process(?string $userId, array $input, callable $reportProgress): array {
+	public function process(?string $userId, array $input, callable $reportProgress, bool $includeWatermark = true): array {
 		if ($userId === null) {
 			throw new \RuntimeException('User ID is required to process the prompt.');
 		}
@@ -118,10 +118,11 @@ readonly class TextToSpreadsheetProvider implements ISynchronousProvider {
 			$targetFormat = $input['target_format'];
 		}
 
-		$fileContent = $this->documentGenerationService->generateSpreadsheetDocument(
+		$fileContent = $this->documentGenerationService->generateSpreadSheetDocument(
 			$userId,
 			$input['text'],
 			$targetFormat,
+			$includeWatermark,
 		);
 
 		return [
