@@ -435,12 +435,13 @@ Cypress.Commands.add('editAndSaveInCollabora', (text = 'Guest edit') => {
 		cy.waitForPostMessage('Doc_ModifiedStatus', { Modified: true })
 
 		// Collabora reports the mtime on load too, only a later one reports the save
-		cy.get('@postMessage').invoke('resetHistory')
-
-		collaboraWindow.postMessage(JSON.stringify({
-			MessageId: 'Action_Save',
-			Values: { Notify: true, DontTerminateEdit: false, DontSaveIfUnmodified: false },
-		}), collaboraOrigin)
+		cy.get('@postMessage').invoke('resetHistory').then(() => {
+			// Queued, so that the reset cannot drop the response to this save
+			collaboraWindow.postMessage(JSON.stringify({
+				MessageId: 'Action_Save',
+				Values: { Notify: true, DontTerminateEdit: false, DontSaveIfUnmodified: false },
+			}), collaboraOrigin)
+		})
 	})
 
 	cy.waitForPostMessage('Action_Save_Resp', { success: true })
