@@ -12,6 +12,7 @@ namespace OCA\Richdocuments\Middleware;
 use OCA\Richdocuments\AppInfo\Application;
 use OCA\Richdocuments\Controller\Attribute\RestrictToWopiServer;
 use OCA\Richdocuments\Controller\WopiController;
+use OCA\Richdocuments\Db\Wopi;
 use OCA\Richdocuments\Db\WopiMapper;
 use OCA\Richdocuments\Exceptions\ExpiredTokenException;
 use OCA\Richdocuments\Exceptions\UnknownTokenException;
@@ -33,6 +34,8 @@ use ReflectionMethod;
 use Symfony\Component\HttpFoundation\IpUtils;
 
 class WOPIMiddleware extends Middleware {
+	private ?Wopi $validatedWopi = null;
+
 	/**
 	 * The settings endpoints address a settings path instead of a file, so they are
 	 * exempt from the file bound checks below. Any new settings endpoint has to be
@@ -56,6 +59,7 @@ class WOPIMiddleware extends Middleware {
 	#[\Override]
 	public function beforeController($controller, $methodName): void {
 		parent::beforeController($controller, $methodName);
+		$this->validatedWopi = null;
 
 		// Check controllers that are only supposed to be called by Collabora directly
 		$reflectionClass = new ReflectionClass($controller);
@@ -143,7 +147,19 @@ class WOPIMiddleware extends Middleware {
 			throw new NotPermittedException();
 		}
 
+		$this->validatedWopi = $wopi;
 		$this->isWOPIRequest = true;
+	}
+
+	/**
+	 * The WOPI session of the current request, if the request passed all checks
+	 * of this middleware with the given access token.
+	 */
+	public function getValidatedWopi(
+		#[\SensitiveParameter]
+		string $accessToken,
+	): ?Wopi {
+		return $this->validatedWopi?->getToken() === $accessToken ? $this->validatedWopi : null;
 	}
 
 	#[\Override]
