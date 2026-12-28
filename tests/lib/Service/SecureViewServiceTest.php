@@ -52,14 +52,14 @@ class SecureViewServiceTest extends TestCase {
 
 		$this->targetParent = $this->createMock(Folder::class);
 		$this->targetParent->method('getPermissions')->willReturn(Constants::PERMISSION_ALL);
-		$this->targetParent->method('getStorage')->willReturn($this->createMock(IStorage::class));
+		$this->targetParent->method('getStorage')->willReturn($this->createStub(IStorage::class));
 	}
 
 	private function file(int $id): File&MockObject {
 		$file = $this->createMock(File::class);
 		$file->method('getId')->willReturn($id);
 		$file->method('getMimetype')->willReturn('application/vnd.oasis.opendocument.text');
-		$file->method('getStorage')->willReturn($this->createMock(IStorage::class));
+		$file->method('getStorage')->willReturn($this->createStub(IStorage::class));
 		return $file;
 	}
 

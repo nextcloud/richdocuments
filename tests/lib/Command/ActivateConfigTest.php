@@ -33,7 +33,7 @@ class ActivateConfigTest extends TestCase {
 		$this->commandTester = new CommandTester(new ActivateConfig(
 			$this->appConfig,
 			$this->connectivityService,
-			$this->createMock(CapabilitiesService::class),
+			$this->createStub(CapabilitiesService::class),
 			$this->auditService,
 		));
 	}

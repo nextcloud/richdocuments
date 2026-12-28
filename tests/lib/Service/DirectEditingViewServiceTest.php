@@ -48,7 +48,7 @@ class DirectEditingViewServiceTest extends TestCase {
 		$rootFolder->method('getUserFolder')->with(self::USER_ID)->willReturn($userFolder);
 
 		$templateManager = $this->createMock(TemplateManager::class);
-		$templateManager->method('getTemplateSource')->with(self::FILE_ID)->willReturn($this->createMock(File::class));
+		$templateManager->method('getTemplateSource')->with(self::FILE_ID)->willReturn($this->createStub(File::class));
 
 		$federationService = $this->createMock(FederationService::class);
 		$federationService->method('getRemoteRedirectURL')->willReturn(null);
@@ -68,12 +68,12 @@ class DirectEditingViewServiceTest extends TestCase {
 			$tokenManager,
 			$templateManager,
 			$federationService,
-			$this->createMock(InitialStateService::class),
-			$this->createMock(Capabilities::class),
-			$this->createMock(IConfig::class),
-			$this->createMock(AppConfig::class),
-			$this->createMock(IEventDispatcher::class),
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(InitialStateService::class),
+			$this->createStub(Capabilities::class),
+			$this->createStub(IConfig::class),
+			$this->createStub(AppConfig::class),
+			$this->createStub(IEventDispatcher::class),
+			$this->createStub(LoggerInterface::class),
 		);
 
 		$service->render($file, self::USER_ID);

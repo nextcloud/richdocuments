@@ -33,7 +33,7 @@ class TemplateManagerTest extends TestCase {
 	/** @dataProvider templateFolderSettings */
 	public function testGetUserTemplateDir(string $richdocumentsPath, string $serverPath, string $expectedPath): void {
 		$config = $this->createMock(IConfig::class);
-		$config->method('getUserValue')->willReturnMap([
+		$config->expects($this->atLeastOnce())->method('getUserValue')->willReturnMap([
 			['alice', 'richdocuments', 'templateFolder', '', $richdocumentsPath],
 			['alice', 'core', 'templateDirectory', '', $serverPath],
 		]);
@@ -46,12 +46,12 @@ class TemplateManagerTest extends TestCase {
 		$manager = new TemplateManager(
 			'alice',
 			$config,
-			$this->createMock(IAppData::class),
-			$this->createMock(IURLGenerator::class),
+			$this->createStub(IAppData::class),
+			$this->createStub(IURLGenerator::class),
 			$rootFolder,
-			$this->createMock(IL10N::class),
-			$this->createMock(IDBConnection::class),
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(IL10N::class),
+			$this->createStub(IDBConnection::class),
+			$this->createStub(LoggerInterface::class),
 		);
 
 		self::assertSame($templateDir, $manager->getUserTemplateDir());
@@ -75,13 +75,13 @@ class TemplateManagerTest extends TestCase {
 	public function testIsSupportedTemplateSource(string $extension, bool $expected): void {
 		$manager = new TemplateManager(
 			'alice',
-			$this->createMock(IConfig::class),
-			$this->createMock(IAppData::class),
-			$this->createMock(IURLGenerator::class),
-			$this->createMock(IRootFolder::class),
-			$this->createMock(IL10N::class),
-			$this->createMock(IDBConnection::class),
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(IConfig::class),
+			$this->createStub(IAppData::class),
+			$this->createStub(IURLGenerator::class),
+			$this->createStub(IRootFolder::class),
+			$this->createStub(IL10N::class),
+			$this->createStub(IDBConnection::class),
+			$this->createStub(LoggerInterface::class),
 		);
 
 		self::assertSame($expected, $manager->isSupportedTemplateSource($extension));

@@ -23,8 +23,8 @@ class UserScopeServiceTest extends TestCase {
 		parent::setUp();
 		$this->activityManager = $this->createMock(IActivityManager::class);
 		$this->service = new UserScopeService(
-			$this->createMock(IUserSession::class),
-			$this->createMock(IUserManager::class),
+			$this->createStub(IUserSession::class),
+			$this->createStub(IUserManager::class),
 			$this->activityManager,
 		);
 	}

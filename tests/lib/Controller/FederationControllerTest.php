@@ -45,9 +45,9 @@ class FederationControllerTest extends TestCase {
 
 		$this->controller = new FederationController(
 			'richdocuments',
-			$this->createMock(IRequest::class),
-			$this->createMock(IConfig::class),
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(IRequest::class),
+			$this->createStub(IConfig::class),
+			$this->createStub(LoggerInterface::class),
 			$this->wopiMapper,
 			$this->userManager,
 			$this->urlGenerator,

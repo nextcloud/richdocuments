@@ -70,16 +70,16 @@ class TokenManagerTest extends TestCase {
 	private function makeTokenManager(WopiMapper $wopiMapper): TokenManager {
 		return new TokenManager(
 			$this->rootFolder,
-			$this->createMock(IManager::class),
-			$this->createMock(IURLGenerator::class),
-			$this->createMock(Parser::class),
+			$this->createStub(IManager::class),
+			$this->createStub(IURLGenerator::class),
+			$this->createStub(Parser::class),
 			null,
 			$wopiMapper,
 			$this->l10n,
 			$this->helper,
 			$this->permissionManager,
-			$this->createMock(IEventDispatcher::class),
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(IEventDispatcher::class),
+			$this->createStub(LoggerInterface::class),
 		);
 	}
 
@@ -155,11 +155,11 @@ class TokenManagerTest extends TestCase {
 		$random->method('generate')->willReturn('token');
 		$wopiMapper = $this->getMockBuilder(WopiMapper::class)
 			->setConstructorArgs([
-				$this->createMock(IDBConnection::class),
+				$this->createStub(IDBConnection::class),
 				$random,
-				$this->createMock(LoggerInterface::class),
-				$this->createMock(ITimeFactory::class),
-				$this->createMock(AppConfig::class),
+				$this->createStub(LoggerInterface::class),
+				$this->createStub(ITimeFactory::class),
+				$this->createStub(AppConfig::class),
 			])
 			->onlyMethods(['insert'])
 			->getMock();

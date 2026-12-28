@@ -45,8 +45,8 @@ class FontServiceTest extends TestCase {
 		$this->service = new FontService(
 			$appData,
 			$cacheFactory,
-			$this->createMock(IURLGenerator::class),
-			$this->createMock(IConfig::class),
+			$this->createStub(IURLGenerator::class),
+			$this->createStub(IConfig::class),
 		);
 	}
 

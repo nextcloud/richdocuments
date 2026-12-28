@@ -47,20 +47,20 @@ class OCSControllerTest extends TestCase {
 
 		$this->controller = new OCSController(
 			'richdocuments',
-			$this->createMock(IRequest::class),
-			$this->createMock(IRootFolder::class),
-			$this->createMock(IClientService::class),
+			$this->createStub(IRequest::class),
+			$this->createStub(IRootFolder::class),
+			$this->createStub(IClientService::class),
 			null,
 			$this->directMapper,
 			$this->urlGenerator,
-			$this->createMock(TemplateManager::class),
-			$this->createMock(TokenManager::class),
+			$this->createStub(TemplateManager::class),
+			$this->createStub(TokenManager::class),
 			$this->shareManager,
 			$this->federationService,
-			$this->createMock(IDirectEditingManager::class),
-			$this->createMock(OfficeDirectEditor::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(AuditService::class),
+			$this->createStub(IDirectEditingManager::class),
+			$this->createStub(OfficeDirectEditor::class),
+			$this->createStub(LoggerInterface::class),
+			$this->createStub(AuditService::class),
 		);
 	}
 

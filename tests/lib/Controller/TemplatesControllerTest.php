@@ -46,10 +46,10 @@ class TemplatesControllerTest extends TestCase {
 			$this->request,
 			$this->l10n,
 			$this->manager,
-			$this->createMock(IPreview::class),
+			$this->createStub(IPreview::class),
 			$this->mimeTypeDetector,
 			$this->logger,
-			$this->createMock(AuditService::class),
+			$this->createStub(AuditService::class),
 		);
 	}
 
