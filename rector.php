@@ -50,6 +50,10 @@ return RectorConfig::configure()
 		\Rector\CodeQuality\Rector\Identical\SimplifyBoolIdenticalTrueRector::class,
 	])
 	->withTypeCoverageLevel(0)
+	->withRules([
+		\Rector\PHPUnit\CodeQuality\Rector\Class_\NarrowUnusedSetUpDefinedPropertyRector::class,
+		\Rector\PHPUnit\CodeQuality\Rector\ClassMethod\BareCreateMockAssignToDirectUseRector::class,
+	])
 	->withSets([
 		// NextcloudSets::NEXTCLOUD_30,
 	])
