@@ -259,6 +259,52 @@ class SlideDeckServiceTest extends TestCase {
 		$this->assertCount(2, $commands['SlideCommands']);
 	}
 
+	public function testWatermarkAddsAiNoteSlideAtTheNextPosition(): void {
+		$json = json_encode([
+			['layout' => 0, 'title' => 'T', 'subtitle' => 'S'],
+			['layout' => 1, 'title' => 'Agenda', 'content' => 'Items'],
+		]);
+
+		[, $commands] = $this->parseModelJSON->invoke($this->service, $json, true);
+
+		$inserts = array_column(
+			array_merge(...array_map('array_values', $commands['SlideCommands'])),
+			'InsertText'
+		);
+		$this->assertContains('Generated using Artificial Intelligence', $inserts);
+		$this->assertContains(['JumpToSlide' => 2], $commands['SlideCommands']);
+	}
+
+	public function testEmptyContentStringFallsBackToSubtitle(): void {
+		// A content slide with an empty content string gets the same subtitle
+		// recovery a demoted title slide already had.
+		$json = json_encode([
+			['layout' => 0, 'title' => 'T', 'subtitle' => 'S'],
+			['layout' => 1, 'title' => 'X', 'content' => '', 'subtitle' => 'Recovered'],
+		]);
+
+		[, $commands] = $this->parse($json);
+
+		$inserts = array_column(
+			array_merge(...array_map('array_values', $commands['SlideCommands'])),
+			'InsertText'
+		);
+		$this->assertContains('Recovered', $inserts);
+	}
+
+	public function testJsonExtractionCoversWrapperAndSurroundingText(): void {
+		$inner = json_encode([
+			['layout' => 0, 'title' => 'T', 'subtitle' => 'S'],
+		]);
+		// Chatter around the output plus a {"slides": [...]} wrapper: the
+		// bracket span still yields the bare array.
+		$wrapped = 'Sure, here is the deck: {"slides": ' . $inner . '} — hope this helps!';
+
+		[, $commands] = $this->parse($wrapped);
+
+		$this->assertCount(2, $commands['SlideCommands']);
+	}
+
 	public function testNonArrayOutputThrowsJsonException(): void {
 		$this->expectException(\JsonException::class);
 		$this->parse('"just a string"');
@@ -302,15 +348,11 @@ class SlideDeckServiceTest extends TestCase {
 		$this->assertCount(2, $commands['SlideCommands']);
 	}
 
-	public function testStyleOnlyEntryWithoutLayoutSetsStyleAndSkips(): void {
-		$json = json_encode([
-			['presentationStyle' => 'triangle'],
-		]);
-
-		[$style, $commands] = $this->parse($json);
-
-		$this->assertSame('triangle', $style);
-		$this->assertEmpty($commands['SlideCommands']);
+	public function testStyleOnlyEntryWithoutAnyUsableSlideThrows(): void {
+		// Without a single usable slide the task must fail, so the provider's
+		// retry gets a second attempt instead of shipping template placeholders.
+		$this->expectException(\JsonException::class);
+		$this->parse(json_encode([['presentationStyle' => 'triangle']]));
 	}
 
 	public function testEmptyOrUnknownPresentationStyleKeepsDefault(): void {

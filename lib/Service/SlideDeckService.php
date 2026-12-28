@@ -58,7 +58,7 @@ Output only the JSON array:
 			"Bullet point four"
 		]
 	},
-	{ "presentationStyle": "" },
+	{ "presentationStyle": "" }
 ]
 ```
 
@@ -107,8 +107,11 @@ EOF;
 	 * JSON that Collabora expects
 	 */
 	private function parseModelJSON(string $jsonString, bool $includeWatermark = true): array {
-		$jsonString = preg_replace('/^\s*```(?:json)?\s*|\s*```\s*$/i', '', $jsonString) ?? $jsonString;
-		$jsonString = trim($jsonString, "` \n\r\t\v\0");
+		// Take everything from the first [ to the last ] — covers markdown
+		// fences, chatter around the JSON and a {"slides": [...]} wrapper.
+		if (preg_match('/\[.*\]/s', $jsonString, $matches) === 1) {
+			$jsonString = $matches[0];
+		}
 		$modelJSON = json_decode(
 			$jsonString,
 			associative: true,
@@ -150,30 +153,29 @@ EOF;
 			$subtitle = is_string($slideJSON['subtitle'] ?? null) ? $slideJSON['subtitle'] : '';
 
 			$content = $slideJSON['content'] ?? null;
-			if (!is_string($content) && !is_array($content)) {
-				$content = $subtitle;
-			}
 			if (is_array($content)) {
 				$content = array_values(array_filter(array_map(
 					fn ($item) => is_string($item) ? $item : (is_scalar($item) ? (string)$item : null),
 					$content
 				), fn ($item) => $item !== null && $item !== ''));
-				if ($content === []) {
-					$content = $subtitle;
-				}
 			}
 
 			if ($slideLayout === LayoutType::Title && $subtitle === '' && is_string($content)) {
 				$subtitle = $content;
 			}
 
+			// One fallback for every unusable content — missing, wrong type,
+			// empty string or empty array — on title and content slides alike.
+			if ((!is_string($content) && !is_array($content))
+				|| (is_string($content) && $content === '')
+				|| (is_array($content) && $content === [])) {
+				$content = $subtitle;
+			}
+
 			// A title slide edits the cover in place; a later one would
 			// overwrite the current slide, so render it as a section slide.
 			if ($slideLayout === LayoutType::Title && $position > 0) {
 				$slideLayout = LayoutType::TitleContent;
-				if ((is_string($content) && $content === '') || (is_array($content) && $content === [])) {
-					$content = $subtitle;
-				}
 			}
 			// The cover slot is reserved for a title slide; a content slide
 			// at index 0 would write its body into the cover's subtitle box.
@@ -198,6 +200,12 @@ EOF;
 
 			$presentation->addSlide($slide);
 			$position++;
+		}
+
+		// Every entry skipped: fail the task so the provider's retry gets a
+		// second attempt instead of shipping template placeholder text.
+		if ($position === 0) {
+			throw new \JsonException('No usable slide in model output');
 		}
 
 		if ($includeWatermark) {
