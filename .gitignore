@@ -24,4 +24,3 @@ blob-report/
 ## Local dev environment
 .playwright-mcp/
 cypress/downloads/
-tests/.phpunit.result.cache

@@ -69,7 +69,7 @@ EOF;
 			} else {
 				$csvContent = rtrim($csvContent, "\r\n");
 			}
-			$csvContent .= "\n" . $aiNote . "\n";
+			$csvContent .= "\n\n" . $aiNote . "\n";
 		}
 		$csvStream = $this->stringToStream($csvContent);
 

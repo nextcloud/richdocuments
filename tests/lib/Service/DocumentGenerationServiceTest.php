@@ -75,7 +75,7 @@ class DocumentGenerationServiceTest extends TestCase {
 				$this->callback(function ($stream): bool {
 					return str_ends_with(
 						stream_get_contents($stream),
-						"Pens;10\n\"This document was generated using Artificial Intelligence\"\n"
+						"Pens;10\n\n\"This document was generated using Artificial Intelligence\"\n"
 					);
 				}),
 				'xlsx',
@@ -97,7 +97,7 @@ class DocumentGenerationServiceTest extends TestCase {
 				$this->callback(function ($stream): bool {
 					return str_ends_with(
 						stream_get_contents($stream),
-						"Pens;\"Black ink\"\n\"This document was generated using Artificial Intelligence\"\n"
+						"Pens;\"Black ink\"\n\n\"This document was generated using Artificial Intelligence\"\n"
 					);
 				}),
 				'xlsx',
@@ -119,7 +119,7 @@ class DocumentGenerationServiceTest extends TestCase {
 				$this->callback(function ($stream): bool {
 					return str_ends_with(
 						stream_get_contents($stream),
-						"Pens; \"Black ink\"\n\"This document was generated using Artificial Intelligence\"\n"
+						"Pens; \"Black ink\"\n\n\"This document was generated using Artificial Intelligence\"\n"
 					);
 				}),
 				'xlsx',
@@ -132,7 +132,7 @@ class DocumentGenerationServiceTest extends TestCase {
 	public function testSpreadsheetWatermarkAfterLiteralQuoteInUnquotedField(): void {
 		// A literal quote mid-field (e.g. an inch mark) is not a field start;
 		// no closing quote may be added or the last value is corrupted.
-		$this->mockTaskOutput("Item;Qty\n\"12\"\" ruler\";10\nPens;5");
+		$this->mockTaskOutput("Item;Qty\n\"12\"\" ruler\";10\nPens;12\" ruler");
 
 		$this->remoteService->expects($this->once())
 			->method('convertTo')
@@ -141,7 +141,7 @@ class DocumentGenerationServiceTest extends TestCase {
 				$this->callback(function ($stream): bool {
 					return str_ends_with(
 						stream_get_contents($stream),
-						"Pens;5\n\"This document was generated using Artificial Intelligence\"\n"
+						"Pens;12\" ruler\n\n\"This document was generated using Artificial Intelligence\"\n"
 					);
 				}),
 				'xlsx',
@@ -176,11 +176,11 @@ class DocumentGenerationServiceTest extends TestCase {
 			->method('convertTo')
 			->with(
 				'document.csv',
-				$this->callback(fn ($stream): bool => str_contains(stream_get_contents($stream), 'Artificial Intelligence')),
+				$this->callback(fn ($stream): bool => !str_contains(stream_get_contents($stream), 'Artificial Intelligence')),
 				'xlsx',
 				$this->anything(),
 			);
 
-		$provider->process('user', ['text' => 'Office equipment list'], fn (float $progress) => true, true);
+		$provider->process('user', ['text' => 'Office equipment list'], fn (float $progress) => true, false);
 	}
 }
