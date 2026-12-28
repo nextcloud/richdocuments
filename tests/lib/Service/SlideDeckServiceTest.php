@@ -305,6 +305,60 @@ class SlideDeckServiceTest extends TestCase {
 		$this->assertCount(2, $commands['SlideCommands']);
 	}
 
+	public function testWrapperObjectWithMetadataArraysUnwrapsSlides(): void {
+		// A {"slides": [...], "sources": [...]} wrapper: the sources array
+		// must not bleed into the extracted slide list.
+		$json = '{"slides":[{"layout":0,"title":"Roadmap","subtitle":"S"}],"sources":["Planning notes"]}';
+
+		[, $commands] = $this->parse($json);
+
+		$inserts = array_column(
+			array_merge(...array_map('array_values', $commands['SlideCommands'])),
+			'InsertText'
+		);
+		$this->assertContains('Roadmap', $inserts);
+	}
+
+	public function testBracketedProseBeforeArrayIsIgnored(): void {
+		$inner = json_encode([['layout' => 0, 'title' => 'T', 'subtitle' => 'S']]);
+		// [draft] is not valid JSON, the scan moves past it; [10] is valid
+		// JSON but carries no object entries, so it cannot win either.
+		$wrapped = 'Notes [draft], score [10] — here is the deck: ' . $inner;
+
+		[, $commands] = $this->parse($wrapped);
+
+		$this->assertCount(2, $commands['SlideCommands']);
+	}
+
+	public function testBracketsInsideStringsDoNotEndTheSpan(): void {
+		$json = json_encode([
+			['layout' => 0, 'title' => 'T', 'subtitle' => 'S'],
+			['layout' => 1, 'title' => 'X', 'content' => 'See [1] and ]broken[ refs'],
+		]);
+
+		[, $commands] = $this->parse($json);
+
+		$inserts = array_column(
+			array_merge(...array_map('array_values', $commands['SlideCommands'])),
+			'InsertText'
+		);
+		$this->assertContains('See [1] and ]broken[ refs', $inserts);
+	}
+
+	public function testObjectKeyedBySlideNumberStillParses(): void {
+		// Legacy tolerance: some models index slides by position instead of
+		// returning a bare array.
+		$json = '{"0":{"layout":0,"title":"Cover","subtitle":"S"},"1":{"layout":1,"title":"Body","content":"X"}}';
+
+		[, $commands] = $this->parse($json);
+
+		$inserts = array_column(
+			array_merge(...array_map('array_values', $commands['SlideCommands'])),
+			'InsertText'
+		);
+		$this->assertContains('Cover', $inserts);
+	}
+
 	public function testNonArrayOutputThrowsJsonException(): void {
 		$this->expectException(\JsonException::class);
 		$this->parse('"just a string"');

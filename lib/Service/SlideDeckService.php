@@ -103,22 +103,77 @@ EOF;
 	}
 
 	/**
+	 * Finds the first balanced [ ] span that decodes to a list with at
+	 * least one object entry. Bracket matching is string-aware so bullet
+	 * arrays and quoted brackets inside the slides do not end the span
+	 * early, and noise like "[10]" in surrounding prose is skipped because
+	 * it carries no object entries.
+	 */
+	private function extractArraySpan(string $input): ?array {
+		$length = strlen($input);
+		$start = strpos($input, '[');
+		while ($start !== false) {
+			$depth = 0;
+			$inString = false;
+			$escaped = false;
+			for ($i = $start; $i < $length; $i++) {
+				$ch = $input[$i];
+				if ($inString) {
+					if ($escaped) {
+						$escaped = false;
+					} elseif ($ch === '\\') {
+						$escaped = true;
+					} elseif ($ch === '"') {
+						$inString = false;
+					}
+					continue;
+				}
+				if ($ch === '"') {
+					$inString = true;
+				} elseif ($ch === '[' || $ch === '{') {
+					$depth++;
+				} elseif ($ch === ']' || $ch === '}') {
+					$depth--;
+					if ($depth === 0) {
+						try {
+							$decoded = json_decode(substr($input, $start, $i - $start + 1), associative: true, flags: JSON_THROW_ON_ERROR);
+						} catch (\JsonException) {
+							break;
+						}
+						if (is_array($decoded) && array_filter($decoded, 'is_array') !== []) {
+							return $decoded;
+						}
+						break;
+					}
+				}
+			}
+			$start = strpos($input, '[', $start + 1);
+		}
+		return null;
+	}
+
+	/**
 	 * Parses the JSON output from the LLM into
 	 * JSON that Collabora expects
 	 */
 	private function parseModelJSON(string $jsonString, bool $includeWatermark = true): array {
-		// Take everything from the first [ to the last ] — covers markdown
-		// fences, chatter around the JSON and a {"slides": [...]} wrapper.
-		if (preg_match('/\[.*\]/s', $jsonString, $matches) === 1) {
-			$jsonString = $matches[0];
+		// Well-behaved output is pure JSON: a bare array of slides, an object
+		// keyed by slide number, or a {"slides": [...]} wrapper. Chatty output
+		// (markdown fences, surrounding prose) needs the array carved out.
+		$modelJSON = null;
+		try {
+			$decoded = json_decode($jsonString, associative: true, flags: JSON_THROW_ON_ERROR);
+			if (is_array($decoded)) {
+				$modelJSON = is_array($decoded['slides'] ?? null) ? $decoded['slides'] : $decoded;
+			}
+		} catch (\JsonException) {
 		}
-		$modelJSON = json_decode(
-			$jsonString,
-			associative: true,
-			flags: JSON_THROW_ON_ERROR
-		);
-		if (!is_array($modelJSON)) {
-			throw new \JsonException('Expected a JSON array of slide objects');
+
+		if ($modelJSON === null) {
+			$modelJSON = $this->extractArraySpan($jsonString);
+		}
+		if ($modelJSON === null) {
+			throw new \JsonException('No JSON array of slide objects found in model output');
 		}
 
 		$layoutTypes = array_column(LayoutType::cases(), 'value');
