@@ -35,72 +35,7 @@ class OfficeTest extends TestCase {
 		$this->appConfig = $this->createMock(AppConfig::class);
 		$this->capabilities = $this->createMock(Capabilities::class);
 		$this->capabilities->method('getCapabilities')->willReturn(['richdocuments' => []]);
-		$this->markerCache = new class implements IMemcache {
-			private array $data = [];
-
-			public function get($key) {
-				return $this->data[$key] ?? null;
-			}
-
-			public function set($key, $value, $ttl = 0) {
-				$this->data[$key] = $value;
-				return true;
-			}
-
-			public function hasKey($key) {
-				return isset($this->data[$key]);
-			}
-
-			public function remove($key) {
-				unset($this->data[$key]);
-				return true;
-			}
-
-			public function clear($prefix = '') {
-				$this->data = [];
-				return true;
-			}
-
-			public function add($key, $value, $ttl = 0) {
-				if (isset($this->data[$key])) {
-					return false;
-				}
-				$this->data[$key] = $value;
-				return true;
-			}
-
-			public function inc($key, $step = 1) {
-				return $this->data[$key] = ($this->data[$key] ?? 0) + $step;
-			}
-
-			public function dec($key, $step = 1) {
-				return $this->data[$key] = ($this->data[$key] ?? 0) - $step;
-			}
-
-			public function cas($key, $old, $new) {
-				if (($this->data[$key] ?? null) === $old) {
-					$this->data[$key] = $new;
-					return true;
-				}
-				return false;
-			}
-
-			public function cad($key, $old) {
-				if (($this->data[$key] ?? null) === $old) {
-					unset($this->data[$key]);
-					return true;
-				}
-				return false;
-			}
-
-			public function ncad(string $key, mixed $old): bool {
-				return $this->cad($key, $old);
-			}
-
-			public static function isAvailable(): bool {
-				return true;
-			}
-		};
+		$this->markerCache = new \OC\Memcache\ArrayCache();
 		$this->cacheFactory = $this->createMock(ICacheFactory::class);
 		$this->cacheFactory->method('createDistributed')->willReturn($this->markerCache);
 
@@ -226,8 +161,6 @@ class OfficeTest extends TestCase {
 		$file->method('getSize')->willReturn(1024);
 		$file->method('getId')->willReturn(42);
 		$file->method('getEtag')->willReturn('etag1');
-		$this->markerCache->set('conversion-42-etag1', 'in-flight', 120);
-		$this->markerCache->remove('conversion-42-etag1');
 
 		$this->appConfig->method('getPreviewConversionMaxFileSize')->willReturn(100 * 1024 * 1024);
 		$png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
