@@ -32,6 +32,7 @@ class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
 	private $request;
 	private $discoveryService;
 	private $proofKeyService;
+	private $wopiMapper;
 	private WOPIMiddleware $middleware;
 
 	public function setUp(): void {
@@ -40,13 +41,14 @@ class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->discoveryService = $this->createMock(DiscoveryService::class);
 		$this->proofKeyService = $this->createMock(ProofKeyService::class);
+		$this->wopiMapper = $this->createMock(WopiMapper::class);
 
 		$this->middleware = new WOPIMiddleware(
 			$this->config,
 			$this->createStub(IURLGenerator::class),
 			$this->request,
 			$this->discoveryService,
-			$this->createStub(WopiMapper::class),
+			$this->wopiMapper,
 			$this->createStub(LoggerInterface::class),
 			$this->proofKeyService,
 		);
