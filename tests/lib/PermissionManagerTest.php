@@ -70,13 +70,12 @@ class PermissionManagerTest extends TestCase {
 
 	/** @dataProvider dataGroupMatchGroups */
 	public function testEditGroups($editGroups, $userGroups, $result): void {
-		$userMock = $this->createMock(IUser::class);
 		$this->appConfig->expects($this->any())
 			->method('getEditGroups')
 			->willReturn($editGroups);
 		$this->userManager->expects($this->any())
 			->method('get')
-			->willReturn($userMock);
+			->willReturn($this->createMock(IUser::class));
 		$this->groupManager->expects($this->any())
 			->method('getUserGroupIds')
 			->willReturn($userGroups);
@@ -86,13 +85,12 @@ class PermissionManagerTest extends TestCase {
 
 	/** @dataProvider dataGroupMatchGroups */
 	public function testUseGroups($editGroups, $userGroups, $result): void {
-		$userMock = $this->createMock(IUser::class);
 		$this->appConfig->expects($this->any())
 			->method('getUseGroups')
 			->willReturn($editGroups);
 		$this->userManager->expects($this->any())
 			->method('get')
-			->willReturn($userMock);
+			->willReturn($this->createMock(IUser::class));
 		$this->groupManager->expects($this->any())
 			->method('getUserGroupIds')
 			->willReturn($userGroups);
@@ -102,7 +100,6 @@ class PermissionManagerTest extends TestCase {
 
 	/** @dataProvider dataGroupMatchGroups */
 	public function testFeatureLock($editGroups, $userGroups, $result): void {
-		$userMock = $this->createMock(IUser::class);
 		$this->appConfig->expects($this->any())
 			->method('getEditGroups')
 			->willReturn($editGroups);
@@ -111,7 +108,7 @@ class PermissionManagerTest extends TestCase {
 			->willReturn(true);
 		$this->userManager->expects($this->any())
 			->method('get')
-			->willReturn($userMock);
+			->willReturn($this->createMock(IUser::class));
 		$this->groupManager->expects($this->any())
 			->method('getUserGroupIds')
 			->willReturn($userGroups);
