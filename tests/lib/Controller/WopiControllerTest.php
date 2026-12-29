@@ -50,6 +50,7 @@ use OCP\IUserSession;
 use OCP\Share\IManager as IShareManager;
 use OCP\Share\IShare;
 use OCP\SystemTag\ISystemTagObjectMapper;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -151,7 +152,7 @@ class WopiControllerTest extends TestCase {
 	/**
 	 * Registers the token that {@see WopiMapper::getWopiForToken()} will resolve.
 	 */
-	private function givenToken(int $tokenType, ?string $editorUid, bool $isAdmin = false, bool $userExists = true, bool $canWrite = false, ?string $guestDisplayname = null, bool $hideDownload = false, ?string $share = null): void {
+	private function givenToken(int $tokenType, ?string $editorUid, bool $isAdmin = false, bool $userExists = true, bool $canWrite = false, ?string $guestDisplayname = null, bool $hideDownload = false): void {
 		$wopi = new Wopi();
 		$wopi->setToken('token');
 		$wopi->setTokenType($tokenType);
@@ -163,7 +164,6 @@ class WopiControllerTest extends TestCase {
 		$wopi->setGuestDisplayname($guestDisplayname);
 		$wopi->setHideDownload($hideDownload);
 		$wopi->setServerHost('https://localhost/');
-		$wopi->setShare($share);
 
 		$this->wopiMapper->method('getWopiForToken')->willReturn($wopi);
 		$this->groupManager->method('isAdmin')->willReturn($isAdmin);
@@ -866,21 +866,22 @@ class WopiControllerTest extends TestCase {
 
 	public static function linkAccessSupportProvider(): array {
 		return [
-			'user on a presentation' => [Wopi::TOKEN_TYPE_USER, 'alice', true, 'application/vnd.oasis.opendocument.presentation', true],
-			'user on a text document' => [Wopi::TOKEN_TYPE_USER, 'alice', true, 'application/vnd.oasis.opendocument.text', false],
-			'server without slide import' => [Wopi::TOKEN_TYPE_USER, 'alice', false, 'application/vnd.oasis.opendocument.presentation', false],
-			'guest' => [Wopi::TOKEN_TYPE_GUEST, null, true, 'application/vnd.oasis.opendocument.presentation', false],
+			'presentation' => [true, true, 'application/vnd.oasis.opendocument.presentation', true],
+			'text document' => [true, true, 'application/vnd.oasis.opendocument.text', false],
+			'server without slide import' => [true, false, 'application/vnd.oasis.opendocument.presentation', false],
+			'session that cannot resolve links' => [false, true, 'application/vnd.oasis.opendocument.presentation', false],
 		];
 	}
 
 	/**
-	 * A presentation of a logged in user offers link access when the server imports slides.
-	 *
-	 * @dataProvider linkAccessSupportProvider
+	 * A presentation offers link access when the session can resolve links and the server
+	 * imports slides.
 	 */
-	public function testCheckFileInfoOffersLinkAccessForUsersOnPresentations(int $tokenType, ?string $editorUid, bool $slideImport, string $mimeType, bool $expected): void {
-		$this->givenToken($tokenType, $editorUid, userExists: $editorUid !== null);
+	#[DataProvider('linkAccessSupportProvider')]
+	public function testCheckFileInfoOffersLinkAccessForPresentations(bool $canResolve, bool $slideImport, string $mimeType, bool $expected): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice');
 		$this->givenOpenFile($mimeType);
+		$this->remoteLinkService->method('canResolveRemoteLinks')->willReturn($canResolve);
 		$this->capabilitiesService->method('hasSlideImportSupport')->willReturn($slideImport);
 
 		$response = $this->makeController()->checkFileInfo('1_instanceid', 'token');
@@ -890,14 +891,12 @@ class WopiControllerTest extends TestCase {
 	}
 
 	/**
-	 * Sets the body of the linkaccess request and the URL it came to.
-	 */
-	/**
 	 * A linkaccess request, by default one that the WOPI proof or the allow list has verified
-	 * as coming from the Collabora Online server.
+	 * as coming from the Collabora Online server, in a session that can resolve links.
 	 */
-	private function givenLinkAccessRequest(?array $persistentLinks, ?string $persistentLink = null, bool $trusted = true): void {
+	private function givenLinkAccessRequest(?array $persistentLinks, ?string $persistentLink = null, bool $trusted = true, bool $canResolve = true): void {
 		$this->wopiMiddleware->method('isTrustedWopiServer')->willReturn($trusted);
+		$this->remoteLinkService->method('canResolveRemoteLinks')->willReturn($canResolve);
 		$this->request->method('getParam')->willReturnMap([
 			['PersistentLinks', null, $persistentLinks],
 			['PersistentLink', null, $persistentLink],
@@ -949,36 +948,12 @@ class WopiControllerTest extends TestCase {
 	}
 
 	/**
-	 * A logged in user who opened the document through a share link gets the file from the
-	 * share, so the links are not looked up in the files of that user.
+	 * A session that cannot resolve links gets every link denied.
 	 */
-	public function testLinkAccessDeniesEveryLinkForAUserOnAShareLink(): void {
-		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice', share: 'sharetoken');
-		$file = $this->givenOpenFile();
-		$share = $this->createMock(IShare::class);
-		$share->method('getNode')->willReturn($file);
-		$this->shareManager->method('getShareByToken')->with('sharetoken')->willReturn($share);
-		$this->givenLinkAccessRequest(['https://localhost/index.php/f/2']);
-		$denied = [['PersistentLink' => 'https://localhost/index.php/f/2', 'Status' => 403]];
-		$this->remoteLinkService->expects($this->never())->method('resolveLinks');
-		$this->remoteLinkService->expects($this->once())
-			->method('denyLinks')
-			->with(['https://localhost/index.php/f/2'])
-			->willReturn($denied);
-
-		$response = $this->makeController()->linkAccess('1_instanceid', 'token');
-
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame(['Links' => $denied], $response->getData());
-	}
-
-	/**
-	 * A session without a logged in user cannot resolve files, so every link is denied.
-	 */
-	public function testLinkAccessDeniesEveryLinkForAGuestSession(): void {
-		$this->givenToken(Wopi::TOKEN_TYPE_GUEST, null, userExists: false);
+	public function testLinkAccessDeniesEveryLinkForASessionThatCannotResolveLinks(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice');
 		$this->givenOpenFile();
-		$this->givenLinkAccessRequest(['https://localhost/index.php/f/2']);
+		$this->givenLinkAccessRequest(['https://localhost/index.php/f/2'], canResolve: false);
 		$denied = [['PersistentLink' => 'https://localhost/index.php/f/2', 'Status' => 403]];
 		$this->remoteLinkService->expects($this->never())->method('resolveLinks');
 		$this->remoteLinkService->expects($this->once())

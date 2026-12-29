@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace OCA\Richdocuments\Controller;
 
-use OCA\Richdocuments\Db\Wopi;
 use OCA\Richdocuments\Db\WopiMapper;
 use OCA\Richdocuments\Helper;
 use OCA\Richdocuments\Service\RemoteLinkService;
@@ -134,10 +133,9 @@ class RemoteLinkController extends Controller {
 	}
 
 	/**
-	 * Whether the token is one of the current user for the document named by the WOPISrc, so
-	 * that the entries only ever reach views of the user who asked for them. A token with a
-	 * share set belongs to a session that opened the document from a share link, where the
-	 * files of the user are not offered.
+	 * Whether the token can resolve remote links and is one of the current user for the
+	 * document named by the WOPISrc, so that the entries only ever reach views of the user who
+	 * asked for them.
 	 */
 	private function isOwnToken(#[\SensitiveParameter] string $accessToken, string $wopiSrc): bool {
 		try {
@@ -148,9 +146,8 @@ class RemoteLinkController extends Controller {
 			return false;
 		}
 
-		return $wopi->getTokenType() === Wopi::TOKEN_TYPE_USER
+		return $this->remoteLinkService->canResolveRemoteLinks($wopi, $wopi->getVersion())
 			&& (string)$wopi->getEditorUid() === $this->userId
-			&& empty($wopi->getShare())
 			&& (int)$wopi->getFileid() === (int)$fileId;
 	}
 

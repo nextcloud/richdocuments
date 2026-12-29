@@ -105,6 +105,34 @@ class RemoteLinkService {
 	}
 
 	/**
+	 * Whether the session can turn persistent links into files of its user.
+	 */
+	public function canResolveRemoteLinks(Wopi $wopi, string $version): bool {
+		// Links resolve through the files of a logged in user of this instance.
+		if ($wopi->getTokenType() !== Wopi::TOKEN_TYPE_USER || empty($wopi->getEditorUid())) {
+			return false;
+		}
+
+		// A share link session reaches the document through the share, not the user's files.
+		if (!empty($wopi->getShare())) {
+			return false;
+		}
+
+		// An old version of the document is never edited.
+		if ($version !== '0') {
+			return false;
+		}
+
+		// Collabora Online only uses remote links in a view that can change the document.
+		if (!$wopi->getCanwrite()) {
+			return false;
+		}
+
+		// Direct editing has no file picker.
+		return !$wopi->getDirect();
+	}
+
+	/**
 	 * The file with this id as the user sees it.
 	 *
 	 * @throws NotFoundException when the user has no file with this id

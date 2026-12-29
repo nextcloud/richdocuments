@@ -27,6 +27,7 @@ use OCP\Http\Client\IResponse;
 use OCP\IURLGenerator;
 use OCP\Share\IAttributes;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -152,6 +153,35 @@ class RemoteLinkServiceTest extends TestCase {
 		$this->assertTrue($this->service->isPresentation($this->makeFile(1)));
 		$this->assertTrue($this->service->isPresentation($this->makeFile(1, 'a.pptx', true, 'application/vnd.openxmlformats-officedocument.presentationml.presentation')));
 		$this->assertFalse($this->service->isPresentation($this->makeFile(1, 'a.odt', true, 'application/vnd.oasis.opendocument.text')));
+	}
+
+	public static function resolveRemoteLinksProvider(): array {
+		return [
+			'user who can write' => [[], '0', true],
+			'read only' => [['canwrite' => false], '0', false],
+			'guest' => [['tokenType' => Wopi::TOKEN_TYPE_GUEST, 'editorUid' => null], '0', false],
+			'federated user' => [['tokenType' => Wopi::TOKEN_TYPE_REMOTE_USER], '0', false],
+			'share link' => [['share' => 'share-token'], '0', false],
+			'old version' => [[], '3', false],
+			'direct editing' => [['direct' => true], '0', false],
+		];
+	}
+
+	/**
+	 * Only a logged in user of this instance who can change the current version of the document,
+	 * opened from their own files outside direct editing, resolves remote links.
+	 */
+	#[DataProvider('resolveRemoteLinksProvider')]
+	public function testCanResolveRemoteLinks(array $params, string $version, bool $expected): void {
+		$wopi = Wopi::fromParams(array_merge([
+			'tokenType' => Wopi::TOKEN_TYPE_USER,
+			'editorUid' => 'alice',
+			'share' => null,
+			'canwrite' => true,
+			'direct' => false,
+		], $params));
+
+		$this->assertSame($expected, $this->service->canResolveRemoteLinks($wopi, $version));
 	}
 
 	/**

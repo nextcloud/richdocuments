@@ -182,10 +182,8 @@ class WopiController extends Controller {
 		$userDisplayName = $user !== null && !$isPublic ? $user->getDisplayName() : $wopi->getGuestDisplayname();
 		$isSmartPickerEnabled = (bool)$wopi->getCanwrite() && !$isPublic && !$wopi->getDirect();
 		$isTaskProcessingEnabled = $isSmartPickerEnabled && $this->taskProcessingManager->isTaskProcessingEnabled();
-		// Remote links resolve files through the folder of a logged in user, so only a user
-		// session of the current version qualifies. Direct editing has no file picker. The mime
-		// type check keeps the linkaccess request away from every view of a text or sheet.
-		$supportsRemoteLinks = $this->canResolveRemoteLinks($wopi, $version)
+		// The mime type check keeps the linkaccess request away from every view of a text or sheet.
+		$supportsRemoteLinks = $this->remoteLinkService->canResolveRemoteLinks($wopi, $version)
 			&& $this->capabilitiesService->hasSlideImportSupport()
 			&& $this->remoteLinkService->isPresentation($file);
 
@@ -1202,7 +1200,7 @@ class WopiController extends Controller {
 			return new JSONResponse(['Links' => $this->remoteLinkService->denyLinks($persistentLinks)]);
 		}
 
-		if (!$this->canResolveRemoteLinks($wopi, $wopi->getVersion())) {
+		if (!$this->remoteLinkService->canResolveRemoteLinks($wopi, $wopi->getVersion())) {
 			return new JSONResponse(['Links' => $this->remoteLinkService->denyLinks($persistentLinks)]);
 		}
 
@@ -1214,21 +1212,6 @@ class WopiController extends Controller {
 		return new JSONResponse([
 			'Links' => $this->remoteLinkService->resolveLinks($wopi, $file, $persistentLinks, $base),
 		]);
-	}
-
-	/**
-	 * Whether the session can turn a persistent link into a file of its user: a logged in user
-	 * of this instance who opened the document from their own files, in the current version
-	 * of the document, not direct editing. A session on a share link reaches the document
-	 * through the share, so it does not look up the links in the files of the user either.
-	 */
-	private function canResolveRemoteLinks(Wopi $wopi, string $version): bool {
-		return $wopi->getTokenType() === Wopi::TOKEN_TYPE_USER
-			&& !empty($wopi->getEditorUid())
-			&& empty($wopi->getShare())
-			&& $version === '0'
-			&& !$wopi->isRemoteToken()
-			&& !$wopi->getDirect();
 	}
 
 	/**
