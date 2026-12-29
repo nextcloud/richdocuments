@@ -186,6 +186,13 @@ EOF;
 		if ($modelJSON === null) {
 			$modelJSON = $this->extractArraySpan($jsonString);
 		}
+		if ($modelJSON === null && is_array($decoded ?? null)
+			&& array_filter($decoded, fn ($v) => is_array($v) && !array_is_list($v) && array_key_exists('layout', $v)) !== []) {
+			// no array to carve out, but the object carries a renderable slide
+			// at a named key — models sometimes label slides instead of
+			// numbering them; the loop skips whatever is not slide-shaped
+			$modelJSON = $decoded;
+		}
 		if ($modelJSON === null) {
 			throw new \JsonException('No JSON array of slide objects found in model output');
 		}

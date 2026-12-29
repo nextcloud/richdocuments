@@ -319,6 +319,21 @@ class SlideDeckServiceTest extends TestCase {
 		$this->assertContains('Roadmap', $inserts);
 	}
 
+	public function testMixedKeyMapWithNamedCoverIsNotDiscarded(): void {
+		// No array anywhere, but a renderable slide at a named key: the object
+		// is still a deck. The numbered entry without a layout is skipped.
+		$json = '{"cover":{"layout":0,"title":"Roadmap","subtitle":"S"},"01":{"title":"Milestones"}}';
+
+		[, $commands] = $this->parse($json);
+
+		$inserts = array_column(
+			array_merge(...array_map('array_values', $commands['SlideCommands'])),
+			'InsertText'
+		);
+		$this->assertContains('Roadmap', $inserts);
+		$this->assertNotContains('Milestones', $inserts);
+	}
+
 	public function testBracketedProseBeforeArrayIsIgnored(): void {
 		$inner = json_encode([['layout' => 0, 'title' => 'T', 'subtitle' => 'S']]);
 		// [draft] is not valid JSON, the scan moves past it; [10] is valid
