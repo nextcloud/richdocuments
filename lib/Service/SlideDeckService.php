@@ -167,7 +167,7 @@ EOF;
 				if (is_array($decoded['slides'] ?? null)) {
 					$modelJSON = $decoded['slides'];
 				} elseif (array_is_list($decoded)
-					|| array_filter($decoded, fn ($v, $k) => (is_int($k) || (is_string($k) && ctype_digit($k))) && is_array($v) && !array_is_list($v) && array_key_exists('layout', $v), ARRAY_FILTER_USE_BOTH) !== []) {
+					|| array_filter($decoded, fn ($v, $k) => (is_int($k) || ctype_digit($k)) && is_array($v) && !array_is_list($v) && array_key_exists('layout', $v), ARRAY_FILTER_USE_BOTH) !== []) {
 					// Bare list, or object keyed by slide number — possibly
 					// with named metadata fields alongside, which the slide
 					// loop skips on its own. Only a slide-shaped entry —
