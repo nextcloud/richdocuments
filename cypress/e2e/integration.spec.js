@@ -154,6 +154,32 @@ describe('Nextcloud integration', function() {
 		cy.openFile(exportFilename)
 	})
 
+	it('Save as with Enter', function() {
+		const exportFilename = 'document-enter.rtf'
+		cy.get('@loleafletframe').within(() => {
+			cy.get('.notebookbar-tabs-container', { timeout: 30_000 })
+				.should('be.visible')
+
+			cy.get('button[aria-label="File"]').click()
+			cy.get('button[aria-label="Save As"]')
+				.should('be.visible', { timeout: 10_000 })
+				.click()
+
+			cy.get('#saveas-entries > div')
+				.contains('Rich Text (.rtf)')
+				.should('be.visible')
+				.click()
+		})
+
+		cy.get('.saveas-dialog input[type=text]')
+			.should('be.visible')
+			.clear()
+			.type(`/${exportFilename}{enter}`)
+
+		cy.waitForPostMessage('Action_Save_Resp', { success: true, fileName: exportFilename })
+		cy.get('.saveas-dialog').should('not.exist')
+	})
+
 	it('Save as and close with a Collabora that does not report the mtime', function() {
 		const exportFilename = 'document-close.rtf'
 
