@@ -166,10 +166,12 @@ EOF;
 			if (is_array($decoded)) {
 				if (is_array($decoded['slides'] ?? null)) {
 					$modelJSON = $decoded['slides'];
-				} elseif (array_filter(array_keys($decoded), 'is_string') === []) {
-					// Bare list or object keyed by slide number (numeric keys
-					// decode as integers). An object under any other key is a
-					// wrapper shape the scan below can still carve out.
+				} elseif (array_is_list($decoded)
+					|| array_filter($decoded, fn ($v) => is_array($v) && !array_is_list($v)) !== []) {
+					// Bare list, or object keyed by slide number — possibly
+					// with named metadata fields alongside, which the slide
+					// loop skips on its own. A wrapper under any other key
+					// holds a list instead and the scan below carves it out.
 					$modelJSON = $decoded;
 				}
 			}
