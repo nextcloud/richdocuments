@@ -174,7 +174,7 @@ class RemoteLinkService {
 	 * @throws \Exception when no token can be created for the user
 	 */
 	public function buildLinkEntry(File $file, string $editorUid, string $persistentLink, string $base): array {
-		$wopi = $this->tokenManager->generateWopiToken((string)$file->getId(), null, $editorUid, false, true);
+		$wopi = $this->tokenManager->generateLinkToken($file, $editorUid);
 
 		return [
 			'PersistentLink' => $persistentLink,

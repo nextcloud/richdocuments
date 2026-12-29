@@ -35,6 +35,7 @@ use OCP\AppFramework\Http\StreamResponse;
 use OCP\Constants;
 use OCP\Encryption\IManager as IEncryptionManager;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\Files\Events\Node\BeforeNodeReadEvent;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\Files\IUserFolder;
@@ -81,6 +82,7 @@ class WopiControllerTest extends TestCase {
 	private RemoteLinkService $remoteLinkService;
 	private WopiSrc $wopiSrc;
 	private IURLGenerator $urlGenerator;
+	private IEventDispatcher&MockObject $eventDispatcher;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -106,6 +108,7 @@ class WopiControllerTest extends TestCase {
 		$this->remoteLinkService = $this->createMock(RemoteLinkService::class);
 		$this->wopiSrc = $this->createMock(WopiSrc::class);
 		$this->urlGenerator = $this->createMock(IURLGenerator::class);
+		$this->eventDispatcher = $this->createMock(IEventDispatcher::class);
 		$this->permissionManager = new PermissionManager(
 			$this->watermarkAppConfig,
 			$this->watermarkConfig,
@@ -136,7 +139,7 @@ class WopiControllerTest extends TestCase {
 			$this->createStub(IEncryptionManager::class),
 			$this->groupManager,
 			$this->lockManager,
-			$this->createStub(IEventDispatcher::class),
+			$this->eventDispatcher,
 			$this->createStub(AuditService::class),
 			$this->createStub(TaskProcessingManager::class),
 			$this->settingsService,
@@ -888,6 +891,34 @@ class WopiControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame($expected, $response->getData()['SupportsLinkAccess']);
+	}
+
+	public static function linkedFileReadProvider(): array {
+		return [
+			'link token' => [Wopi::TOKEN_TYPE_LINK, 1],
+			'user token' => [Wopi::TOKEN_TYPE_USER, 0],
+		];
+	}
+
+	/**
+	 * Opening a linked file with a link token counts as reading it, because creating the token
+	 * did not. A user token was already counted when it was created.
+	 */
+	#[DataProvider('linkedFileReadProvider')]
+	public function testCheckFileInfoReadsTheFileOnlyForALinkToken(int $tokenType, int $expectedReads): void {
+		$this->givenToken($tokenType, 'alice');
+		$file = $this->givenOpenFile();
+		$reads = [];
+		$this->eventDispatcher->method('dispatchTyped')->willReturnCallback(function (object $event) use (&$reads): void {
+			if ($event instanceof BeforeNodeReadEvent) {
+				$reads[] = $event->getNode();
+			}
+		});
+
+		$response = $this->makeController()->checkFileInfo('1_instanceid', 'token');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(array_fill(0, $expectedReads, $file), $reads);
 	}
 
 	/**

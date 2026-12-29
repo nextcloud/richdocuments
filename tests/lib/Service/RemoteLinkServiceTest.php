@@ -215,13 +215,13 @@ class RemoteLinkServiceTest extends TestCase {
 
 	/**
 	 * The entry for a file names it to Collabora Online on the base of the open document, with a
-	 * read only token of the user.
+	 * link token of the user.
 	 */
-	public function testBuildLinkEntryUsesAReadOnlyTokenOnTheGivenBase(): void {
+	public function testBuildLinkEntryUsesALinkTokenOnTheGivenBase(): void {
 		$file = $this->makeFile(2);
 		$this->tokenManager->expects($this->once())
-			->method('generateWopiToken')
-			->with('2', null, 'alice', false, true)
+			->method('generateLinkToken')
+			->with($file, 'alice')
 			->willReturn($this->makeToken('token-2'));
 
 		$entry = $this->service->buildLinkEntry($file, 'alice', 'https://cloud.example/index.php/f/2', 'https://proxy.example');
@@ -247,7 +247,7 @@ class RemoteLinkServiceTest extends TestCase {
 			[3, null],
 			[4, $unreadable],
 		]);
-		$this->tokenManager->method('generateWopiToken')->willReturn($this->makeToken('token-2'));
+		$this->tokenManager->method('generateLinkToken')->willReturn($this->makeToken('token-2'));
 
 		$wopi = new Wopi();
 		$wopi->setEditorUid('alice');

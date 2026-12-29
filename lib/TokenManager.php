@@ -44,11 +44,9 @@ class TokenManager {
 	}
 
 	/**
-	 * A read only token never allows writing, whatever the user may do with the file.
-	 *
 	 * @throws Exception
 	 */
-	public function generateWopiToken(string $fileId, ?string $shareToken = null, ?string $editoruid = null, bool $direct = false, bool $readOnly = false): Wopi {
+	public function generateWopiToken(string $fileId, ?string $shareToken = null, ?string $editoruid = null, bool $direct = false): Wopi {
 		[$fileId, , $version] = Helper::parseFileId($fileId);
 		$owneruid = null;
 		$hideDownload = false;
@@ -81,18 +79,7 @@ class TokenManager {
 			}
 
 			$updatable = $updatable && $this->permissionManager->userCanEdit($editoruid);
-
-			// disable download if at least one shared access has it disabled
-			foreach ($files as $file) {
-				$share = $this->helper->getShareFromNode($file);
-				$attributes = $share?->getAttributes();
-				if ($attributes !== null
-					&& $attributes->getAttribute('permissions', 'download') === false
-				) {
-					$hideDownload = true;
-					break;
-				}
-			}
+			$hideDownload = $this->hidesDownload($files);
 		}
 
 		/** @var File $file */
@@ -104,15 +91,7 @@ class TokenManager {
 		}
 
 		// If its a public share, use the owner from the share, otherwise check the file object
-		if (is_null($owneruid)) {
-			$owner = $file->getOwner();
-			if (is_null($owner)) {
-				// Editor UID instead of owner UID in case owner is null e.g. group folders
-				$owneruid = $editoruid;
-			} else {
-				$owneruid = $owner->getUID();
-			}
-		}
+		$owneruid ??= $this->getOwnerUid($file, $editoruid);
 
 		// Safeguard that users without required group permissions cannot create a token
 		if (!$this->permissionManager->isEnabledForUser($owneruid) && !$this->permissionManager->isEnabledForUser($editoruid)) {
@@ -122,13 +101,52 @@ class TokenManager {
 		// force read operation to trigger possible audit logging
 		$this->eventDispatcher->dispatchTyped(new BeforeNodeReadEvent($file));
 
-		if ($readOnly) {
-			$updatable = false;
-		}
-
 		$serverHost = $this->urlGenerator->getAbsoluteURL('/');
 		$guestName = $editoruid === null ? $this->prepareGuestName($this->helper->getGuestNameFromCookie()) : null;
 		return $this->wopiMapper->generateFileToken($fileId, $owneruid, $editoruid, $version, $updatable, $serverHost, $guestName, $hideDownload, $direct, 0, $shareToken);
+	}
+
+	/**
+	 * A read only token of the user for a file another document links to. Creating it does not
+	 * count as reading the file; that is logged when Collabora Online opens the file with it.
+	 *
+	 * @throws NotPermittedException when neither the user nor the owner may use the app
+	 */
+	public function generateLinkToken(File $file, string $userId): Wopi {
+		$owneruid = $this->getOwnerUid($file, $userId);
+		if (!$this->permissionManager->isEnabledForUser($owneruid) && !$this->permissionManager->isEnabledForUser($userId)) {
+			throw new NotPermittedException();
+		}
+
+		$files = $this->rootFolder->getUserFolder($userId)->getById($file->getId());
+		$serverHost = $this->urlGenerator->getAbsoluteURL('/');
+		return $this->wopiMapper->generateFileToken(
+			$file->getId(), $owneruid, $userId, '0', false, $serverHost,
+			hideDownload: $this->hidesDownload($files),
+			tokenType: Wopi::TOKEN_TYPE_LINK,
+		);
+	}
+
+	/**
+	 * The owner of the file, or the given user when it has none, e.g. in a group folder.
+	 */
+	private function getOwnerUid(File $file, ?string $userId): ?string {
+		return $file->getOwner()?->getUID() ?? $userId;
+	}
+
+	/**
+	 * Whether at least one shared access to the file has download disabled.
+	 *
+	 * @param Node[] $files the nodes of one file as the user sees it
+	 */
+	private function hidesDownload(array $files): bool {
+		foreach ($files as $file) {
+			$attributes = $this->helper->getShareFromNode($file)?->getAttributes();
+			if ($attributes !== null && $attributes->getAttribute('permissions', 'download') === false) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

@@ -47,6 +47,7 @@ use OCP\Defaults;
 use OCP\Encryption\IManager as IEncryptionManager;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Federation\ICloudIdManager;
+use OCP\Files\Events\Node\BeforeNodeReadEvent;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\GenericFileException;
@@ -175,6 +176,12 @@ class WopiController extends Controller {
 			);
 
 			return new JSONResponse([], Http::STATUS_FORBIDDEN);
+		}
+
+		// A link token is created without counting as a read, so the read is logged once Collabora
+		// Online opens the linked file with it.
+		if ($wopi->getTokenType() === Wopi::TOKEN_TYPE_LINK) {
+			$this->eventDispatcher->dispatchTyped(new BeforeNodeReadEvent($file));
 		}
 
 		$guestUserId = 'Guest-' . \OCP\Server::get(\OCP\Security\ISecureRandom::class)->generate(8);
