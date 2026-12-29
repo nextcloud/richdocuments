@@ -327,16 +327,13 @@ export default {
 		hasWidgetEditingEnabled() {
 			this.load()
 		},
-
-		// The viewer hides the handler until it is loaded, which would hide the error
-		loading(state) {
-			if (state === LOADING_STATE.FAILED) {
-				this.$emit('update:loaded', true)
-			}
-		},
 	},
 
 	async mounted() {
+		// The viewer hides the handler until it is loaded, but Collabora fits its zoom
+		// to the frame size while loading, so the loading overlay is shown instead
+		this.$emit('update:loaded', true)
+
 		this.storeFavicon()
 		this.updateFavicon()
 
@@ -559,7 +556,6 @@ export default {
 					if (args.Status === 'Frame_Ready') {
 					// defer showing the frame until collabora has finished also loading the document
 						this.loading = LOADING_STATE.FRAME_READY
-						this.$emit('update:loaded', true)
 						FilesAppIntegration.initAfterReady()
 					} else if (args.Status === 'Document_Loaded') {
 						this.documentReady()
