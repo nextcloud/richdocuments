@@ -373,6 +373,21 @@ class SlideDeckServiceTest extends TestCase {
 		$this->assertContains('Roadmap', $inserts);
 	}
 
+	public function testWrapperWithObjectMetadataStillCarvesSlidesOut(): void {
+		// A {"deck": [...], "metadata": {...}} wrapper: the object-valued
+		// metadata must not pass the whole wrapper off as a slide map, or the
+		// wrapped slides would be skipped and the deck rejected.
+		$json = '{"deck":[{"layout":0,"title":"Roadmap","subtitle":"2027"}],"metadata":{"topic":"planning"}}';
+
+		[, $commands] = $this->parse($json);
+
+		$inserts = array_column(
+			array_merge(...array_map('array_values', $commands['SlideCommands'])),
+			'InsertText'
+		);
+		$this->assertContains('Roadmap', $inserts);
+	}
+
 	public function testSlideMapWithNamedMetadataFieldStillParses(): void {
 		// A position-keyed slide map carrying a top-level named field: the
 		// entries are still slides, the metadata is skipped in the loop.
