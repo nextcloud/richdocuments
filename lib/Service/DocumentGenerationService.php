@@ -140,7 +140,6 @@ EOF;
 		return $inQuotedField ? $openPos : null;
 	}
 
-
 	private function runTextToTextTask(string $input, ?string $userId): string {
 		$task = new Task(
 			TextToText::ID,
