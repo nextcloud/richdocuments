@@ -5,7 +5,7 @@
 
 <template>
 	<NcModal :name="t('richdocuments', 'Save as')" @close="cancel">
-		<div class="saveas-dialog">
+		<form class="saveas-dialog" @submit.prevent="close">
 			<h1>{{ name }}</h1>
 			<p>{{ description }}</p>
 			<NcTextField
@@ -20,13 +20,13 @@
 					{{ t('richdocuments', 'Cancel') }}
 				</NcButton>
 				<NcButton
+					type="submit"
 					variant="primary"
-					:disabled="isChecking || !isValidName"
-					@click="close">
+					:disabled="isChecking || !isValidName">
 					{{ isChecking ? t('richdocuments', 'Checking…') : t('richdocuments', 'Save') }}
 				</NcButton>
 			</div>
-		</div>
+		</form>
 	</NcModal>
 </template>
 
