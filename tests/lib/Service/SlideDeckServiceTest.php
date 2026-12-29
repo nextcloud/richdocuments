@@ -388,6 +388,21 @@ class SlideDeckServiceTest extends TestCase {
 		$this->assertContains('Roadmap', $inserts);
 	}
 
+	public function testWrapperAlongsideZeroPaddedMetadataCarvesSlidesOut(): void {
+		// A {"deck": [...], "01": {...}} shape: the object under the
+		// zero-padded key is metadata without a layout, so it must not pass
+		// the wrapper off as a slide map either.
+		$json = '{"deck":[{"layout":0,"title":"Roadmap","subtitle":"2027"}],"01":{"topic":"planning"}}';
+
+		[, $commands] = $this->parse($json);
+
+		$inserts = array_column(
+			array_merge(...array_map('array_values', $commands['SlideCommands'])),
+			'InsertText'
+		);
+		$this->assertContains('Roadmap', $inserts);
+	}
+
 	public function testSlideMapWithZeroPaddedNumbersStillParses(): void {
 		// Models sometimes number slides "01", "02": PHP keeps those keys as
 		// strings, but the entries are still a numbered slide map.
