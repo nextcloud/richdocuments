@@ -388,6 +388,21 @@ class SlideDeckServiceTest extends TestCase {
 		$this->assertContains('Roadmap', $inserts);
 	}
 
+	public function testSlideMapWithZeroPaddedNumbersStillParses(): void {
+		// Models sometimes number slides "01", "02": PHP keeps those keys as
+		// strings, but the entries are still a numbered slide map.
+		$json = '{"01":{"layout":0,"title":"Roadmap","subtitle":"2027"},"02":{"layout":1,"title":"Milestones","content":"Launch in May"}}';
+
+		[, $commands] = $this->parse($json);
+
+		$inserts = array_column(
+			array_merge(...array_map('array_values', $commands['SlideCommands'])),
+			'InsertText'
+		);
+		$this->assertContains('Roadmap', $inserts);
+		$this->assertContains('Launch in May', $inserts);
+	}
+
 	public function testSlideMapWithNamedMetadataFieldStillParses(): void {
 		// A position-keyed slide map carrying a top-level named field: the
 		// entries are still slides, the metadata is skipped in the loop.
