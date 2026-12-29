@@ -164,7 +164,14 @@ EOF;
 		try {
 			$decoded = json_decode($jsonString, associative: true, flags: JSON_THROW_ON_ERROR);
 			if (is_array($decoded)) {
-				$modelJSON = is_array($decoded['slides'] ?? null) ? $decoded['slides'] : $decoded;
+				if (is_array($decoded['slides'] ?? null)) {
+					$modelJSON = $decoded['slides'];
+				} elseif (array_filter(array_keys($decoded), 'is_string') === []) {
+					// Bare list or object keyed by slide number (numeric keys
+					// decode as integers). An object under any other key is a
+					// wrapper shape the scan below can still carve out.
+					$modelJSON = $decoded;
+				}
 			}
 		} catch (\JsonException) {
 		}

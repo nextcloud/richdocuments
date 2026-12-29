@@ -359,6 +359,20 @@ class SlideDeckServiceTest extends TestCase {
 		$this->assertContains('Cover', $inserts);
 	}
 
+	public function testWrapperUnderAlternateKeyFallsBackToExtraction(): void {
+		// A {"deck": [...]} wrapper is not a recognized shape, but the scan
+		// still carves the slide array out of it.
+		$json = '{"deck":[{"layout":0,"title":"Roadmap","subtitle":"2027"}]}';
+
+		[, $commands] = $this->parse($json);
+
+		$inserts = array_column(
+			array_merge(...array_map('array_values', $commands['SlideCommands'])),
+			'InsertText'
+		);
+		$this->assertContains('Roadmap', $inserts);
+	}
+
 	public function testNonArrayOutputThrowsJsonException(): void {
 		$this->expectException(\JsonException::class);
 		$this->parse('"just a string"');
