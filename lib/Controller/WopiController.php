@@ -283,7 +283,7 @@ class WopiController extends Controller {
 		}
 
 		if ($hasWatermark) {
-			$email = $user !== null && !$isPublic ? $user->getEMailAddress() : '';
+			$email = $user !== null ? $user->getEMailAddress() : '';
 			$currentDateTime = new \DateTime(
 				'now',
 				new \DateTimeZone($this->config->getSystemValueString('default_timezone', 'UTC'))

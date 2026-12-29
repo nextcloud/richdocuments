@@ -549,6 +549,24 @@ class WopiControllerTest extends TestCase {
 		$this->assertSame('Alice', $data['UserFriendlyName']);
 	}
 
+	public function testCheckFileInfoKeepsTheEmailInTheWatermarkOfAPublicLinkForALoggedInUser(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice', share: 'share-token');
+		$this->appConfig = $this->createMock(AppConfig::class);
+		$this->appConfig->method('getAppValue')->with('watermark_text')->willReturn('{userId} {userDisplayName} {email}');
+		$this->watermarkAppConfig->method('getMimeTypes')->willReturn([self::DOCUMENT_MIMETYPE]);
+		$this->watermarkConfig->method('getAppValue')->willReturn('yes');
+		$file = $this->givenFileForCheckFileInfo();
+		$file->method('getMimetype')->willReturn(self::DOCUMENT_MIMETYPE);
+		$share = $this->createMock(IShare::class);
+		$share->method('getShareType')->willReturn(IShare::TYPE_LINK);
+		$share->method('getNode')->willReturn($file);
+		$this->shareManager->method('getShareByToken')->with('share-token')->willReturn($share);
+
+		$data = $this->makeController()->checkFileInfo('1_instanceid', 'token')->getData();
+
+		$this->assertSame('alice Alice alice@example.com', $data['WatermarkText']);
+	}
+
 	public function testCheckFileInfoEnablesSharingForAnInternalToken(): void {
 		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice');
 		$userFolder = $this->createMock(IUserFolder::class);
@@ -611,10 +629,11 @@ class WopiControllerTest extends TestCase {
 		}
 	}
 
-	private function givenFileForCheckFileInfo(): File {
+	private function givenFileForCheckFileInfo(): File&MockObject {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$user->method('getDisplayName')->willReturn('Alice');
+		$user->method('getEMailAddress')->willReturn('alice@example.com');
 		$this->userManager->method('get')->willReturn($user);
 
 		$file = $this->createMock(File::class);
