@@ -279,6 +279,7 @@ describe('User templates', function() {
 			})
 		})
 
+		// Still fails: templates[1].templates[0] is undefined in the first templates response (TypeError reading 'fields')
 		it.skip('Create a document from a template with fields', () => {
 			const fields = [
 				{ index: 'ContentControls.ByIndex.0', type: 'rich-text', alias: 'Name', content: 'Nextcloud' },
