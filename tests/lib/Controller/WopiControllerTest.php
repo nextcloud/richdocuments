@@ -956,6 +956,19 @@ class WopiControllerTest extends TestCase {
 		$this->assertSame(['Links' => $answer], $response->getData());
 	}
 
+	public function testLinkAccessResolvesLinksOnTheCallbackUrl(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice');
+		$file = $this->givenOpenFile();
+		$this->givenLinkAccessRequest(['https://localhost/index.php/f/2']);
+		$this->appConfig->method('getNextcloudUrl')->willReturn('http://nextcloud.internal');
+		$this->remoteLinkService->expects($this->once())
+			->method('resolveLinks')
+			->with($this->isInstanceOf(Wopi::class), $file, ['https://localhost/index.php/f/2'], 'http://nextcloud.internal')
+			->willReturn([]);
+
+		$this->makeController()->linkAccess('1_instanceid', 'token');
+	}
+
 	/**
 	 * The answer carries tokens for other files of the user, so a request that could not be
 	 * verified as coming from the Collabora Online server gets every link denied, even in a

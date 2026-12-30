@@ -1211,10 +1211,11 @@ class WopiController extends Controller {
 			return new JSONResponse(['Links' => $this->remoteLinkService->denyLinks($persistentLinks)]);
 		}
 
-		// The request came to the WOPISrc of the open document, so its base is the one the
-		// entries must use for the linked files.
+		// The entries use the base of the open document's WOPISrc: the callback URL when one is
+		// set, otherwise the URL the request came to.
 		$requestUrl = $this->urlGenerator->getAbsoluteURL($this->request->getRequestUri());
-		$base = $this->wopiSrc->baseUrlFromWopiSrc($requestUrl) ?? $this->wopiSrc->baseUrl();
+		$base = $this->appConfig->getNextcloudUrl()
+			?: ($this->wopiSrc->baseUrlFromWopiSrc($requestUrl) ?? $this->wopiSrc->baseUrl());
 
 		return new JSONResponse([
 			'Links' => $this->remoteLinkService->resolveLinks($wopi, $file, $persistentLinks, $base),

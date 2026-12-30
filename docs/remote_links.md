@@ -43,8 +43,9 @@ tab.
 Nothing. Each link is saved inside the presentation as its persistent link, which is the
 internal link of the other file, `https://<nextcloud>/index.php/f/<file id>`, the same link
 the sharing sidebar offers. A file keeps its id when it is renamed or moved, so the link stays
-valid. A link whose host is not this instance, for example in a presentation copied from
-another instance, is shown as missing, and the user can locate the file again from the pane.
+valid. A link whose host or web root is not this instance's, for example in a presentation
+copied from another instance, is shown as missing, and the user can locate the file again from
+the pane.
 
 When Collabora Online opens a presentation, it asks Nextcloud for the files its slides name
 with a WOPI request, `POST /wopi/files/<file id>/linkaccess`, authorized like any other WOPI

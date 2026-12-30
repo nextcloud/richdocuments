@@ -109,6 +109,7 @@ class RemoteLinkServiceTest extends TestCase {
 			'trailing slash and other case' => ['https://CLOUD.example/index.php/f/42/', 42],
 			'other host' => ['https://other.example/index.php/f/42', null],
 			'other port' => ['https://cloud.example:8443/index.php/f/42', null],
+			'other web root' => ['https://cloud.example/school/index.php/f/42', null],
 			'defaults' => ['DEFAULTS', null],
 			'empty' => ['', null],
 			'not a number' => ['https://cloud.example/index.php/f/abc', null],
@@ -147,6 +148,7 @@ class RemoteLinkServiceTest extends TestCase {
 
 		$this->assertSame(7, $service->parsePersistentLink('https://callback.example:8080/nextcloud/index.php/f/7'));
 		$this->assertNull($service->parsePersistentLink('https://callback.example/nextcloud/index.php/f/7'));
+		$this->assertNull($service->parsePersistentLink('https://callback.example:8080/index.php/f/7'));
 	}
 
 	public function testIsPresentation(): void {

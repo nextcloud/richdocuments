@@ -89,15 +89,17 @@ class RemoteLinkService {
 			return null;
 		}
 
-		if (!in_array($this->hostOf($parts), $this->ownHosts(), true)) {
-			return null;
+		$linkHost = $this->hostOf($parts);
+		foreach ($this->ownBases() as [$host, $webroot]) {
+			if ($linkHost !== $host) {
+				continue;
+			}
+			if (preg_match('#^' . preg_quote($webroot, '#') . '/(?:index\.php/)?f/(\d+)/?$#', $parts['path'], $matches)) {
+				return (int)$matches[1];
+			}
 		}
 
-		if (!preg_match('#(?:^|/)(?:index\.php/)?f/(\d+)/?$#', $parts['path'], $matches)) {
-			return null;
-		}
-
-		return (int)$matches[1];
+		return null;
 	}
 
 	public function isPresentation(File $file): bool {
@@ -274,20 +276,21 @@ class RemoteLinkService {
 	}
 
 	/**
-	 * The hosts, with port when one is set, under which this instance is reached.
+	 * The hosts, with port when one is set, and the web roots under which this instance is
+	 * reached.
 	 *
-	 * @return string[]
+	 * @return list<array{string, string}>
 	 */
-	private function ownHosts(): array {
-		$hosts = [];
+	private function ownBases(): array {
+		$bases = [];
 		foreach ([$this->urlGenerator->getAbsoluteURL('/'), $this->appConfig->getNextcloudUrl()] as $url) {
 			$parts = parse_url($url);
 			if ($parts === false || !isset($parts['host'])) {
 				continue;
 			}
-			$hosts[] = $this->hostOf($parts);
+			$bases[] = [$this->hostOf($parts), rtrim($parts['path'] ?? '', '/')];
 		}
-		return $hosts;
+		return $bases;
 	}
 
 	private function hostOf(array $urlParts): string {
