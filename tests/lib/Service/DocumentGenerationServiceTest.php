@@ -271,7 +271,9 @@ class DocumentGenerationServiceTest extends TestCase {
 
 	public function testSpreadsheetWatermarkAfterLiteralQuoteInUnquotedField(): void {
 		// A literal quote mid-field (e.g. an inch mark) is not a field start;
-		// no closing quote may be added or the last value is corrupted.
+		// no closing quote may be added or the last value is corrupted. The
+		// doubled quote in the first row is an escaped literal inside its
+		// quoted field: the row must pass through byte-exact.
 		$this->mockTaskOutput("Item;Qty\n\"12\"\" ruler\";10\nPens;12\" ruler");
 
 		$this->remoteService->expects($this->once())
@@ -279,10 +281,27 @@ class DocumentGenerationServiceTest extends TestCase {
 			->with(
 				'document.csv',
 				$this->callback(function ($stream): bool {
-					return str_ends_with(
-						stream_get_contents($stream),
-						"Pens;12\" ruler\n\n\"This document was generated using Artificial Intelligence\"\n"
-					);
+					return stream_get_contents($stream) === "Item;Qty\n\"12\"\" ruler\";10\nPens;12\" ruler\n\n\"This document was generated using Artificial Intelligence\"\n";
+				}),
+				'xlsx',
+				$this->anything(),
+			);
+
+		$this->service->generateSpreadSheetDocument('user', 'Office equipment list', 'xlsx');
+	}
+
+	public function testSpreadsheetWatermarkClosesTruncatedFieldAfterMultilineCell(): void {
+		// Embedded newlines inside a properly closed quoted cell are content,
+		// not record breaks: the scan must traverse the multiline cell without
+		// treating them as row starts, then close the truncation that follows.
+		$this->mockTaskOutput("Item;Notes\nPens;\"Black ink\nrefillable\";10\nStaples;\"30");
+
+		$this->remoteService->expects($this->once())
+			->method('convertTo')
+			->with(
+				'document.csv',
+				$this->callback(function ($stream): bool {
+					return stream_get_contents($stream) === "Item;Notes\nPens;\"Black ink\nrefillable\";10\nStaples;\"30\"\n\n\"This document was generated using Artificial Intelligence\"\n";
 				}),
 				'xlsx',
 				$this->anything(),
