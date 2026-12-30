@@ -242,12 +242,14 @@ class RemoteLinkServiceTest extends TestCase {
 	public function testResolveLinksAnswersEveryLinkAsked(): void {
 		$found = $this->makeFile(2);
 		$unreadable = $this->makeFile(4, 'Secret.odp', false);
+		$text = $this->makeFile(6, 'Notes.odt', mimeType: 'application/vnd.oasis.opendocument.text');
 		$this->userFolder->method('getFirstNodeById')->willReturnMap([
 			[2, $found],
 			[3, null],
 			[4, $unreadable],
+			[6, $text],
 		]);
-		$this->tokenManager->method('generateLinkToken')->willReturn($this->makeToken('token-2'));
+		$this->tokenManager->expects($this->once())->method('generateLinkToken')->willReturn($this->makeToken('token-2'));
 
 		$wopi = new Wopi();
 		$wopi->setEditorUid('alice');
@@ -258,6 +260,7 @@ class RemoteLinkServiceTest extends TestCase {
 			'https://cloud.example/index.php/f/3',
 			'https://cloud.example/index.php/f/1',
 			'https://cloud.example/index.php/f/4',
+			'https://cloud.example/index.php/f/6',
 			'DEFAULTS',
 			'https://other.example/index.php/f/5',
 		], self::BASE);
@@ -273,6 +276,7 @@ class RemoteLinkServiceTest extends TestCase {
 			['PersistentLink' => 'https://cloud.example/index.php/f/3', 'Status' => 404],
 			['PersistentLink' => 'https://cloud.example/index.php/f/1', 'Status' => 403],
 			['PersistentLink' => 'https://cloud.example/index.php/f/4', 'Status' => 403],
+			['PersistentLink' => 'https://cloud.example/index.php/f/6', 'Status' => 403],
 			['PersistentLink' => 'https://other.example/index.php/f/5', 'Status' => 404],
 		], $links);
 	}

@@ -82,7 +82,8 @@ class CapabilitiesService extends CachedRequestService {
 	 * Whether the server imports slides from other presentations through remote links.
 	 */
 	public function hasSlideImportSupport(): bool {
-		return $this->getCapabilities()['hasSlideImportSupport'] ?? false;
+		return ($this->getCapabilities()['hasSlideImportSupport'] ?? false)
+			&& $this->isVersionAtLeast('26.04.6.3');
 	}
 
 	public function hasWASMSupport(): bool {

@@ -252,6 +252,9 @@ class RemoteLinkService {
 
 		try {
 			$file = $this->resolveFileForUser($fileId, (string)$wopi->getEditorUid());
+			if (!$this->isPresentation($file)) {
+				return $this->statusEntry($persistentLink, 403);
+			}
 			return $this->buildLinkEntry($file, (string)$wopi->getEditorUid(), $persistentLink, $base);
 		} catch (NotFoundException) {
 			return $this->statusEntry($persistentLink, 404);

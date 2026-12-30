@@ -4,7 +4,7 @@
 -->
 # Remote links for slide import
 
-Collabora Online 26.04.5 and later can read slides from another presentation of the same
+Collabora Online 26.04.6.3 and later can read slides from another presentation of the same
 Nextcloud instance. In the slide import pane of a presentation, the user adds other
 presentations and inserts their slides, as copies or as linked slides that can be refreshed
 when the other presentation changes. Collabora Online opens the other presentation itself,
@@ -50,7 +50,7 @@ When Collabora Online opens a presentation, it asks Nextcloud for the files its 
 with a WOPI request, `POST /wopi/files/<file id>/linkaccess`, authorized like any other WOPI
 request of the user. Nextcloud answers with the file and a read only token of that user for
 each link it can resolve, and with a status for each link it cannot: 404 when the user has no
-such file, 403 when the user may not read it.
+such file, 403 when the user may not read it or it is not a presentation.
 
 ## How a presentation is added
 
