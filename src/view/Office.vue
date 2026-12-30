@@ -473,6 +473,8 @@ export default {
 		async refreshToken() {
 			try {
 				const { data } = await axios.post(generateUrl('/apps/richdocuments/token'), this.tokenRequestParams())
+				this.formData.accessToken = data.token
+				this.formData.accessTokenTTL = data.token_ttl * 1000
 				// Collabora reads a missing ttl as "no expiry" and stops warning about later ones
 				this.sendPostMessage('Reset_Access_Token', {
 					token: data.token,
