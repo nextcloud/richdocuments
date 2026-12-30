@@ -300,6 +300,7 @@ export default {
 			return
 		}
 
+		// TRANSLATORS Title of the file picker for adding a presentation to import slides from. {name} is the name of the Nextcloud instance from the theming settings, e.g. "Nextcloud", not an app name
 		getFilePickerBuilder(t('richdocuments', 'Add presentation from {name}', { name: OC.theme.name }))
 			.setMimeTypeFilter(MimeTypeFilter)
 			.setMultiSelect(!PersistentLink)
