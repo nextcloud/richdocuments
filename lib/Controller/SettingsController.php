@@ -321,16 +321,12 @@ class SettingsController extends Controller {
 		return new JSONResponse($response);
 	}
 
-	/**
-	 * @NoAdminRequired
-	 *
-	 * @return JSONResponse
-	 */
-	public function setPersonalSettings($templateFolder,
-		$zoteroAPIKeyInput,
-		$documentSigningCertInput,
-		$documentSigningKeyInput,
-		$documentSigningCaInput) {
+	#[NoAdminRequired]
+	public function setPersonalSettings(?string $templateFolder,
+		?string $zoteroAPIKeyInput,
+		?string $documentSigningCertInput,
+		?string $documentSigningKeyInput,
+		?string $documentSigningCaInput): JSONResponse {
 		$message = $this->l10n->t('Saved');
 		$status = 'success';
 		$changedCredentials = [];
@@ -399,14 +395,12 @@ class SettingsController extends Controller {
 	}
 
 	/**
-	 * @NoAdminRequired
-	 * @PublicPage
-	 * @NoCSRFRequired
-	 *
-	 * @return JSONResponse|DataResponse
 	 * @throws \OCP\Files\NotPermittedException
 	 */
-	public function getFontNames() {
+	#[NoAdminRequired]
+	#[PublicPage]
+	#[NoCSRFRequired]
+	public function getFontNames(): JSONResponse|DataResponse {
 		$fileNames = $this->fontService->getFontFileNames();
 		$etag = md5(implode('/', $fileNames));
 		$ifNoneMatchHeader = $this->request->getHeader('If-None-Match');
@@ -419,14 +413,12 @@ class SettingsController extends Controller {
 	}
 
 	/**
-	 * @NoAdminRequired
-	 * @PublicPage
-	 * @NoCSRFRequired
-	 *
-	 * @return JSONResponse|DataResponse
 	 * @throws \OCP\Files\NotPermittedException
 	 */
-	public function getJsonFontList() {
+	#[NoAdminRequired]
+	#[PublicPage]
+	#[NoCSRFRequired]
+	public function getJsonFontList(): JSONResponse|DataResponse {
 		$files = $this->fontService->getFontFiles();
 		$etags = array_map(
 			static fn (ISimpleFile $f): string => $f->getETag(),
@@ -445,14 +437,12 @@ class SettingsController extends Controller {
 	}
 
 	/**
-	 * @NoAdminRequired
-	 * @PublicPage
-	 * @NoCSRFRequired
-	 *
-	 * @return DataDisplayResponse|DataResponse
 	 * @throws \OCP\Files\NotPermittedException
 	 */
-	public function getFontFile(string $name) {
+	#[NoAdminRequired]
+	#[PublicPage]
+	#[NoCSRFRequired]
+	public function getFontFile(string $name): DataDisplayResponse|DataResponse {
 		try {
 			$fontFile = $this->fontService->getFontFile($name);
 			$etag = $fontFile->getETag();
@@ -472,12 +462,11 @@ class SettingsController extends Controller {
 	}
 
 	/**
-	 * @NoAdminRequired
-	 * @PublicPage
-	 * @NoCSRFRequired
-	 *
 	 * @throws \OCP\Files\NotPermittedException
 	 */
+	#[NoAdminRequired]
+	#[PublicPage]
+	#[NoCSRFRequired]
 	public function getFontFileOverview(string $name): DataDisplayResponse {
 		try {
 			$fontFileOverviewContent = $this->fontService->getFontFileOverview($name);
@@ -492,10 +481,9 @@ class SettingsController extends Controller {
 	}
 
 	/**
-	 * @NoAdminRequired
-	 *
-	 * @param string $type - Type is 'admin' or 'user'
+	 * @param 'admin'|'user' $type
 	 */
+	#[NoAdminRequired]
 	public function generateIframeToken(string $type): DataResponse {
 		try {
 			$response = $this->settingsService->generateIframeToken($type, $this->userId);
@@ -556,14 +544,10 @@ class SettingsController extends Controller {
 		}
 	}
 
-	/**
-	 * @return DataDisplayResponse
-	 *
-	 * @NoAdminRequired
-	 * @PublicPage
-	 * @NoCSRFRequired
-	 **/
-	public function getSettingsFile(string $type, string $token, string $category, string $name) {
+	#[NoAdminRequired]
+	#[PublicPage]
+	#[NoCSRFRequired]
+	public function getSettingsFile(string $type, string $token, string $category, string $name): DataDisplayResponse {
 		try {
 			$wopi = $this->wopiMapper->getWopiForToken($token);
 			$settingsType = SettingsType::tryFrom($type);
