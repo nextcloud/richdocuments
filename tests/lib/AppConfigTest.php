@@ -12,6 +12,7 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\GlobalScale\IConfig as IGlobalScaleConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use Test\TestCase;
 
@@ -123,5 +124,28 @@ class AppConfigTest extends TestCase {
 			->willReturn(52428800);
 
 		$this->assertSame(52428800, $this->appConfig->getPreviewConversionMaxFileSize());
+	}
+
+	public static function remoteLinksOriginsProvider(): array {
+		return [
+			'empty' => ['', []],
+			'comma and space separated' => [
+				'https://a.example, https://b.example https://c.example',
+				['https://a.example', 'https://b.example', 'https://c.example'],
+			],
+			'path dropped, port kept' => ['https://a.example:9980/browser/cool.html', ['https://a.example:9980']],
+			'scheme and host lowercased' => ['HTTPS://A.Example', ['https://a.example']],
+			'other scheme or no host dropped' => ['ftp://a.example,https://,a.example,http://b.example', ['http://b.example']],
+			'duplicates removed' => ['https://a.example,https://A.example/path', ['https://a.example']],
+		];
+	}
+
+	#[DataProvider('remoteLinksOriginsProvider')]
+	public function testGetRemoteLinksOrigins(string $value, array $expected): void {
+		$this->config->method('getAppValue')
+			->with('richdocuments', 'remote_links_origins', '')
+			->willReturn($value);
+
+		$this->assertSame($expected, $this->appConfig->getRemoteLinksOrigins());
 	}
 }

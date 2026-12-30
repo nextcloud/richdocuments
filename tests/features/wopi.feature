@@ -425,3 +425,100 @@ Feature: WOPI
     When User "user1" opens "/file.odt"
     And Collabora fetches checkFileInfo
     Then checkFileInfo "ServerPrivateInfo" contains "ESignatureSecret"
+
+  Scenario: Linked presentations are not resolved for an unverified caller
+    Given as user "user1"
+    And User "user1" uploads file "./../emptyTemplates/template.odp" to "/a.odp"
+    And User "user1" uploads file "./../emptyTemplates/template.odp" to "/b.odp"
+    And User "user1" remembers the file id of "/b.odp" as "b"
+    When User "user1" opens "/a.odp"
+    And Collabora asks linkaccess for "b"
+    Then the WOPI HTTP status code should be "200"
+    And linkaccess link 0 has "Status" "403"
+
+  Scenario: A linked presentation is resolved for a verified caller
+    Given as user "user1"
+    And the WOPI allow list matches any address
+    And User "user1" uploads file "./../emptyTemplates/template.odp" to "/a.odp"
+    And User "user1" uploads file "./../emptyTemplates/template.odp" to "/b.odp"
+    And User "user1" remembers the file id of "/b.odp" as "b"
+    When User "user1" opens "/a.odp"
+    And Collabora asks linkaccess for "b"
+    Then linkaccess link 0 has "BaseFileName" "b.odp"
+    And linkaccess link 0 names the file "b"
+    And linkaccess link 0 has a non-empty "AccessToken"
+
+  Scenario: A link to a text document is not resolved
+    Given as user "user1"
+    And the WOPI allow list matches any address
+    And User "user1" uploads file "./../emptyTemplates/template.odp" to "/a.odp"
+    And User "user1" uploads file "./../emptyTemplates/template.odt" to "/notes.odt"
+    And User "user1" remembers the file id of "/notes.odt" as "notes"
+    When User "user1" opens "/a.odp"
+    And Collabora asks linkaccess for "notes"
+    Then linkaccess link 0 has "Status" "403"
+
+  Scenario: A link to a file of another user is not found
+    Given as user "user1"
+    And the WOPI allow list matches any address
+    And User "user1" uploads file "./../emptyTemplates/template.odp" to "/a.odp"
+    And User "user2" uploads file "./../emptyTemplates/template.odp" to "/other.odp"
+    And User "user2" remembers the file id of "/other.odp" as "other"
+    When User "user1" opens "/a.odp"
+    And Collabora asks linkaccess for "other"
+    Then linkaccess link 0 has "Status" "404"
+
+  Scenario: A link under another web root is not found
+    Given as user "user1"
+    And the WOPI allow list matches any address
+    And User "user1" uploads file "./../emptyTemplates/template.odp" to "/a.odp"
+    And User "user1" uploads file "./../emptyTemplates/template.odp" to "/b.odp"
+    And User "user1" remembers the file id of "/b.odp" as "b"
+    When User "user1" opens "/a.odp"
+    And Collabora asks linkaccess for "b" under the web root "school"
+    Then linkaccess link 0 has "Status" "404"
+
+  Scenario: Links are not resolved in a read-only view
+    Given as user "user1"
+    And the WOPI allow list matches any address
+    And User "user1" uploads file "./../emptyTemplates/template.odp" to "/a.odp"
+    And as "user1" create a share with
+      | path        | /a.odp |
+      | shareType   | 0      |
+      | shareWith   | user2  |
+      | permissions | 1      |
+    And User "user2" uploads file "./../emptyTemplates/template.odp" to "/b.odp"
+    And User "user2" remembers the file id of "/b.odp" as "b"
+    When User "user2" opens "/a.odp"
+    And Collabora fetches checkFileInfo
+    And Collabora asks linkaccess for "b"
+    Then checkFileInfo "SupportsLinkAccess" is false
+    And linkaccess link 0 has "Status" "403"
+
+  Scenario: The links endpoint returns an entry for a picked presentation
+    Given as user "user1"
+    And User "user1" uploads file "./../emptyTemplates/template.odp" to "/a.odp"
+    And User "user1" uploads file "./../emptyTemplates/template.odp" to "/b.odp"
+    And User "user1" remembers the file id of "/b.odp" as "b"
+    When User "user1" opens "/a.odp"
+    And User "user1" asks for the links of "b" in the open document
+    Then the HTTP status code should be 200
+    And links entry 0 has "BaseFileName" "b.odp"
+
+  Scenario: The links endpoint refuses a text document
+    Given as user "user1"
+    And User "user1" uploads file "./../emptyTemplates/template.odp" to "/a.odp"
+    And User "user1" uploads file "./../emptyTemplates/template.odt" to "/notes.odt"
+    And User "user1" remembers the file id of "/notes.odt" as "notes"
+    When User "user1" opens "/a.odp"
+    And User "user1" asks for the links of "notes" in the open document
+    Then the HTTP status code should be 400
+
+  Scenario: The links endpoint refuses the access token of another user
+    Given as user "user1"
+    And User "user1" uploads file "./../emptyTemplates/template.odp" to "/b.odp"
+    And User "user1" remembers the file id of "/b.odp" as "b"
+    And User "user2" uploads file "./../emptyTemplates/template.odp" to "/a.odp"
+    When User "user2" opens "/a.odp"
+    And User "user1" asks for the links of "b" with the current access token
+    Then the HTTP status code should be 403

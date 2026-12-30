@@ -45,6 +45,8 @@ class WopiContext implements Context {
 	private array $fileIds = [];
 	private $wopiToken;
 	private $checkFileInfoResult;
+	private array $namedFileIds = [];
+	private ?array $linkAccessResult = null;
 
 	public function __construct() {
 		$this->downloadedFile = tempnam(sys_get_temp_dir(), 'downloadedFile');
@@ -410,5 +412,90 @@ class WopiContext implements Context {
 			}
 			$this->response = $last;
 		}
+	}
+
+	/**
+	 * @Given User :user remembers the file id of :path as :name
+	 */
+	public function userRemembersTheFileIdAs(string $user, string $path, string $name): void {
+		$davClient = $this->filesContext->getSabreClient($user);
+		$result = $davClient->propFind($this->filesContext->makeSabrePath($user, $path), ['{http://owncloud.org/ns}fileid']);
+		$this->namedFileIds[$name] = (int)$result['{http://owncloud.org/ns}fileid'];
+	}
+
+	/**
+	 * @When Collabora asks linkaccess for :name
+	 */
+	public function collaboraAsksLinkAccessFor(string $name): void {
+		$this->postLinkAccess([$this->serverContext->getBaseUrl() . 'index.php/f/' . $this->namedFileIds[$name]]);
+	}
+
+	/**
+	 * @When Collabora asks linkaccess for :name under the web root :webroot
+	 */
+	public function collaboraAsksLinkAccessForUnderTheWebRoot(string $name, string $webroot): void {
+		$this->postLinkAccess([$this->serverContext->getBaseUrl() . trim($webroot, '/') . '/index.php/f/' . $this->namedFileIds[$name]]);
+	}
+
+	private function postLinkAccess(array $persistentLinks): void {
+		$client = new Client();
+		$options = ['json' => ['PersistentLinks' => $persistentLinks]];
+		try {
+			$this->response = $client->post($this->getWopiEndpointBaseUrl() . 'index.php/apps/richdocuments/wopi/files/' . $this->fileId . '/linkaccess?access_token=' . $this->wopiToken, $options);
+		} catch (\GuzzleHttp\Exception\ClientException $e) {
+			$this->response = $e->getResponse();
+		}
+		$this->linkAccessResult = json_decode((string)$this->response->getBody(), true);
+	}
+
+	/**
+	 * @Then linkaccess link :index has :key :value
+	 */
+	public function linkAccessLinkHas(string $index, string $key, string $value): void {
+		Assert::assertEquals($value, (string)$this->linkAccessResult['Links'][(int)$index][$key]);
+	}
+
+	/**
+	 * @Then linkaccess link :index has a non-empty :key
+	 */
+	public function linkAccessLinkHasANonEmpty(string $index, string $key): void {
+		Assert::assertNotEmpty($this->linkAccessResult['Links'][(int)$index][$key] ?? null);
+	}
+
+	/**
+	 * @Then linkaccess link :index names the file :name
+	 */
+	public function linkAccessLinkNamesTheFile(string $index, string $name): void {
+		Assert::assertStringContainsString('/wopi/files/' . $this->namedFileIds[$name] . '_', $this->linkAccessResult['Links'][(int)$index]['WOPISrc']);
+	}
+
+	/**
+	 * @When User :user asks for the links of :name in the open document
+	 */
+	public function userAsksForTheLinksInTheOpenDocument(string $user, string $name): void {
+		$this->requestLinks($user, $name, null);
+	}
+
+	/**
+	 * @When User :user asks for the links of :name with the current access token
+	 */
+	public function userAsksForTheLinksWithTheCurrentAccessToken(string $user, string $name): void {
+		$this->requestLinks($user, $name, $this->wopiToken);
+	}
+
+	private function requestLinks(string $user, string $name, ?string $accessToken): void {
+		$this->serverContext->usingWebAsUser($user);
+		$this->serverContext->sendJSONRequest('POST', 'index.php/apps/richdocuments/links', array_filter([
+			'wopiSrc' => $this->serverContext->getBaseUrl() . 'index.php/apps/richdocuments/wopi/files/' . $this->fileId,
+			'fileIds' => [$this->namedFileIds[$name]],
+			'accessToken' => $accessToken,
+		]));
+	}
+
+	/**
+	 * @Then links entry :index has :key :value
+	 */
+	public function linksEntryHas(string $index, string $key, string $value): void {
+		Assert::assertEquals($value, (string)$this->serverContext->getOCSResponse()['links'][(int)$index][$key]);
 	}
 }
