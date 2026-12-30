@@ -1,7 +1,8 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2023 Julius Härtl <jus@bitgrid.net>
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+
 const baseUrl = Cypress.config('baseUrl').replace(/\/index.php\/?$/g, '')
 
 function getTemplates(user, type) {
