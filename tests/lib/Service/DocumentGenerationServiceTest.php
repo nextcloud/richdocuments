@@ -107,6 +107,29 @@ class DocumentGenerationServiceTest extends TestCase {
 		$this->service->generateSpreadSheetDocument('user', 'Office equipment list', 'xlsx');
 	}
 
+	public function testSpreadsheetWatermarkLeavesOneEmptyRowAfterRepairedOutput(): void {
+		// Repaired output can still end with a newline — the trailing row
+		// terminator. Without trimming it before appending, the note ends up
+		// two empty rows below the data instead of one.
+		$this->mockTaskOutput("Item;Qty\n\"Pens;10\nPaper;20\n");
+
+		$this->remoteService->expects($this->once())
+			->method('convertTo')
+			->with(
+				'document.csv',
+				$this->callback(function ($stream): bool {
+					return str_ends_with(
+						stream_get_contents($stream),
+						"Paper;20\n\n\"This document was generated using Artificial Intelligence\"\n"
+					);
+				}),
+				'xlsx',
+				$this->anything(),
+			);
+
+		$this->service->generateSpreadSheetDocument('user', 'Office equipment list', 'xlsx');
+	}
+
 	public function testSpreadsheetWatermarkKeepsRowsAfterUnclosedField(): void {
 		// An unterminated quote mid-file: closing it would merge the row's
 		// columns and every following row into one cell — Calc recovers them
@@ -214,7 +237,7 @@ class DocumentGenerationServiceTest extends TestCase {
 				$this->callback(function ($stream): bool {
 					return str_ends_with(
 						stream_get_contents($stream),
-						"Pens;10\rPaper;20\r\n\n\"This document was generated using Artificial Intelligence\"\n"
+						"Pens;10\rPaper;20\n\n\"This document was generated using Artificial Intelligence\"\n"
 					);
 				}),
 				'xlsx',

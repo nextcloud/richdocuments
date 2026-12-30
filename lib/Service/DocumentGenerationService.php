@@ -83,9 +83,8 @@ EOF;
 					// Calc's own recovery truncates the field.
 					$csvContent = substr($csvContent, 0, $lineEnd) . '"' . substr($csvContent, $lineEnd);
 				}
-			} else {
-				$csvContent = rtrim($csvContent, "\r\n");
 			}
+			$csvContent = rtrim($csvContent, "\r\n");
 			$csvContent .= "\n\n" . $aiNote . "\n";
 		}
 		$csvStream = $this->stringToStream($csvContent);
