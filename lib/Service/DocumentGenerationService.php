@@ -64,11 +64,27 @@ EOF;
 			// Truncated output can end inside a quoted field; close it first so the
 			// note row is not absorbed into the last data cell.
 			$aiNote = '"' . str_replace('"', '""', $this->l10n->t('This document was generated using Artificial Intelligence')) . '"';
-			if (self::csvEndsInsideQuotedField($csvContent)) {
-				$csvContent .= '"';
-			} else {
-				$csvContent = rtrim($csvContent, "\r\n");
+			$openPos = self::csvUnterminatedQuotePosition($csvContent);
+			if ($openPos !== null) {
+				$lineEnd = $openPos + strcspn($csvContent, "\r\n", $openPos);
+				if (trim(substr($csvContent, $lineEnd)) !== '') {
+					// Rows follow the unmatched quote: it is noise rather than a
+					// field delimiter. Dropping it keeps the broken row's column
+					// boundaries and the following rows, the way Calc's own
+					// recovery reads them — closing it would merge them all into
+					// one cell.
+					$csvContent = substr($csvContent, 0, $openPos) . substr($csvContent, $openPos + 1);
+				} else {
+					// Final row: the same bytes can be a truncated quoted field
+					// or a stray noise quote — nothing tells them apart. Closing
+					// keeps the text inside its cell and only risks an incomplete
+					// row, while dropping can scatter semicolon-separated text
+					// across columns under the wrong headers. Close it, the way
+					// Calc's own recovery truncates the field.
+					$csvContent = substr($csvContent, 0, $lineEnd) . '"' . substr($csvContent, $lineEnd);
+				}
 			}
+			$csvContent = rtrim($csvContent, "\r\n");
 			$csvContent .= "\n\n" . $aiNote . "\n";
 		}
 		$csvStream = $this->stringToStream($csvContent);
@@ -88,13 +104,16 @@ EOF;
 	}
 
 	/**
-	 * Whether the CSV ends inside a quoted field. Quotes only delimit a field
-	 * at a field start (after ';' or a record break); inside a quoted field
-	 * a doubled quote is literal, anything else is literal data.
+	 * Byte offset of the opening quote of the still-unterminated quoted
+	 * field, or null when the CSV does not end inside one. Quotes only
+	 * delimit a field at a field start (after ';' or a record break); inside
+	 * a quoted field a doubled quote is literal, anything else is literal
+	 * data.
 	 */
-	private static function csvEndsInsideQuotedField(string $csv): bool {
+	private static function csvUnterminatedQuotePosition(string $csv): ?int {
 		$inQuotedField = false;
 		$atFieldStart = true;
+		$openPos = null;
 		$length = strlen($csv);
 		for ($i = 0; $i < $length; $i++) {
 			$char = $csv[$i];
@@ -108,6 +127,7 @@ EOF;
 				}
 			} elseif ($atFieldStart && $char === '"') {
 				$inQuotedField = true;
+				$openPos = $i;
 				$atFieldStart = false;
 			} elseif ($char === ';' || $char === "\n" || $char === "\r") {
 				$atFieldStart = true;
@@ -116,7 +136,7 @@ EOF;
 				$atFieldStart = false;
 			}
 		}
-		return $inQuotedField;
+		return $inQuotedField ? $openPos : null;
 	}
 
 	private function runTextToTextTask(string $input, ?string $userId): string {

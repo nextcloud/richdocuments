@@ -86,8 +86,8 @@ class DocumentGenerationServiceTest extends TestCase {
 	}
 
 	public function testSpreadsheetWatermarkAfterUnclosedFieldStaysASeparateRow(): void {
-		// Truncated output can end inside a quoted field; the note must close
-		// it first or Calc absorbs the disclosure into the last data cell.
+		// Truncated output can end inside a quoted field; the field is closed
+		// so the cell content survives and the note stays a separate row.
 		$this->mockTaskOutput("Item;Qty\nPens;\"Black ink");
 
 		$this->remoteService->expects($this->once())
@@ -107,9 +107,149 @@ class DocumentGenerationServiceTest extends TestCase {
 		$this->service->generateSpreadSheetDocument('user', 'Office equipment list', 'xlsx');
 	}
 
+	public function testSpreadsheetWatermarkLeavesOneEmptyRowAfterRepairedOutput(): void {
+		// Repaired output can still end with a newline — the trailing row
+		// terminator. Without trimming it before appending, the note ends up
+		// two empty rows below the data instead of one.
+		$this->mockTaskOutput("Item;Qty\n\"Pens;10\nPaper;20\n");
+
+		$this->remoteService->expects($this->once())
+			->method('convertTo')
+			->with(
+				'document.csv',
+				$this->callback(function ($stream): bool {
+					return str_ends_with(
+						stream_get_contents($stream),
+						"Paper;20\n\n\"This document was generated using Artificial Intelligence\"\n"
+					);
+				}),
+				'xlsx',
+				$this->anything(),
+			);
+
+		$this->service->generateSpreadSheetDocument('user', 'Office equipment list', 'xlsx');
+	}
+
+	public function testSpreadsheetWatermarkKeepsRowsAfterUnclosedField(): void {
+		// An unterminated quote mid-file: closing it would merge the row's
+		// columns and every following row into one cell — Calc recovers them
+		// when the quote never closes. Dropping the quote keeps the column
+		// boundaries of the broken row, the following rows and the note.
+		$this->mockTaskOutput("Item;Qty\n\"Pens;10\nPaper;20\nStaples;30\n");
+
+		$this->remoteService->expects($this->once())
+			->method('convertTo')
+			->with(
+				'document.csv',
+				$this->callback(function ($stream): bool {
+					return str_contains(
+						stream_get_contents($stream),
+						"Pens;10\nPaper;20\nStaples;30\n"
+					);
+				}),
+				'xlsx',
+				$this->anything(),
+			);
+
+		$this->service->generateSpreadSheetDocument('user', 'Office equipment list', 'xlsx');
+	}
+
+	public function testSpreadsheetWatermarkKeepsSemicolonsOfTruncatedFinalField(): void {
+		// A truncated final field may itself contain semicolons — they belong
+		// inside the cell, so the field must be closed rather than dropped,
+		// or `refillable` would spill into a third column on import.
+		$this->mockTaskOutput("Item;Notes\nPens;\"Black ink; refillable");
+
+		$this->remoteService->expects($this->once())
+			->method('convertTo')
+			->with(
+				'document.csv',
+				$this->callback(function ($stream): bool {
+					return str_ends_with(
+						stream_get_contents($stream),
+						"Pens;\"Black ink; refillable\"\n\n\"This document was generated using Artificial Intelligence\"\n"
+					);
+				}),
+				'xlsx',
+				$this->anything(),
+			);
+
+		$this->service->generateSpreadSheetDocument('user', 'Office equipment list', 'xlsx');
+	}
+
+	public function testSpreadsheetWatermarkClosesAmbiguousFinalRowQuote(): void {
+		// The same bytes can be a truncated quoted field or a stray noise
+		// quote — nothing tells them apart. Closing keeps the text inside its
+		// cell and only risks an incomplete row, while dropping could scatter
+		// semicolon-separated text across columns under the wrong headers.
+		$this->mockTaskOutput("Item;Qty\nPens;10\n\"Staples;30");
+
+		$this->remoteService->expects($this->once())
+			->method('convertTo')
+			->with(
+				'document.csv',
+				$this->callback(function ($stream): bool {
+					return str_ends_with(
+						stream_get_contents($stream),
+						"Pens;10\n\"Staples;30\"\n\n\"This document was generated using Artificial Intelligence\"\n"
+					);
+				}),
+				'xlsx',
+				$this->anything(),
+			);
+
+		$this->service->generateSpreadSheetDocument('user', 'Office equipment list', 'xlsx');
+	}
+
+	public function testSpreadsheetWatermarkClosesTruncatedFieldBeforeUnwrittenColumn(): void {
+		// Generation stops inside a quoted cell before the Qty column was
+		// written. Dropping the opening quote would match the header width
+		// only by coincidence: `refillable` would land under Qty even though
+		// it belongs to the Notes cell. The text must stay in one cell.
+		$this->mockTaskOutput("Item;Notes;Qty\nPens;\"Black ink; refillable");
+
+		$this->remoteService->expects($this->once())
+			->method('convertTo')
+			->with(
+				'document.csv',
+				$this->callback(function ($stream): bool {
+					return str_ends_with(
+						stream_get_contents($stream),
+						"Pens;\"Black ink; refillable\"\n\n\"This document was generated using Artificial Intelligence\"\n"
+					);
+				}),
+				'xlsx',
+				$this->anything(),
+			);
+
+		$this->service->generateSpreadSheetDocument('user', 'Office equipment list', 'xlsx');
+	}
+
+	public function testSpreadsheetWatermarkKeepsRowsAfterCarriageReturn(): void {
+		// Bare carriage returns are record breaks too: rows after the stray
+		// quote must survive instead of merging into one cell.
+		$this->mockTaskOutput("Item;Qty\r\"Pens;10\rPaper;20\r");
+
+		$this->remoteService->expects($this->once())
+			->method('convertTo')
+			->with(
+				'document.csv',
+				$this->callback(function ($stream): bool {
+					return str_ends_with(
+						stream_get_contents($stream),
+						"Pens;10\rPaper;20\n\n\"This document was generated using Artificial Intelligence\"\n"
+					);
+				}),
+				'xlsx',
+				$this->anything(),
+			);
+
+		$this->service->generateSpreadSheetDocument('user', 'Office equipment list', 'xlsx');
+	}
+
 	public function testSpreadsheetWatermarkAfterSpaceBeforeUnclosedField(): void {
 		// Calc tolerates a space before a field's opening quote, so a truncated
-		// `; "value` still opens a quoted field the note must close first.
+		// `; "value` still opens a quoted field that must be closed first.
 		$this->mockTaskOutput("Item;Qty\nPens; \"Black ink");
 
 		$this->remoteService->expects($this->once())
@@ -131,7 +271,9 @@ class DocumentGenerationServiceTest extends TestCase {
 
 	public function testSpreadsheetWatermarkAfterLiteralQuoteInUnquotedField(): void {
 		// A literal quote mid-field (e.g. an inch mark) is not a field start;
-		// no closing quote may be added or the last value is corrupted.
+		// no closing quote may be added or the last value is corrupted. The
+		// doubled quote in the first row is an escaped literal inside its
+		// quoted field: the row must pass through byte-exact.
 		$this->mockTaskOutput("Item;Qty\n\"12\"\" ruler\";10\nPens;12\" ruler");
 
 		$this->remoteService->expects($this->once())
@@ -139,10 +281,27 @@ class DocumentGenerationServiceTest extends TestCase {
 			->with(
 				'document.csv',
 				$this->callback(function ($stream): bool {
-					return str_ends_with(
-						stream_get_contents($stream),
-						"Pens;12\" ruler\n\n\"This document was generated using Artificial Intelligence\"\n"
-					);
+					return stream_get_contents($stream) === "Item;Qty\n\"12\"\" ruler\";10\nPens;12\" ruler\n\n\"This document was generated using Artificial Intelligence\"\n";
+				}),
+				'xlsx',
+				$this->anything(),
+			);
+
+		$this->service->generateSpreadSheetDocument('user', 'Office equipment list', 'xlsx');
+	}
+
+	public function testSpreadsheetWatermarkClosesTruncatedFieldAfterMultilineCell(): void {
+		// Embedded newlines inside a properly closed quoted cell are content,
+		// not record breaks: the scan must traverse the multiline cell without
+		// treating them as row starts, then close the truncation that follows.
+		$this->mockTaskOutput("Item;Notes\nPens;\"Black ink\nrefillable\";10\nStaples;\"30");
+
+		$this->remoteService->expects($this->once())
+			->method('convertTo')
+			->with(
+				'document.csv',
+				$this->callback(function ($stream): bool {
+					return stream_get_contents($stream) === "Item;Notes\nPens;\"Black ink\nrefillable\";10\nStaples;\"30\"\n\n\"This document was generated using Artificial Intelligence\"\n";
 				}),
 				'xlsx',
 				$this->anything(),
