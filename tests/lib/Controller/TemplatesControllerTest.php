@@ -97,7 +97,7 @@ class TemplatesControllerTest extends TestCase {
 	 * A failed upload leaves tmp_name empty, and detecting the mime type of an empty path
 	 * raises a ValueError that surfaces as a 500 instead of the upload error.
 	 */
-	#[DataProvider('uploadErrorProvider')]
+	#[DataProvider('uploadErrorProvider', validateArgumentCount: false)]
 	public function testAddDoesNotDetectMimeTypeOfAFailedUpload(int $error): void {
 		$this->givenUploadedFile([
 			'name' => 'template.otp',

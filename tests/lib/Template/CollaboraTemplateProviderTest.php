@@ -21,7 +21,7 @@ use OCP\Files\Template\Template;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\Builder\InvocationMocker;
+use PHPUnit\Framework\MockObject\InvocationStubber;
 use Test\TestCase;
 use Throwable;
 
@@ -126,7 +126,7 @@ class CollaboraTemplateProviderTest extends TestCase {
 		);
 	}
 
-	private function resolveFolder(InvocationMocker $call, int|Throwable $folderId): void {
+	private function resolveFolder(InvocationStubber $call, int|Throwable $folderId): void {
 		if ($folderId instanceof Throwable) {
 			$call->willThrowException($folderId);
 			return;
