@@ -28,16 +28,14 @@ class WopiRateLimitServiceTest extends TestCase {
 		$this->service = new WopiRateLimitService($this->limiter, $this->request);
 	}
 
-	private function createWopiMock(int $id = 42): Wopi&MockObject {
-		$wopi = $this->getMockBuilder(Wopi::class)
-			->addMethods(['getId'])
-			->getMock();
-		$wopi->method('getId')->willReturn($id);
+	private function createWopi(int $id = 42): Wopi {
+		$wopi = new Wopi();
+		$wopi->setId($id);
 		return $wopi;
 	}
 
 	public function testRegisterRequestCallsLimiterWithCorrectParameters(): void {
-		$wopi = $this->createWopiMock(7);
+		$wopi = $this->createWopi(7);
 		$this->request->method('getRemoteAddress')->willReturn('127.0.0.1');
 
 		$this->limiter->expects($this->once())
@@ -53,7 +51,7 @@ class WopiRateLimitServiceTest extends TestCase {
 	}
 
 	public function testRegisterRequestPropagatesRateLimitExceeded(): void {
-		$wopi = $this->createWopiMock();
+		$wopi = $this->createWopi();
 		$this->request->method('getRemoteAddress')->willReturn('127.0.0.1');
 
 		$this->limiter->method('registerAnonRequest')->willThrowException($this->createStub(IRateLimitExceededException::class));
