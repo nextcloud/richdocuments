@@ -19,6 +19,8 @@ use OCP\Files\NotFoundException;
 use OCP\Files\Template\ITemplateManager;
 use OCP\Files\Template\Template;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Builder\InvocationMocker;
 use Test\TestCase;
 use Throwable;
@@ -43,10 +45,8 @@ class CollaboraTemplateProviderTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @test
-	 * @dataProvider templateFolders
-	 */
+	#[Test]
+	#[DataProvider('templateFolders')]
 	public function userTemplatesAreOmittedWhenTheServerServesTheSameFolder(
 		string $serverTemplatePath,
 		?int $serverFolderId,
@@ -61,28 +61,28 @@ class CollaboraTemplateProviderTest extends TestCase {
 		);
 	}
 
-	/** @test */
+	#[Test]
 	public function userTemplatesAreServedWhenTheServerTemplateFolderIsGone(): void {
 		$provider = $this->buildProvider('Templates/', new NotFoundException(), 42);
 
 		self::assertSame(['1', '2'], $this->templateIds($provider->getCustomTemplates(self::DOCUMENT_MIME)));
 	}
 
-	/** @test */
+	#[Test]
 	public function userTemplatesAreServedWhenTheUserHasNoTemplateFolder(): void {
 		$provider = $this->buildProvider('Templates/', 42, new NotFoundException());
 
 		self::assertSame(['1', '2'], $this->templateIds($provider->getCustomTemplates(self::DOCUMENT_MIME)));
 	}
 
-	/** @test */
+	#[Test]
 	public function userTemplatesAreServedWithoutAUser(): void {
 		$provider = $this->buildProvider('Templates/', 42, 42, null);
 
 		self::assertSame(['1', '2'], $this->templateIds($provider->getCustomTemplates(self::DOCUMENT_MIME)));
 	}
 
-	/** @test */
+	#[Test]
 	public function unsupportedMimetypesHaveNoTemplates(): void {
 		$provider = $this->buildProvider('Templates/', 42, 42);
 

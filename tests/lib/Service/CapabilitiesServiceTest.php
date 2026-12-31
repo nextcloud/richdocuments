@@ -24,6 +24,7 @@ use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -181,7 +182,7 @@ class CapabilitiesServiceTest extends TestCase {
 		];
 	}
 
-	/** @dataProvider invalidProductNames */
+	#[DataProvider('invalidProductNames')]
 	public function testGetProductNameFallsBackOnInvalidProductName(mixed $productName): void {
 		$this->withCapabilities(['productName' => $productName]);
 		$this->withTheme('collabora');

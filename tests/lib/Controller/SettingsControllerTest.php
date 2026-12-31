@@ -38,6 +38,7 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\PreConditionNotMetException;
 use OCP\SystemTag\ISystemTagObjectMapper;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -258,7 +259,7 @@ class SettingsControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 	}
 
-	/** @dataProvider dataInvalidSettingsToken */
+	#[DataProvider('dataInvalidSettingsToken')]
 	public function testGetSettingsFileRejectsInvalidTokensAtDebug(\Exception $exception): void {
 		$this->wopiMapper->method('getWopiForToken')->willThrowException($exception);
 		$this->logger->expects($this->never())->method('error');
@@ -286,7 +287,7 @@ class SettingsControllerTest extends TestCase {
 		$this->assertSame('2', $response->getHeaders()['Content-Length']);
 	}
 
-	/** @dataProvider dataSetSettingsWopiAccessCheck */
+	#[DataProvider('dataSetSettingsWopiAccessCheck')]
 	public function testSetSettingsOnlyChecksWopiAccessWhenWopiUrlChanges(?string $wopiUrl, int $expectedChecks): void {
 		$this->connectivityService->expects($this->once())->method('testDiscovery');
 		$this->connectivityService->expects($this->once())->method('testCapabilities');
@@ -487,7 +488,7 @@ class SettingsControllerTest extends TestCase {
 		];
 	}
 
-	/** @dataProvider dataFontNamesEtag */
+	#[DataProvider('dataFontNamesEtag')]
 	public function testGetFontNamesHonorsIfNoneMatch(string $ifNoneMatch, int $expectedStatus): void {
 		$this->fontService->method('getFontFileNames')->willReturn(['a.ttf', 'b.otf']);
 		$request = $this->createMock(IRequest::class);

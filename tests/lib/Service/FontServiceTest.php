@@ -17,6 +17,7 @@ use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -50,9 +51,7 @@ class FontServiceTest extends TestCase {
 		);
 	}
 
-	/**
-	 * @test
-	 */
+	#[Test]
 	public function deleteFontFileDeletesFontAndOverview(): void {
 		$font = $this->createMock(ISimpleFile::class);
 		$font->expects($this->once())->method('delete');
@@ -69,9 +68,7 @@ class FontServiceTest extends TestCase {
 		$this->assertTrue($this->service->deleteFontFile('Font.ttf'));
 	}
 
-	/**
-	 * @test
-	 */
+	#[Test]
 	public function deleteFontFileCleansUpOverviewWhenFontIsMissing(): void {
 		$this->fontDir->method('fileExists')->with('Font.ttf')->willReturn(false);
 		$this->fontDir->expects($this->never())->method('getFile');

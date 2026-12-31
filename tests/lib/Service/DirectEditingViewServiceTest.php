@@ -22,6 +22,7 @@ use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\Files\IUserFolder;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -33,9 +34,8 @@ class DirectEditingViewServiceTest extends TestCase {
 	 * The template path treats a missing editor as a guest, so a direct-editing
 	 * user opening a file with a pending template source must be passed as the
 	 * editor.
-	 *
-	 * @test
 	 */
+	#[Test]
 	public function renderPassesUserAsEditorForTemplateSource(): void {
 		$file = $this->createMock(File::class);
 		$file->method('getId')->willReturn(self::FILE_ID);

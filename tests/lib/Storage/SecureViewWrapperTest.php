@@ -12,6 +12,7 @@ use OC\Files\Storage\Temporary;
 use OC\Files\Storage\Wrapper\Jail;
 use OCA\Richdocuments\Service\SecureViewService;
 use OCA\Richdocuments\Storage\SecureViewWrapper;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use Test\TestCase;
 
@@ -29,9 +30,7 @@ class DirectDownloadStorage extends Temporary {
 	}
 }
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class SecureViewWrapperTest extends TestCase {
 	private SecureViewService&MockObject $secureViewService;
 	private DirectDownloadStorage $inner;

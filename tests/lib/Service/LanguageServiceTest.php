@@ -13,6 +13,7 @@ use OCA\Richdocuments\AppInfo\Application;
 use OCA\Richdocuments\Service\LanguageService;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -48,9 +49,7 @@ class LanguageServiceTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider languageProvider
-	 */
+	#[DataProvider('languageProvider')]
 	public function testGetBCP47LanguageTag(string $languageCode, string $localeCode, string $expected): void {
 		$this->l10n->method('getLanguageCode')->willReturn($languageCode);
 		$this->l10n->method('getLocaleCode')->willReturn($localeCode);

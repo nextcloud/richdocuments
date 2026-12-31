@@ -19,6 +19,7 @@ use OCP\ICacheFactory;
 use OCP\IConfig;
 use OCP\IL10N;
 use OCP\SetupCheck\SetupResult;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -36,7 +37,7 @@ class CollaboraUpdateTest extends TestCase {
 		];
 	}
 
-	/** @dataProvider dataRun */
+	#[DataProvider('dataRun')]
 	public function testRun(?string $installedVersion, bool $hasInternet, ?string $body, string $expected, ?string $cachedVersion = null): void {
 		$capabilitiesService = $this->createStub(CapabilitiesService::class);
 		$capabilitiesService->method('getProductVersion')->willReturn($installedVersion);

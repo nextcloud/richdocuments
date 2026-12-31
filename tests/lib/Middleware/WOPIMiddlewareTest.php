@@ -19,6 +19,7 @@ use OCP\Files\NotPermittedException;
 use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\LoggerInterface;
 
 class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
@@ -54,7 +55,7 @@ class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
 		);
 	}
 
-	/** @dataProvider dataAllow */
+	#[DataProvider('dataAllow')]
 	public function testAllow(string $ip, string $allowList, bool $result): void {
 		$this->request->expects($this->once())
 			->method('getRemoteAddress')
@@ -65,7 +66,7 @@ class WOPIMiddlewareTest extends \PHPUnit\Framework\TestCase {
 		self::assertEquals($result, $this->middleware->isWOPIAllowed());
 	}
 
-	/** @dataProvider dataWopiServerAddress */
+	#[DataProvider('dataWopiServerAddress')]
 	public function testIsWopiServerAddress(string $ip, string $allowList, bool $result): void {
 		$this->request->expects(self::any())
 			->method('getRemoteAddress')

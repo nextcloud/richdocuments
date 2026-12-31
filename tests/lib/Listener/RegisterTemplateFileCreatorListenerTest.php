@@ -18,6 +18,7 @@ use OCP\Files\Template\RegisterTemplateCreatorEvent;
 use OCP\Files\Template\TemplateFileCreator;
 use OCP\IConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class RegisterTemplateFileCreatorListenerTest extends TestCase {
@@ -161,9 +162,7 @@ class RegisterTemplateFileCreatorListenerTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider docFormatProvider
-	 */
+	#[DataProvider('docFormatProvider')]
 	public function testOfficeCreatorsAreOrderedDocumentSpreadsheetPresentation(string $docFormat): void {
 		$creators = $this->registeredCreators($docFormat);
 
@@ -175,9 +174,7 @@ class RegisterTemplateFileCreatorListenerTest extends TestCase {
 		$this->assertLessThan($creators['Presentation']->getOrder(), $creators['Spreadsheet']->getOrder());
 	}
 
-	/**
-	 * @dataProvider docFormatProvider
-	 */
+	#[DataProvider('docFormatProvider')]
 	public function testOfficeCreatorsSortBeforeCreatorsOfOtherApps(string $docFormat): void {
 		$creators = $this->registeredCreators($docFormat);
 
@@ -197,9 +194,7 @@ class RegisterTemplateFileCreatorListenerTest extends TestCase {
 		}
 	}
 
-	/**
-	 * @dataProvider docFormatProvider
-	 */
+	#[DataProvider('docFormatProvider')]
 	public function testDiagramIsNotPrioritisedOverOtherApps(string $docFormat): void {
 		$creators = $this->registeredCreators($docFormat);
 

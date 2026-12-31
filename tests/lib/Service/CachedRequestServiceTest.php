@@ -23,6 +23,7 @@ use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\Lock\LockedException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
@@ -352,9 +353,7 @@ class CachedRequestServiceTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider unreadableFileExceptionProvider
-	 */
+	#[DataProvider('unreadableFileExceptionProvider')]
 	public function testFetchRewritesWhenStoredFileIsUnreadable(\Exception $exception): void {
 		$this->folder->method('getFile')->with('unittest-cachekey')->willReturn($this->file);
 		$this->file->expects($this->once())

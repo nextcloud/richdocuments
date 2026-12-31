@@ -18,6 +18,8 @@ use OCP\ICacheFactory;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\Security\ITrustedDomainHelper;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -49,10 +51,8 @@ class FederationServiceTest extends TestCase {
 		);
 	}
 
-	/**
-	 * @test
-	 * @testdox returns own instance's Collabora URL
-	 */
+	#[Test]
+	#[TestDox("returns own instance's Collabora URL")]
 	public function getRemoteCollaboraURLFromOwnInstance(): void {
 		// Ensure that trusted domains can be used for federated editing
 		$this->appConfig->method('isTrustedDomainAllowedForFederation')

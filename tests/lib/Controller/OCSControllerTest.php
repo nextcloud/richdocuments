@@ -27,6 +27,7 @@ use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\Share\IManager as IShareManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -75,9 +76,7 @@ class OCSControllerTest extends TestCase {
 		return $share;
 	}
 
-	/**
-	 * @test
-	 */
+	#[Test]
 	public function createPublicFromInitiatorBlocksUntrustedServer(): void {
 		$this->shareManager->method('getShareByToken')->willReturn($this->makeShare());
 		$this->federationService->method('isTrustedRemote')->with('http://evil.example.com/')->willReturn(false);
@@ -92,9 +91,7 @@ class OCSControllerTest extends TestCase {
 		$this->assertEquals(Http::STATUS_FORBIDDEN, $response->getStatus());
 	}
 
-	/**
-	 * @test
-	 */
+	#[Test]
 	public function createPublicFromInitiatorAllowsTrustedServer(): void {
 		$this->shareManager->method('getShareByToken')->willReturn($this->makeShare());
 		$this->federationService->method('isTrustedRemote')->with('http://trusted.example.com/')->willReturn(true);
