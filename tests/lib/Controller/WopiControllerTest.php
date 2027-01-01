@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Tests\Richdocuments\Controller;
 
+use OCA\Files_Versions\Versions\IVersionManager;
 use OCA\Richdocuments\AppConfig;
 use OCA\Richdocuments\Controller\WopiController;
 use OCA\Richdocuments\Db\Wopi;
@@ -43,6 +44,7 @@ use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IURLGenerator;
+use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Share\IManager as IShareManager;
@@ -141,7 +143,7 @@ class WopiControllerTest extends TestCase {
 	/**
 	 * Registers the token that {@see WopiMapper::getWopiForToken()} will resolve.
 	 */
-	private function givenToken(int $tokenType, ?string $editorUid, bool $isAdmin = false, bool $userExists = true, bool $canWrite = false, ?string $guestDisplayname = null, bool $hideDownload = false): void {
+	private function givenToken(int $tokenType, ?string $editorUid, bool $isAdmin = false, bool $userExists = true, bool $canWrite = false, ?string $guestDisplayname = null, bool $hideDownload = false, ?string $share = null): void {
 		$wopi = new Wopi();
 		$wopi->setToken('token');
 		$wopi->setTokenType($tokenType);
@@ -153,6 +155,7 @@ class WopiControllerTest extends TestCase {
 		$wopi->setGuestDisplayname($guestDisplayname);
 		$wopi->setHideDownload($hideDownload);
 		$wopi->setServerHost('https://localhost/');
+		$wopi->setShare($share);
 
 		$this->wopiMapper->method('getWopiForToken')->willReturn($wopi);
 		$this->groupManager->method('isAdmin')->willReturn($isAdmin);
@@ -526,6 +529,117 @@ class WopiControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertArrayNotHasKey('UserSettings', $response->getData());
+	}
+
+	/**
+	 * A logged-in user opening a public link has no sharing sidebar to open, but is still
+	 * shown under their own name.
+	 */
+	public function testCheckFileInfoTreatsAPublicLinkAsPublicForALoggedInUser(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice', share: 'share-token');
+		$share = $this->createMock(IShare::class);
+		$share->method('getNode')->willReturn($this->givenFileForCheckFileInfo());
+		$this->shareManager->method('getShareByToken')->with('share-token')->willReturn($share);
+
+		$data = $this->makeController()->checkFileInfo('1_instanceid', 'token')->getData();
+
+		$this->assertFalse($data['EnableShare']);
+		$this->assertTrue($data['IsAnonymousUser']);
+		$this->assertSame('alice', $data['UserId']);
+		$this->assertSame('Alice', $data['UserFriendlyName']);
+	}
+
+	public function testCheckFileInfoKeepsTheEmailInTheWatermarkOfAPublicLinkForALoggedInUser(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice', share: 'share-token');
+		$this->appConfig = $this->createMock(AppConfig::class);
+		$this->appConfig->method('getAppValue')->with('watermark_text')->willReturn('{userId} {userDisplayName} {email}');
+		$this->watermarkAppConfig->method('getMimeTypes')->willReturn([self::DOCUMENT_MIMETYPE]);
+		$this->watermarkConfig->method('getAppValue')->willReturn('yes');
+		$file = $this->givenFileForCheckFileInfo();
+		$file->method('getMimetype')->willReturn(self::DOCUMENT_MIMETYPE);
+		$share = $this->createMock(IShare::class);
+		$share->method('getShareType')->willReturn(IShare::TYPE_LINK);
+		$share->method('getNode')->willReturn($file);
+		$this->shareManager->method('getShareByToken')->with('share-token')->willReturn($share);
+
+		$data = $this->makeController()->checkFileInfo('1_instanceid', 'token')->getData();
+
+		$this->assertSame('alice Alice alice@example.com', $data['WatermarkText']);
+	}
+
+	public function testCheckFileInfoEnablesSharingForAnInternalToken(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice');
+		$userFolder = $this->createMock(IUserFolder::class);
+		$userFolder->method('getById')->willReturn([$this->givenFileForCheckFileInfo()]);
+		$this->rootFolder->method('getUserFolder')->willReturn($userFolder);
+
+		$data = $this->makeController()->checkFileInfo('1_instanceid', 'token')->getData();
+
+		$this->assertTrue($data['EnableShare']);
+		$this->assertFalse($data['IsAnonymousUser']);
+		$this->assertSame('alice', $data['UserId']);
+		$this->assertSame('Alice', $data['UserFriendlyName']);
+	}
+
+	/**
+	 * File versions are not offered on a public link, so their contents follow the same rule
+	 * whether or not the visitor is logged in.
+	 */
+	public function testGetFileRefusesAVersionOnAPublicLinkForALoggedInUser(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice', share: 'share-token');
+		$share = $this->createMock(IShare::class);
+		$share->method('getNode')->willReturn($this->givenFileForCheckFileInfo());
+		$this->shareManager->method('getShareByToken')->with('share-token')->willReturn($share);
+
+		$versionManager = $this->createMock(IVersionManager::class);
+		$versionManager->expects($this->never())->method('getVersionFile');
+
+		$response = $this->getFileWithVersionManager($versionManager, '1_instanceid_42');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}
+
+	public function testGetFileServesAVersionForAnInternalToken(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice');
+		$userFolder = $this->createMock(IUserFolder::class);
+		$userFolder->method('getById')->willReturn([$this->givenFileForCheckFileInfo()]);
+		$this->rootFolder->method('getUserFolder')->willReturn($userFolder);
+
+		$versionFile = $this->createMock(File::class);
+		$versionFile->method('getSize')->willReturn(0);
+		$versionManager = $this->createMock(IVersionManager::class);
+		$versionManager->expects($this->once())
+			->method('getVersionFile')
+			->with($this->anything(), $this->anything(), '42')
+			->willReturn($versionFile);
+		$response = $this->getFileWithVersionManager($versionManager, '1_instanceid_42');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}
+
+	private function getFileWithVersionManager(IVersionManager $versionManager, string $fileId): Http\Response {
+		$versionsContainer = \OC::$server->getRegisteredAppContainer('files_versions');
+		$originalVersionManager = $versionsContainer->get(IVersionManager::class);
+		$versionsContainer->registerService(IVersionManager::class, fn () => $versionManager);
+
+		try {
+			return $this->makeController()->getFile($fileId, 'token');
+		} finally {
+			$versionsContainer->registerService(IVersionManager::class, fn () => $originalVersionManager);
+		}
+	}
+
+	private function givenFileForCheckFileInfo(): File&MockObject {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$user->method('getDisplayName')->willReturn('Alice');
+		$user->method('getEMailAddress')->willReturn('alice@example.com');
+		$this->userManager->method('get')->willReturn($user);
+
+		$file = $this->createMock(File::class);
+		$file->method('getName')->willReturn('document.odt');
+		$file->method('getId')->willReturn(1);
+		return $file;
 	}
 
 	/**
