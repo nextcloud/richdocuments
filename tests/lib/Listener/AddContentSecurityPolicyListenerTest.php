@@ -144,6 +144,7 @@ class AddContentSecurityPolicyListenerTest extends TestCase {
 
 		self::assertEquals(["'self'", 'nc:', 'https://public'], $policy->getAllowedFrameDomains());
 		self::assertEquals(["'self'", 'https://public'], $policy->getAllowedFormActionDomains());
+		self::assertEquals(["'self'", 'https://public'], $policy->getAllowedConnectDomains());
 	}
 
 	public function testGS(): void {

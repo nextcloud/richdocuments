@@ -21,11 +21,17 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\Files\IUserFolder;
+use OCP\Files\Node;
+use OCP\Files\NotPermittedException;
 use OCP\IDBConnection;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use OCP\IUser;
 use OCP\Security\ISecureRandom;
+use OCP\Share\IAttributes;
 use OCP\Share\IManager;
+use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -67,7 +73,7 @@ class TokenManagerTest extends TestCase {
 		$this->tokenManager = $this->makeTokenManager($this->wopiMapper);
 	}
 
-	private function makeTokenManager(WopiMapper $wopiMapper): TokenManager {
+	private function makeTokenManager(WopiMapper $wopiMapper, ?IEventDispatcher $eventDispatcher = null): TokenManager {
 		return new TokenManager(
 			$this->rootFolder,
 			$this->createStub(IManager::class),
@@ -78,7 +84,7 @@ class TokenManagerTest extends TestCase {
 			$this->l10n,
 			$this->helper,
 			$this->permissionManager,
-			$this->createStub(IEventDispatcher::class),
+			$eventDispatcher ?? $this->createStub(IEventDispatcher::class),
 			$this->createStub(LoggerInterface::class),
 		);
 	}
@@ -213,5 +219,83 @@ class TokenManagerTest extends TestCase {
 		$this->assertSame(Wopi::TOKEN_TYPE_USER, $wopi->getTokenType());
 		$this->assertSame($editor, $wopi->getEditorUid());
 		$this->assertNull($wopi->getGuestDisplayname());
+	}
+
+	/**
+	 * A file owned by bob that alice reaches through the given nodes, all of them when none are
+	 * given.
+	 *
+	 * @param Node[] $nodes
+	 */
+	private function givenLinkedFile(array $nodes = []): File {
+		$owner = $this->createMock(IUser::class);
+		$owner->method('getUID')->willReturn('bob');
+		$file = $this->createMock(File::class);
+		$file->method('getId')->willReturn(2);
+		$file->method('getOwner')->willReturn($owner);
+
+		$userFolder = $this->createMock(IUserFolder::class);
+		$userFolder->method('getById')->with(2)->willReturn($nodes ?: [$file]);
+		$this->rootFolder = $this->createMock(IRootFolder::class);
+		$this->rootFolder->method('getUserFolder')->with('alice')->willReturn($userFolder);
+
+		return $file;
+	}
+
+	/**
+	 * A link token lets Collabora Online read a linked file for the user, and creating it does not
+	 * count as reading the file.
+	 */
+	#[Test]
+	public function linkTokenIsAReadOnlyLinkTokenOfTheUser(): void {
+		$file = $this->givenLinkedFile();
+		$this->permissionManager->method('isEnabledForUser')->willReturn(true);
+		$eventDispatcher = $this->createMock(IEventDispatcher::class);
+		$eventDispatcher->expects($this->never())->method('dispatchTyped');
+
+		$wopi = $this->makeTokenManager($this->makeInsertlessWopiMapper(), $eventDispatcher)
+			->generateLinkToken($file, 'alice');
+
+		$this->assertSame(Wopi::TOKEN_TYPE_LINK, $wopi->getTokenType());
+		$this->assertFalse($wopi->getCanwrite());
+		$this->assertFalse($wopi->getHideDownload());
+		$this->assertSame('alice', $wopi->getEditorUid());
+		$this->assertSame('bob', $wopi->getOwnerUid());
+		$this->assertSame('0', $wopi->getVersion());
+	}
+
+	/**
+	 * One share of the file that forbids downloading is enough to hide the download.
+	 */
+	#[Test]
+	public function linkTokenHidesDownloadWhenAnyShareForbidsIt(): void {
+		$allowed = $this->createMock(Node::class);
+		$forbidden = $this->createMock(Node::class);
+		$file = $this->givenLinkedFile([$allowed, $forbidden]);
+		$this->permissionManager->method('isEnabledForUser')->willReturn(true);
+
+		$attributes = $this->createMock(IAttributes::class);
+		$attributes->method('getAttribute')->with('permissions', 'download')->willReturn(false);
+		$share = $this->createMock(IShare::class);
+		$share->method('getAttributes')->willReturn($attributes);
+		$this->helper->method('getShareFromNode')->willReturnMap([
+			[$allowed, null],
+			[$forbidden, $share],
+		]);
+
+		$wopi = $this->makeTokenManager($this->makeInsertlessWopiMapper())
+			->generateLinkToken($file, 'alice');
+
+		$this->assertTrue($wopi->getHideDownload());
+	}
+
+	#[Test]
+	public function linkTokenIsRefusedWhenNeitherUserNorOwnerMayUseTheApp(): void {
+		$file = $this->givenLinkedFile();
+		$this->permissionManager->method('isEnabledForUser')->willReturn(false);
+		$this->wopiMapper->expects($this->never())->method('generateFileToken');
+
+		$this->expectException(NotPermittedException::class);
+		$this->makeTokenManager($this->wopiMapper)->generateLinkToken($file, 'alice');
 	}
 }

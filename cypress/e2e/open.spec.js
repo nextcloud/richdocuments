@@ -273,7 +273,9 @@ describe('Access token refresh', function() {
 
 				cy.dispatchMessageFromOrigin(collaboraOrigin, { MessageId: messageId, Values: { Timeout: 900000 } })
 
-				cy.wait('@tokenRequest')
+				cy.wait('@tokenRequest').its('response.body.token').then((token) => {
+					cy.get('input[name="access_token"]').should('have.value', token)
+				})
 				cy.waitForPostMessage('Reset_Access_Token', undefined, { targetOrigin: collaboraOrigin })
 
 				// A Reset_Access_Token without a ttl is read as "never expires",

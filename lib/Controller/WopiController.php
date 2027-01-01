@@ -22,6 +22,7 @@ use OCA\Richdocuments\PermissionManager;
 use OCA\Richdocuments\Service\AuditService;
 use OCA\Richdocuments\Service\CapabilitiesService;
 use OCA\Richdocuments\Service\FederationService;
+use OCA\Richdocuments\Service\RemoteLinkService;
 use OCA\Richdocuments\Service\SettingsService;
 use OCA\Richdocuments\Service\UserScopeService;
 use OCA\Richdocuments\Service\WopiRateLimitService;
@@ -30,6 +31,7 @@ use OCA\Richdocuments\TemplateManager;
 use OCA\Richdocuments\TokenManager;
 use OCA\Richdocuments\WOPI\SettingsType;
 use OCA\Richdocuments\WOPI\SettingsUrl;
+use OCA\Richdocuments\WOPI\WopiSrc;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
@@ -45,6 +47,7 @@ use OCP\Defaults;
 use OCP\Encryption\IManager as IEncryptionManager;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Federation\ICloudIdManager;
+use OCP\Files\Events\Node\BeforeNodeReadEvent;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\GenericFileException;
@@ -112,6 +115,8 @@ class WopiController extends Controller {
 		private readonly Helper $helper,
 		private readonly WopiRateLimitService $wopiRateLimitService,
 		private readonly WOPIMiddleware $wopiMiddleware,
+		private readonly RemoteLinkService $remoteLinkService,
+		private readonly WopiSrc $wopiSrc,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -173,11 +178,21 @@ class WopiController extends Controller {
 			return new JSONResponse([], Http::STATUS_FORBIDDEN);
 		}
 
+		// A link token is created without counting as a read, so the read is logged once Collabora
+		// Online opens the linked file with it.
+		if ($wopi->getTokenType() === Wopi::TOKEN_TYPE_LINK) {
+			$this->eventDispatcher->dispatchTyped(new BeforeNodeReadEvent($file));
+		}
+
 		$guestUserId = 'Guest-' . \OCP\Server::get(\OCP\Security\ISecureRandom::class)->generate(8);
 		$user = $this->userManager->get($wopi->getEditorUid());
 		$userDisplayName = $user !== null && !$isPublic ? $user->getDisplayName() : $wopi->getGuestDisplayname();
 		$isSmartPickerEnabled = (bool)$wopi->getCanwrite() && !$isPublic && !$wopi->getDirect();
 		$isTaskProcessingEnabled = $isSmartPickerEnabled && $this->taskProcessingManager->isTaskProcessingEnabled();
+		// The mime type check keeps the linkaccess request away from every view of a text or sheet.
+		$supportsRemoteLinks = $this->remoteLinkService->canResolveRemoteLinks($wopi, $version)
+			&& $this->capabilitiesService->hasSlideImportSupport()
+			&& $this->remoteLinkService->isPresentation($file);
 
 		$hasWatermark = $this->hasWatermark($wopi, $file);
 		$isSecureView = $wopi->getHideDownload() || $hasWatermark;
@@ -222,6 +237,7 @@ class WopiController extends Controller {
 			'IsUserLocked' => $this->permissionManager->userIsFeatureLocked($wopi->getEditorUid()),
 			'EnableRemoteLinkPicker' => $isSmartPickerEnabled,
 			'EnableRemoteAIContent' => $isTaskProcessingEnabled,
+			'SupportsLinkAccess' => $supportsRemoteLinks,
 			'HasContentRange' => true,
 			'ServerPrivateInfo' => [],
 		];
@@ -1140,6 +1156,73 @@ class WopiController extends Controller {
 	}
 
 	/**
+	 * Resolves the persistent links of the remote links a presentation names to the files and
+	 * read only access tokens of the user who holds the token.
+	 *
+	 * The body carries PersistentLinks, the links asked about, and the answer carries one entry
+	 * for each of them in Links. DEFAULTS, the question for files offered to every user from the
+	 * start, gets no entry.
+	 */
+	#[NoAdminRequired]
+	#[NoCSRFRequired]
+	#[PublicPage]
+	#[FrontpageRoute(verb: 'POST', url: 'wopi/files/{fileId}/linkaccess')]
+	public function linkAccess(
+		string $fileId,
+		#[\SensitiveParameter]
+		string $access_token,
+	): JSONResponse {
+		try {
+			$wopi = $this->wopiMapper->getWopiForToken($access_token);
+			$file = $this->getFileForWopiToken($wopi);
+			if (!($file instanceof File)) {
+				throw new NotFoundException('No valid file found for ' . $fileId);
+			}
+		} catch (NotFoundException|UnknownTokenException $e) {
+			$this->logger->debug($e->getMessage(), ['exception' => $e]);
+			return new JSONResponse([], Http::STATUS_FORBIDDEN);
+		} catch (ExpiredTokenException $e) {
+			$this->logger->debug($e->getMessage(), ['exception' => $e]);
+			return new JSONResponse([], Http::STATUS_UNAUTHORIZED);
+		} catch (\Exception $e) {
+			$this->logger->error($e->getMessage(), ['exception' => $e]);
+			return new JSONResponse([], Http::STATUS_FORBIDDEN);
+		}
+
+		$persistentLinks = $this->request->getParam('PersistentLinks');
+		if (!is_array($persistentLinks)) {
+			$persistentLink = $this->request->getParam('PersistentLink');
+			$persistentLinks = is_string($persistentLink) ? [$persistentLink] : [];
+		}
+		if (count($persistentLinks) === 0) {
+			return new JSONResponse([], Http::STATUS_BAD_REQUEST);
+		}
+		$persistentLinks = array_slice($persistentLinks, 0, RemoteLinkService::MAX_LINKS);
+
+		// The entries carry read only tokens for other files of the user, so they go only to a
+		// request that is proven to come from Collabora Online, through a WOPI proof or the
+		// allow list. The access token alone proves nothing, because the browser holds it too.
+		if (!$this->wopiMiddleware->isTrustedWopiServer()) {
+			$this->logger->warning('Not resolving the remote links as the request could not be verified to originate from the Collabora server. Generate a WOPI proof key on the Collabora server or configure the WOPI allow list.');
+			return new JSONResponse(['Links' => $this->remoteLinkService->denyLinks($persistentLinks)]);
+		}
+
+		if (!$this->remoteLinkService->canResolveRemoteLinks($wopi, $wopi->getVersion())) {
+			return new JSONResponse(['Links' => $this->remoteLinkService->denyLinks($persistentLinks)]);
+		}
+
+		// The entries use the base of the open document's WOPISrc: the callback URL when one is
+		// set, otherwise the URL the request came to.
+		$requestUrl = $this->urlGenerator->getAbsoluteURL($this->request->getRequestUri());
+		$base = $this->appConfig->getNextcloudUrl()
+			?: ($this->wopiSrc->baseUrlFromWopiSrc($requestUrl) ?? $this->wopiSrc->baseUrl());
+
+		return new JSONResponse([
+			'Links' => $this->remoteLinkService->resolveLinks($wopi, $file, $persistentLinks, $base),
+		]);
+	}
+
+	/**
 	 * Check if the encryption module uses a master key.
 	 */
 	private function isMasterKeyEnabled(): bool {
@@ -1153,13 +1236,11 @@ class WopiController extends Controller {
 	}
 
 	private function getWopiUrlForFile(Wopi $wopi, File $file): string {
-		$nextcloudUrl = $this->appConfig->getNextcloudUrl() ?: trim($this->urlGenerator->getAbsoluteURL(''), '/');
-		return $nextcloudUrl . '/index.php/apps/richdocuments/wopi/files/' . $file->getId() . '_' . $this->config->getSystemValue('instanceid') . '?access_token=' . $wopi->getToken();
+		return $this->wopiSrc->forFile($file->getId()) . '?access_token=' . $wopi->getToken();
 	}
 
 	private function getWopiUrlForTemplate(Wopi $wopi): string {
-		$nextcloudUrl = $this->appConfig->getNextcloudUrl() ?: trim($this->urlGenerator->getAbsoluteURL(''), '/');
-		return $nextcloudUrl . '/index.php/apps/richdocuments/wopi/template/' . $wopi->getTemplateId() . '?access_token=' . $wopi->getToken();
+		return $this->wopiSrc->forTemplate($wopi->getTemplateId()) . '?access_token=' . $wopi->getToken();
 	}
 
 	private function generateSettingToken(string $userId): string {

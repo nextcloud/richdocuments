@@ -20,6 +20,8 @@ interface WindowCallbackHandler { (): Window }
 interface PostMessageHandlerParam {
 	data: any
 	parsed: { msgId: string, args: WopiPostValues, deprecated: boolean }
+	/** The window that posted the message, as the message event reports it. */
+	source: MessageEventSource | null
 }
 
 type PostMessageHandler = (values: PostMessageHandlerParam) => void
@@ -37,7 +39,7 @@ export default class PostMessageService {
 				console.warn('PostMessageService: rejected message from unexpected origin', event.origin)
 				return
 			}
-			this.handlePostMessage(event.data)
+			this.handlePostMessage(event.data, event.source)
 		}, false)
 	}
 
@@ -96,7 +98,7 @@ export default class PostMessageService {
 		delete this.postMessageHandlers[handlerIndex]
 	}
 
-	private handlePostMessage(data: any) {
+	private handlePostMessage(data: any, source: MessageEventSource | null = null) {
 		const parsed = PostMessageService.parsePostMessage(data)
 		if (typeof parsed === 'undefined' || parsed === null) {
 			return
@@ -120,6 +122,7 @@ export default class PostMessageService {
 				fn({
 					data,
 					parsed,
+					source,
 				})
 			} catch (e) {
 				console.error('Error during post message handler', parsed, e)

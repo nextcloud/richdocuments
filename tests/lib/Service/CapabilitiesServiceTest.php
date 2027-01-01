@@ -24,6 +24,7 @@ use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -187,6 +188,23 @@ class CapabilitiesServiceTest extends TestCase {
 		$this->withTheme('collabora');
 
 		$this->assertSame('Collabora Online', $this->service->getProductName());
+	}
+
+	public static function slideImportSupportProvider(): array {
+		return [
+			'version before 26.04.6.3' => [['hasSlideImportSupport' => true, 'productVersion' => '26.04.6.2'], false],
+			'version 26.04.6.3' => [['hasSlideImportSupport' => true, 'productVersion' => '26.04.6.3'], true],
+			'later version' => [['hasSlideImportSupport' => true, 'productVersion' => '26.04.7.1'], true],
+			'no version' => [['hasSlideImportSupport' => true], false],
+			'no capability' => [['productVersion' => '26.04.7.1'], false],
+		];
+	}
+
+	#[DataProvider('slideImportSupportProvider')]
+	public function testHasSlideImportSupport(array $capabilities, bool $expected): void {
+		$this->withCapabilities($capabilities);
+
+		$this->assertSame($expected, $this->service->hasSlideImportSupport());
 	}
 
 	public function testDefaultProductNameIsNotTranslated(): void {

@@ -75,6 +75,12 @@ class Wopi extends Entity implements \JsonSerializable {
 	 */
 	public const TOKEN_TYPE_SETTING_AUTH = 5;
 
+	/**
+	 * Read only WOPI token of a user for a file another document links to, given to Collabora
+	 * Online with the remote links of the open document
+	 */
+	public const TOKEN_TYPE_LINK = 6;
+
 	/** @var string */
 	protected $ownerUid;
 

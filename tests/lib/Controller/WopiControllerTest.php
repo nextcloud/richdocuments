@@ -19,6 +19,7 @@ use OCA\Richdocuments\PermissionManager;
 use OCA\Richdocuments\Service\AuditService;
 use OCA\Richdocuments\Service\CapabilitiesService;
 use OCA\Richdocuments\Service\FederationService;
+use OCA\Richdocuments\Service\RemoteLinkService;
 use OCA\Richdocuments\Service\SettingsService;
 use OCA\Richdocuments\Service\UserScopeService;
 use OCA\Richdocuments\Service\WopiRateLimitService;
@@ -27,12 +28,14 @@ use OCA\Richdocuments\TemplateManager;
 use OCA\Richdocuments\TokenManager;
 use OCA\Richdocuments\WOPI\SettingsType;
 use OCA\Richdocuments\WOPI\SettingsUrl;
+use OCA\Richdocuments\WOPI\WopiSrc;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\StreamResponse;
 use OCP\Constants;
 use OCP\Encryption\IManager as IEncryptionManager;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\Files\Events\Node\BeforeNodeReadEvent;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\Files\IUserFolder;
@@ -48,6 +51,7 @@ use OCP\IUserSession;
 use OCP\Share\IManager as IShareManager;
 use OCP\Share\IShare;
 use OCP\SystemTag\ISystemTagObjectMapper;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -75,6 +79,10 @@ class WopiControllerTest extends TestCase {
 	private TokenManager $tokenManager;
 	private int $fileOpenCount = 0;
 	private int $fileLookups = 0;
+	private RemoteLinkService $remoteLinkService;
+	private WopiSrc $wopiSrc;
+	private IURLGenerator $urlGenerator;
+	private IEventDispatcher&MockObject $eventDispatcher;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -97,6 +105,10 @@ class WopiControllerTest extends TestCase {
 		$this->settingsService = $this->createMock(SettingsService::class);
 		$this->capabilitiesService = $this->createMock(CapabilitiesService::class);
 		$this->rootFolder = $this->createMock(IRootFolder::class);
+		$this->remoteLinkService = $this->createMock(RemoteLinkService::class);
+		$this->wopiSrc = $this->createMock(WopiSrc::class);
+		$this->urlGenerator = $this->createMock(IURLGenerator::class);
+		$this->eventDispatcher = $this->createMock(IEventDispatcher::class);
 		$this->permissionManager = new PermissionManager(
 			$this->watermarkAppConfig,
 			$this->watermarkConfig,
@@ -112,7 +124,7 @@ class WopiControllerTest extends TestCase {
 			'richdocuments',
 			$this->request,
 			$this->rootFolder,
-			$this->createStub(IURLGenerator::class),
+			$this->urlGenerator,
 			$this->config,
 			$this->appConfig,
 			$this->tokenManager,
@@ -127,7 +139,7 @@ class WopiControllerTest extends TestCase {
 			$this->createStub(IEncryptionManager::class),
 			$this->groupManager,
 			$this->lockManager,
-			$this->createStub(IEventDispatcher::class),
+			$this->eventDispatcher,
 			$this->createStub(AuditService::class),
 			$this->createStub(TaskProcessingManager::class),
 			$this->settingsService,
@@ -135,6 +147,8 @@ class WopiControllerTest extends TestCase {
 			$this->createStub(Helper::class),
 			$this->createStub(WopiRateLimitService::class),
 			$this->wopiMiddleware,
+			$this->remoteLinkService,
+			$this->wopiSrc,
 		);
 	}
 
@@ -718,6 +732,27 @@ class WopiControllerTest extends TestCase {
 	}
 
 	/**
+	 * Makes the open document resolve to a file of the given mime type.
+	 */
+	private function givenOpenFile(string $mimeType = 'application/vnd.oasis.opendocument.presentation'): File&MockObject {
+		$file = $this->createMock(File::class);
+		$file->method('getName')->willReturn('document');
+		$file->method('getSize')->willReturn(1);
+		$file->method('getMTime')->willReturn(0);
+		$file->method('getId')->willReturn(1);
+		$file->method('getMimeType')->willReturn($mimeType);
+
+		$userFolder = $this->createMock(IUserFolder::class);
+		$userFolder->method('getById')->willReturn([$file]);
+		$this->rootFolder->method('getUserFolder')->willReturn($userFolder);
+
+		$this->remoteLinkService->method('isPresentation')
+			->willReturnCallback(fn (File $file) => $file->getMimeType() === 'application/vnd.oasis.opendocument.presentation');
+
+		return $file;
+	}
+
+	/**
 	 * Every lookup of the file takes the next result, the last one is repeated.
 	 *
 	 * @param File|list<File> ...$lookups
@@ -830,5 +865,177 @@ class WopiControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame('renamed.odt', $response->getData()['Name']);
 		$this->assertSame([$opened, $renamedInNewScope], $unlocked);
+	}
+
+	public static function linkAccessSupportProvider(): array {
+		return [
+			'presentation' => [true, true, 'application/vnd.oasis.opendocument.presentation', true],
+			'text document' => [true, true, 'application/vnd.oasis.opendocument.text', false],
+			'server without slide import' => [true, false, 'application/vnd.oasis.opendocument.presentation', false],
+			'session that cannot resolve links' => [false, true, 'application/vnd.oasis.opendocument.presentation', false],
+		];
+	}
+
+	/**
+	 * A presentation offers link access when the session can resolve links and the server
+	 * imports slides.
+	 */
+	#[DataProvider('linkAccessSupportProvider')]
+	public function testCheckFileInfoOffersLinkAccessForPresentations(bool $canResolve, bool $slideImport, string $mimeType, bool $expected): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice');
+		$this->givenOpenFile($mimeType);
+		$this->remoteLinkService->method('canResolveRemoteLinks')->willReturn($canResolve);
+		$this->capabilitiesService->method('hasSlideImportSupport')->willReturn($slideImport);
+
+		$response = $this->makeController()->checkFileInfo('1_instanceid', 'token');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame($expected, $response->getData()['SupportsLinkAccess']);
+	}
+
+	public static function linkedFileReadProvider(): array {
+		return [
+			'link token' => [Wopi::TOKEN_TYPE_LINK, 1],
+			'user token' => [Wopi::TOKEN_TYPE_USER, 0],
+		];
+	}
+
+	/**
+	 * Opening a linked file with a link token counts as reading it, because creating the token
+	 * did not. A user token was already counted when it was created.
+	 */
+	#[DataProvider('linkedFileReadProvider')]
+	public function testCheckFileInfoReadsTheFileOnlyForALinkToken(int $tokenType, int $expectedReads): void {
+		$this->givenToken($tokenType, 'alice');
+		$file = $this->givenOpenFile();
+		$reads = [];
+		$this->eventDispatcher->method('dispatchTyped')->willReturnCallback(function (object $event) use (&$reads): void {
+			if ($event instanceof BeforeNodeReadEvent) {
+				$reads[] = $event->getNode();
+			}
+		});
+
+		$response = $this->makeController()->checkFileInfo('1_instanceid', 'token');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(array_fill(0, $expectedReads, $file), $reads);
+	}
+
+	/**
+	 * A linkaccess request, by default one that the WOPI proof or the allow list has verified
+	 * as coming from the Collabora Online server, in a session that can resolve links.
+	 */
+	private function givenLinkAccessRequest(?array $persistentLinks, ?string $persistentLink = null, bool $trusted = true, bool $canResolve = true): void {
+		$this->wopiMiddleware->method('isTrustedWopiServer')->willReturn($trusted);
+		$this->remoteLinkService->method('canResolveRemoteLinks')->willReturn($canResolve);
+		$this->request->method('getParam')->willReturnMap([
+			['PersistentLinks', null, $persistentLinks],
+			['PersistentLink', null, $persistentLink],
+		]);
+		$this->request->method('getRequestUri')->willReturn('/index.php/apps/richdocuments/wopi/files/1_instanceid/linkaccess?access_token=token');
+		$this->urlGenerator->method('getAbsoluteURL')->willReturnCallback(fn (string $uri) => 'https://localhost' . $uri);
+		$this->wopiSrc->method('baseUrlFromWopiSrc')->willReturn('https://localhost');
+	}
+
+	/**
+	 * The links a user session asks about are resolved on the base the request came to.
+	 */
+	public function testLinkAccessResolvesLinksForAUserSession(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice');
+		$file = $this->givenOpenFile();
+		$this->givenLinkAccessRequest(['https://localhost/index.php/f/2', 'DEFAULTS']);
+		$answer = [['PersistentLink' => 'https://localhost/index.php/f/2', 'Status' => 404]];
+		$this->remoteLinkService->expects($this->once())
+			->method('resolveLinks')
+			->with($this->isInstanceOf(Wopi::class), $file, ['https://localhost/index.php/f/2', 'DEFAULTS'], 'https://localhost')
+			->willReturn($answer);
+
+		$response = $this->makeController()->linkAccess('1_instanceid', 'token');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['Links' => $answer], $response->getData());
+	}
+
+	public function testLinkAccessResolvesLinksOnTheCallbackUrl(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice');
+		$file = $this->givenOpenFile();
+		$this->givenLinkAccessRequest(['https://localhost/index.php/f/2']);
+		$this->appConfig->method('getNextcloudUrl')->willReturn('http://nextcloud.internal');
+		$this->remoteLinkService->expects($this->once())
+			->method('resolveLinks')
+			->with($this->isInstanceOf(Wopi::class), $file, ['https://localhost/index.php/f/2'], 'http://nextcloud.internal')
+			->willReturn([]);
+
+		$this->makeController()->linkAccess('1_instanceid', 'token');
+	}
+
+	/**
+	 * The answer carries tokens for other files of the user, so a request that could not be
+	 * verified as coming from the Collabora Online server gets every link denied, even in a
+	 * user session.
+	 */
+	public function testLinkAccessDeniesEveryLinkForAnUnverifiedRequest(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice');
+		$this->givenOpenFile();
+		$this->givenLinkAccessRequest(['https://localhost/index.php/f/2'], trusted: false);
+		$denied = [['PersistentLink' => 'https://localhost/index.php/f/2', 'Status' => 403]];
+		$this->remoteLinkService->expects($this->never())->method('resolveLinks');
+		$this->remoteLinkService->expects($this->once())
+			->method('denyLinks')
+			->with(['https://localhost/index.php/f/2'])
+			->willReturn($denied);
+
+		$response = $this->makeController()->linkAccess('1_instanceid', 'token');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['Links' => $denied], $response->getData());
+	}
+
+	/**
+	 * A session that cannot resolve links gets every link denied.
+	 */
+	public function testLinkAccessDeniesEveryLinkForASessionThatCannotResolveLinks(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice');
+		$this->givenOpenFile();
+		$this->givenLinkAccessRequest(['https://localhost/index.php/f/2'], canResolve: false);
+		$denied = [['PersistentLink' => 'https://localhost/index.php/f/2', 'Status' => 403]];
+		$this->remoteLinkService->expects($this->never())->method('resolveLinks');
+		$this->remoteLinkService->expects($this->once())
+			->method('denyLinks')
+			->with(['https://localhost/index.php/f/2'])
+			->willReturn($denied);
+
+		$response = $this->makeController()->linkAccess('1_instanceid', 'token');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['Links' => $denied], $response->getData());
+	}
+
+	/**
+	 * A request that names one link in PersistentLink only is answered for that link.
+	 */
+	public function testLinkAccessAcceptsASinglePersistentLink(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice');
+		$this->givenOpenFile();
+		$this->givenLinkAccessRequest(null, 'https://localhost/index.php/f/2');
+		$this->remoteLinkService->expects($this->once())
+			->method('resolveLinks')
+			->with($this->anything(), $this->anything(), ['https://localhost/index.php/f/2'], 'https://localhost')
+			->willReturn([]);
+
+		$response = $this->makeController()->linkAccess('1_instanceid', 'token');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}
+
+	public function testLinkAccessRejectsARequestWithoutLinks(): void {
+		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice');
+		$this->givenOpenFile();
+		$this->givenLinkAccessRequest(null);
+		$this->remoteLinkService->expects($this->never())->method('resolveLinks');
+
+		$response = $this->makeController()->linkAccess('1_instanceid', 'token');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 	}
 }

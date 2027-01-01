@@ -38,9 +38,11 @@ class WopiMapper extends QBMapper {
 	 * @param string $serverHost
 	 * @param string $guestDisplayname
 	 * @param int $templateDestination
+	 * @param int|null $tokenType a Wopi::TOKEN_TYPE_* constant, by default a user or guest token
+	 *                            depending on whether a guest name is given
 	 * @return Wopi
 	 */
-	public function generateFileToken($fileId, $owner, $editor, $version, $updatable, $serverHost, ?string $guestDisplayname = null, $hideDownload = false, $direct = false, $templateId = 0, $share = null) {
+	public function generateFileToken($fileId, $owner, $editor, $version, $updatable, $serverHost, ?string $guestDisplayname = null, $hideDownload = false, $direct = false, $templateId = 0, $share = null, ?int $tokenType = null) {
 		$token = $this->random->generate(32, ISecureRandom::CHAR_LOWER . ISecureRandom::CHAR_UPPER . ISecureRandom::CHAR_DIGITS);
 
 		$wopi = Wopi::fromParams([
@@ -59,7 +61,7 @@ class WopiMapper extends QBMapper {
 			'remoteServer' => '',
 			'remoteServerToken' => '',
 			'share' => $share,
-			'tokenType' => $guestDisplayname === null ? Wopi::TOKEN_TYPE_USER : Wopi::TOKEN_TYPE_GUEST
+			'tokenType' => $tokenType ?? ($guestDisplayname === null ? Wopi::TOKEN_TYPE_USER : Wopi::TOKEN_TYPE_GUEST)
 		]);
 
 		/** @var Wopi $wopi */
