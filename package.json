@@ -53,7 +53,7 @@
     "cypress-split": "^1.25.0",
     "eslint": "^10.17.0",
     "eslint-plugin-cypress": "^7.3.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "ts-loader": "^9.6.2",
     "typescript": "^5.9.3",
     "vue-loader": "^17.4.2"
