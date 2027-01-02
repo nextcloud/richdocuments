@@ -55,7 +55,7 @@
     "eslint-plugin-cypress": "^7.3.0",
     "globals": "^17.15.1",
     "ts-loader": "^9.6.2",
-    "typescript": "^5.9.3",
+    "typescript": "^7.1.2",
     "vue-loader": "^17.4.2"
   },
   "engines": {
