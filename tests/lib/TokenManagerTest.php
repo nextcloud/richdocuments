@@ -26,6 +26,8 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Security\ISecureRandom;
 use OCP\Share\IManager;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -110,9 +112,8 @@ class TokenManagerTest extends TestCase {
 	/**
 	 * A guest's display name feeds the avatar URL and activity attribution, so
 	 * it must never be empty.
-	 *
-	 * @test
 	 */
+	#[Test]
 	public function templateTokenForGuestCarriesGuestName(): void {
 		$this->helper->method('getGuestNameFromCookie')->willReturn(null);
 
@@ -123,9 +124,7 @@ class TokenManagerTest extends TestCase {
 		$this->assertSame(self::TEMPLATE_ID, $templateId);
 	}
 
-	/**
-	 * @test
-	 */
+	#[Test]
 	public function templateTokenForGuestUsesNameFromCookie(): void {
 		$this->helper->method('getGuestNameFromCookie')->willReturn('Alice');
 
@@ -134,9 +133,7 @@ class TokenManagerTest extends TestCase {
 		$this->assertSame('Alice (Guest)', $guestName);
 	}
 
-	/**
-	 * @test
-	 */
+	#[Test]
 	public function templateTokenForUserHasNoGuestName(): void {
 		$this->helper->expects($this->never())->method('getGuestNameFromCookie');
 
@@ -178,10 +175,9 @@ class TokenManagerTest extends TestCase {
 	/**
 	 * Without an editor the token is a guest's, whether or not the caller
 	 * flagged it: never a user token for the owner.
-	 *
-	 * @test
-	 * @dataProvider noEditorProvider
 	 */
+	#[Test]
+	#[DataProvider('noEditorProvider')]
 	public function templateTokenWithoutEditorIsGuestToken(bool $isGuest, ?string $editor): void {
 		$this->helper->method('getGuestNameFromCookie')->willReturn(null);
 
@@ -202,10 +198,8 @@ class TokenManagerTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @test
-	 * @dataProvider editorProvider
-	 */
+	#[Test]
+	#[DataProvider('editorProvider')]
 	public function templateTokenWithEditorIsUserToken(string $editor): void {
 		$wopi = $this->makeTokenManager($this->makeInsertlessWopiMapper())
 			->generateWopiTokenForTemplate($this->makeTemplate(), self::TARGET_FILE_ID, self::OWNER, false, editoruid: $editor);

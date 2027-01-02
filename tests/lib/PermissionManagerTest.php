@@ -20,6 +20,7 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Share\IShare;
 use OCP\SystemTag\ISystemTagObjectMapper;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use Test\TestCase;
 
@@ -68,7 +69,7 @@ class PermissionManagerTest extends TestCase {
 		];
 	}
 
-	/** @dataProvider dataGroupMatchGroups */
+	#[DataProvider('dataGroupMatchGroups')]
 	public function testEditGroups($editGroups, $userGroups, $result): void {
 		$this->appConfig
 			->method('getEditGroups')
@@ -83,7 +84,7 @@ class PermissionManagerTest extends TestCase {
 		$this->assertEquals($result, $this->permissionManager->userCanEdit('user1'));
 	}
 
-	/** @dataProvider dataGroupMatchGroups */
+	#[DataProvider('dataGroupMatchGroups')]
 	public function testUseGroups($editGroups, $userGroups, $result): void {
 		$this->appConfig
 			->method('getUseGroups')
@@ -98,7 +99,7 @@ class PermissionManagerTest extends TestCase {
 		$this->assertEquals($result, $this->permissionManager->isEnabledForUser('user1'));
 	}
 
-	/** @dataProvider dataGroupMatchGroups */
+	#[DataProvider('dataGroupMatchGroups')]
 	public function testFeatureLock($editGroups, $userGroups, $result): void {
 		$this->appConfig
 			->method('getEditGroups')
@@ -131,7 +132,7 @@ class PermissionManagerTest extends TestCase {
 		];
 	}
 
-	/** @dataProvider dataWatermarkTagIds */
+	#[DataProvider('dataWatermarkTagIds')]
 	public function testShouldWatermarkOptionLinkTags(array $objectTagIds, array $watermarkTagIds): void {
 		$node = $this->createNodeMock();
 		$share = $this->createShareMock(IShare::TYPE_LINK);
@@ -163,7 +164,7 @@ class PermissionManagerTest extends TestCase {
 		$this->assertTrue($result);
 	}
 
-	/** @dataProvider dataWatermarkTagIds */
+	#[DataProvider('dataWatermarkTagIds')]
 	public function testShouldWatermarkOptionAllTags(array $objectTagIds, array $watermarkTagIds): void {
 		$node = $this->createNodeMock();
 		$userId = 'testUserId';
@@ -248,7 +249,7 @@ class PermissionManagerTest extends TestCase {
 		];
 	}
 
-	/** @dataProvider dataShouldWatermarkOptionShareAll */
+	#[DataProvider('dataShouldWatermarkOptionShareAll')]
 	public function testShouldWatermarkOptionShareAll(?string $ownerId, ?string $userId, bool $expected): void {
 		$owner = null;
 		if ($ownerId !== null) {

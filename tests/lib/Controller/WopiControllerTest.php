@@ -48,6 +48,8 @@ use OCP\IUserSession;
 use OCP\Share\IManager as IShareManager;
 use OCP\Share\IShare;
 use OCP\SystemTag\ISystemTagObjectMapper;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -287,9 +289,8 @@ class WopiControllerTest extends TestCase {
 	/**
 	 * Settings are only reachable with a settings token or with the document token of the editor
 	 * session the settings iframe runs in.
-	 *
-	 * @dataProvider unsupportedTokenTypeProvider
 	 */
+	#[DataProvider('unsupportedTokenTypeProvider')]
 	public function testSettingsEndpointsRejectUnsupportedTokenTypes(string $endpoint, int $tokenType): void {
 		$this->givenToken($tokenType, 'alice');
 		$this->expectNoSettingsAccess();
@@ -302,9 +303,8 @@ class WopiControllerTest extends TestCase {
 	/**
 	 * User settings are stored per user, so a token naming no existing account, such as the
 	 * synthetic user of a public session, must not reach them.
-	 *
-	 * @dataProvider settingsEndpointProvider
 	 */
+	#[DataProvider('settingsEndpointProvider')]
 	public function testSettingsEndpointsRejectUserConfigForUnknownUser(string $endpoint): void {
 		$this->givenToken(Wopi::TOKEN_TYPE_SETTING_AUTH, 'Guest-a1b2c3d4', userExists: false);
 		$this->expectNoSettingsAccess();
@@ -317,9 +317,8 @@ class WopiControllerTest extends TestCase {
 	/**
 	 * A token with no editor at all has to be treated like the empty user it is, rather than
 	 * reaching the service or failing on the null.
-	 *
-	 * @dataProvider settingsEndpointProvider
 	 */
+	#[DataProvider('settingsEndpointProvider')]
 	public function testSettingsEndpointsRejectUserConfigForTokenWithoutEditor(string $endpoint): void {
 		$this->givenToken(Wopi::TOKEN_TYPE_USER, null, userExists: false);
 		$this->expectNoSettingsAccess();
@@ -332,9 +331,8 @@ class WopiControllerTest extends TestCase {
 	/**
 	 * The document token is not scoped to the settings session, so admin rights alone must not let
 	 * it reach instance wide configuration.
-	 *
-	 * @dataProvider writeEndpointProvider
 	 */
+	#[DataProvider('writeEndpointProvider')]
 	public function testWriteEndpointsRejectSystemConfigForUserToken(string $endpoint): void {
 		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'admin', isAdmin: true);
 		$this->expectNoSettingsAccess();
@@ -344,9 +342,7 @@ class WopiControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 	}
 
-	/**
-	 * @dataProvider writeEndpointProvider
-	 */
+	#[DataProvider('writeEndpointProvider')]
 	public function testWriteEndpointsRejectSystemConfigForNonAdmin(string $endpoint): void {
 		$this->givenToken(Wopi::TOKEN_TYPE_SETTING_AUTH, 'alice', isAdmin: false);
 		$this->expectNoSettingsAccess();
@@ -374,9 +370,8 @@ class WopiControllerTest extends TestCase {
 	/**
 	 * The write endpoints take the type from the settings path, so an unknown type and a path that
 	 * is no settings path at all both have to be refused before anything is written.
-	 *
-	 * @dataProvider invalidSettingsPathProvider
 	 */
+	#[DataProvider('invalidSettingsPathProvider')]
 	public function testWriteEndpointsRejectInvalidSettingsPath(string $endpoint, string $fileId): void {
 		$this->givenToken(Wopi::TOKEN_TYPE_SETTING_AUTH, 'admin', isAdmin: true);
 		$this->expectNoSettingsAccess();
@@ -399,9 +394,8 @@ class WopiControllerTest extends TestCase {
 	/**
 	 * The read endpoint takes the type straight from the query, where a nested type would otherwise
 	 * list another user's settings directory.
-	 *
-	 * @dataProvider unknownReadTypeProvider
 	 */
+	#[DataProvider('unknownReadTypeProvider')]
 	public function testGetSettingsRejectsUnknownType(string $type): void {
 		$this->givenToken(Wopi::TOKEN_TYPE_SETTING_AUTH, 'alice');
 		$this->expectNoSettingsAccess();
@@ -562,9 +556,8 @@ class WopiControllerTest extends TestCase {
 	/**
 	 * The access token is handed to the browser too, so under secure view it must not
 	 * serve contents to the token holder's own browser.
-	 *
-	 * @test
 	 */
+	#[Test]
 	public function getFileRefusesSecureViewForABrowserRequest(): void {
 		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice', hideDownload: true);
 		$this->givenReadableFile();
@@ -575,9 +568,8 @@ class WopiControllerTest extends TestCase {
 
 	/**
 	 * The range branch reads the document through a separate code path.
-	 *
-	 * @test
 	 */
+	#[Test]
 	public function getFileRefusesSecureViewForABrowserRangeRequest(): void {
 		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice', hideDownload: true);
 		$this->givenReadableFile();
@@ -589,9 +581,8 @@ class WopiControllerTest extends TestCase {
 	/**
 	 * Secure view is reached through the token or through the watermark configuration,
 	 * and both have to be answered the same way.
-	 *
-	 * @test
 	 */
+	#[Test]
 	public function getFileRefusesAWatermarkedFileForABrowserRequest(): void {
 		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice');
 		$this->givenReadableFile(watermarked: true);
@@ -602,9 +593,8 @@ class WopiControllerTest extends TestCase {
 
 	/**
 	 * A public link visitor holds nothing but the token.
-	 *
-	 * @test
 	 */
+	#[Test]
 	public function getFileRefusesSecureViewForAnUnauthenticatedVisitor(): void {
 		$this->givenToken(Wopi::TOKEN_TYPE_GUEST, null, hideDownload: true);
 		$this->givenReadableFile();
@@ -616,9 +606,8 @@ class WopiControllerTest extends TestCase {
 	/**
 	 * Stock CODE publishes no proof key and configures no allow list, so no request can
 	 * be trusted and only the header shape is left to go by.
-	 *
-	 * @test
 	 */
+	#[Test]
 	public function getFileServesSecureViewToTheEditorWhenNoRequestCanBeTrusted(): void {
 		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice', hideDownload: true);
 		$this->givenReadableFile();
@@ -629,9 +618,8 @@ class WopiControllerTest extends TestCase {
 
 	/**
 	 * A proven Collabora request is served whatever headers it carries.
-	 *
-	 * @test
 	 */
+	#[Test]
 	public function getFileServesSecureViewToAVerifiedWopiServer(): void {
 		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice', hideDownload: true);
 		$this->givenReadableFile();
@@ -644,9 +632,8 @@ class WopiControllerTest extends TestCase {
 	/**
 	 * A file that is not in secure view carries no download restriction, so the browser
 	 * of the token holder may read it.
-	 *
-	 * @test
 	 */
+	#[Test]
 	public function getFileServesAFileThatIsNotInSecureView(): void {
 		$this->givenToken(Wopi::TOKEN_TYPE_USER, 'alice');
 		$this->givenReadableFile();

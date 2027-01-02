@@ -19,6 +19,7 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class ConnectivityServiceTest extends TestCase {
@@ -73,7 +74,7 @@ class ConnectivityServiceTest extends TestCase {
 		];
 	}
 
-	/** @dataProvider dataWopiAccessFailure */
+	#[DataProvider('dataWopiAccessFailure')]
 	public function testWopiAccessFailure(string $body): void {
 		$this->expectException(\Exception::class);
 

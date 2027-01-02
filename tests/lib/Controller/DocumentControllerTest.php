@@ -31,6 +31,7 @@ use OCP\ISession;
 use OCP\IURLGenerator;
 use OCP\Share\IManager as IShareManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -114,9 +115,8 @@ class DocumentControllerTest extends TestCase {
 	 * Collabora needs the expiry to arm its refresh timer. The value is the
 	 * absolute expiry from the Wopi record, not a remaining lifetime — the
 	 * frontend converts it straight to milliseconds for Collabora.
-	 *
-	 * @test
 	 */
+	#[Test]
 	public function tokenResponseIncludesTtl(): void {
 		$expiry = 1700000000;
 		$this->expectTokenFor($this->makeWopi('wopi-token-abc123', $expiry));
@@ -132,9 +132,8 @@ class DocumentControllerTest extends TestCase {
 	/**
 	 * The remote page is embedded by the initiator instance, so it has to post
 	 * its messages to the initiator's origin, not to its own.
-	 *
-	 * @test
 	 */
+	#[Test]
 	public function remotePassesInitiatorOriginAsParentOrigin(): void {
 		$file = $this->createMock(File::class);
 		$file->method('getId')->willReturn(self::FILE_ID);
@@ -164,9 +163,7 @@ class DocumentControllerTest extends TestCase {
 		$this->assertSame('https://initiator.example.com:8443', $params['parentOrigin']);
 	}
 
-	/**
-	 * @test
-	 */
+	#[Test]
 	public function tokenForPasswordShareRequiresCurrentPasswordHashInSession(): void {
 		if (!is_callable([PublicAuth::class, 'isShareInSession'])) {
 			$this->markTestSkipped('Server does not provide the static PublicAuth::isShareInSession');
@@ -236,9 +233,7 @@ class DocumentControllerTest extends TestCase {
 		return $args;
 	}
 
-	/**
-	 * @test
-	 */
+	#[Test]
 	public function publicPagePassesNoEditorForAnonymousVisitorOnTemplateFile(): void {
 		[, $targetFileId, $owner, , , , $editor] = $this->publicPageTemplateTokenArgs(null);
 
@@ -247,9 +242,7 @@ class DocumentControllerTest extends TestCase {
 		$this->assertNull($editor);
 	}
 
-	/**
-	 * @test
-	 */
+	#[Test]
 	public function publicPageMintsUserTokenForLoggedInVisitorOnTemplateFile(): void {
 		[, , $owner, $isGuest, , , $editor] = $this->publicPageTemplateTokenArgs(self::USER_ID);
 
@@ -261,9 +254,8 @@ class DocumentControllerTest extends TestCase {
 	/**
 	 * The user creating a file from a template edits it as themselves: the
 	 * template path treats a missing editor as a guest.
-	 *
-	 * @test
 	 */
+	#[Test]
 	public function createFromTemplatePassesUserAsEditor(): void {
 		$template = $this->createMock(File::class);
 		$template->method('getPermissions')->willReturn(Constants::PERMISSION_ALL);

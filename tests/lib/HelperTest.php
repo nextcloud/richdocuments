@@ -60,10 +60,6 @@ class HelperTest extends TestCase {
 		$this->assertFalse(Helper::isShareAuthenticated($this->session(null), $this->share('hash-current')));
 	}
 
-	/**
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 */
 	#[RunInSeparateProcess]
 	#[PreserveGlobalState(false)]
 	public function testShareAuthenticatedByIdWithNonStaticServerCheck(): void {

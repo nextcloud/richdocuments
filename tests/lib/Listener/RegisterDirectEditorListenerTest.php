@@ -14,6 +14,7 @@ use OCP\DirectEditing\IManager;
 use OCP\DirectEditing\RegisterDirectEditorEvent;
 use OCP\EventDispatcher\Event;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -56,9 +57,7 @@ class RegisterDirectEditorListenerTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider userAgentProvider
-	 */
+	#[DataProvider('userAgentProvider')]
 	public function testHandleExposesEditorByClientVersion(string $userAgent, bool $expectedToRegister): void {
 		$this->request->method('getHeader')
 			->with('User-Agent')

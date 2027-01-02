@@ -18,6 +18,7 @@ use OCP\IL10N;
 use OCP\IPreview;
 use OCP\IRequest;
 use OCP\Util;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -75,9 +76,7 @@ class TemplatesControllerTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider uploadErrorProvider
-	 */
+	#[DataProvider('uploadErrorProvider')]
 	public function testAddReportsUploadErrors(int $error, string $expectedMessage): void {
 		$this->givenUploadedFile([
 			'name' => 'template.otp',
@@ -97,9 +96,8 @@ class TemplatesControllerTest extends TestCase {
 	/**
 	 * A failed upload leaves tmp_name empty, and detecting the mime type of an empty path
 	 * raises a ValueError that surfaces as a 500 instead of the upload error.
-	 *
-	 * @dataProvider uploadErrorProvider
 	 */
+	#[DataProvider('uploadErrorProvider', validateArgumentCount: false)]
 	public function testAddDoesNotDetectMimeTypeOfAFailedUpload(int $error): void {
 		$this->givenUploadedFile([
 			'name' => 'template.otp',

@@ -18,6 +18,7 @@ use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\LoggerInterface;
 use Test\TestCase;
 
@@ -30,7 +31,7 @@ class TemplateManagerTest extends TestCase {
 		];
 	}
 
-	/** @dataProvider templateFolderSettings */
+	#[DataProvider('templateFolderSettings')]
 	public function testGetUserTemplateDir(string $richdocumentsPath, string $serverPath, string $expectedPath): void {
 		$config = $this->createMock(IConfig::class);
 		$config->expects($this->atLeastOnce())->method('getUserValue')->willReturnMap([
@@ -71,7 +72,7 @@ class TemplateManagerTest extends TestCase {
 		];
 	}
 
-	/** @dataProvider templateSourceExtensions */
+	#[DataProvider('templateSourceExtensions')]
 	public function testIsSupportedTemplateSource(string $extension, bool $expected): void {
 		$manager = new TemplateManager(
 			'alice',

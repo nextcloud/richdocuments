@@ -14,6 +14,7 @@ use OCA\Richdocuments\Service\DiscoveryService;
 use OCA\Richdocuments\SetupCheck\ProofKeyCheck;
 use OCP\IL10N;
 use OCP\SetupCheck\SetupResult;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class ProofKeyCheckTest extends TestCase {
@@ -25,7 +26,7 @@ class ProofKeyCheckTest extends TestCase {
 		];
 	}
 
-	/** @dataProvider dataRun */
+	#[DataProvider('dataRun')]
 	public function testRun(string $wopiUrl, bool $hasProofKey, string $expected): void {
 		$appConfig = $this->createStub(AppConfig::class);
 		$appConfig->method('getCollaboraUrlInternal')->willReturn($wopiUrl);

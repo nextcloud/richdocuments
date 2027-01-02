@@ -14,6 +14,7 @@ use OCA\Richdocuments\Service\ConnectivityService;
 use OCA\Richdocuments\SetupCheck\ConnectivityCheck;
 use OCP\IL10N;
 use OCP\SetupCheck\SetupResult;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class ConnectivityCheckTest extends TestCase {
@@ -25,7 +26,7 @@ class ConnectivityCheckTest extends TestCase {
 		];
 	}
 
-	/** @dataProvider dataRun */
+	#[DataProvider('dataRun')]
 	public function testRun(string $wopiUrl, bool $fails, int $expectedTests, string $expected): void {
 		$appConfig = $this->createStub(AppConfig::class);
 		$appConfig->method('getCollaboraUrlInternal')->willReturn($wopiUrl);
