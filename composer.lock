@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "aa2e9e898b3fd664558b11d620e9eadb",
+    "content-hash": "7b6a4f778de4a207e69a4b8b598f6ec9",
     "packages": [
         {
             "name": "dflydev/dot-access-data",
@@ -1983,21 +1983,21 @@
         },
         {
             "name": "psalm/phar",
-            "version": "7.41.0",
+            "version": "7.48.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/psalm/phar.git",
-                "reference": "aa54dacb641b86758ce119cdf06f0f218bd3f7a3"
+                "reference": "883d1c3ac95ee617dcf96ad1d03a4ba122faa69d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/psalm/phar/zipball/aa54dacb641b86758ce119cdf06f0f218bd3f7a3",
-                "reference": "aa54dacb641b86758ce119cdf06f0f218bd3f7a3",
+                "url": "https://api.github.com/repos/psalm/phar/zipball/883d1c3ac95ee617dcf96ad1d03a4ba122faa69d",
+                "reference": "883d1c3ac95ee617dcf96ad1d03a4ba122faa69d",
                 "shasum": ""
             },
             "require": {
                 "php": "^8.2",
-                "psalm/psalm-plugin-api": "0.5.6"
+                "psalm/psalm-plugin-api": "0.5.8"
             },
             "conflict": {
                 "vimeo/psalm": "*"
@@ -2013,22 +2013,22 @@
             "description": "Composer-based Psalm Phar",
             "support": {
                 "issues": "https://github.com/psalm/phar/issues",
-                "source": "https://github.com/psalm/phar/tree/7.41.0"
+                "source": "https://github.com/psalm/phar/tree/7.48.2"
             },
-            "time": "2026-12-16T00:47:52+00:00"
+            "time": "2026-12-23T00:48:32+00:00"
         },
         {
             "name": "psalm/psalm-plugin-api",
-            "version": "0.5.6",
+            "version": "0.5.8",
             "source": {
                 "type": "git",
                 "url": "https://github.com/psalm/psalm-plugin-api.git",
-                "reference": "4d07d1f7336761254357a78917c5e06473bd46bc"
+                "reference": "d32ef6280a3aec63710e11e3bd19611349aff32a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/psalm/psalm-plugin-api/zipball/4d07d1f7336761254357a78917c5e06473bd46bc",
-                "reference": "4d07d1f7336761254357a78917c5e06473bd46bc",
+                "url": "https://api.github.com/repos/psalm/psalm-plugin-api/zipball/d32ef6280a3aec63710e11e3bd19611349aff32a",
+                "reference": "d32ef6280a3aec63710e11e3bd19611349aff32a",
                 "shasum": ""
             },
             "conflict": {
@@ -2048,9 +2048,9 @@
             "description": "Stable, semantically versioned API for Psalm plugins",
             "support": {
                 "issues": "https://github.com/psalm/psalm-plugin-api/issues",
-                "source": "https://github.com/psalm/psalm-plugin-api/tree/0.5.6"
+                "source": "https://github.com/psalm/psalm-plugin-api/tree/0.5.8"
             },
-            "time": "2026-12-09T13:41:54+00:00"
+            "time": "2026-12-18T19:16:23+00:00"
         },
         {
             "name": "psr/clock",
